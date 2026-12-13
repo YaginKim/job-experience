@@ -51,6 +51,8 @@ export function normalizeJob(j) {
       depth: Number(place.depth) > 0 ? Number(place.depth) : 10,
       floor: place.floor || '#c9b79c',
       wall: place.wall || '#efe8dc',
+      floorStyle: place.floorStyle || 'tile',
+      wallStyle: place.wallStyle || 'paint',
       spawn: place.spawn || { x: 0, z: 0, rot: 0 },
       props: (place.props || []).map((p, i) => ({
         id: p.id || `p${i + 1}`, type: p.type || 'table', x: +p.x || 0, z: +p.z || 0, rot: +p.rot || 0, label: p.label || '',

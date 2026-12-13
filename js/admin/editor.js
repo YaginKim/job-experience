@@ -1,6 +1,7 @@
 // Admin editor: jobs, floor plan, tasks, dialogue + voice, job info, GitHub save.
 import { normalizeContent, normalizeJob, validateContent, TASK_TYPES } from '../core/content.js';
 import { PROP_TYPES, PROP_CATEGORIES } from '../world/props.js';
+import { FLOOR_STYLES, WALL_STYLES } from '../world/surfaces.js';
 import * as gh from './github.js';
 import * as au from './audio.js';
 import { pendingAudio, audioSrc } from '../ui/dialogue.js';
@@ -150,6 +151,10 @@ function tabBasic(j) {
       <button class="btn small danger" data-act="job-del">🗑 이 직업 삭제</button></div></div>`;
 }
 
+function styleSelect(path, styles, val) {
+  return `<select data-path="${path}">${Object.entries(styles).map(([k, n]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+}
+
 function tabPlace(j) {
   const p = j.place;
   const sel = p.props.find(x => x.id === S.selProp);
@@ -160,7 +165,9 @@ function tabPlace(j) {
       ${field('세로 (m)', input('place.depth', p.depth, { type: 'number', rerender: true, attrs: 'min="6" max="30" step="1"' }))}
       ${field('바닥 색', input('place.floor', p.floor, { type: 'color' }))}
       ${field('벽 색', input('place.wall', p.wall, { type: 'color' }))}
-    </div></div>
+      ${field('바닥 무늬', styleSelect('place.floorStyle', FLOOR_STYLES, p.floorStyle))}
+      ${field('벽 모양', styleSelect('place.wallStyle', WALL_STYLES, p.wallStyle))}
+    </div><p class="hint">무늬는 고른 색을 바탕으로 그려져요. 위쪽 [▶ 미리 플레이]로 바로 확인할 수 있어요.</p></div>
     <div class="panel"><h3>평면도</h3>
       <p class="hint">오른쪽에서 소품을 고른 뒤 평면도를 클릭하면 놓여요. 놓인 소품은 끌어서 옮기고, 클릭해서 이름·방향을 바꿔요. 소품의 굵은 선이 앞면이에요. 노란 소품은 업무가 있는 곳, 파란 원은 시작 위치예요.</p>
       <div class="plan-wrap">

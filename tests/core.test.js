@@ -96,6 +96,9 @@ test('normalizeJob fills defaults', () => {
   assert.deepEqual(j.tasks, []);
   assert.ok(j.place.width > 0);
   assert.deepEqual(j.reflection.length, 2);
+  // jobs saved before floor/wall styles existed still get a floor and wall look
+  assert.equal(j.place.floorStyle, 'tile');
+  assert.equal(j.place.wallStyle, 'paint');
 });
 
 test('shipped content.json is valid and every task is reachable', async () => {

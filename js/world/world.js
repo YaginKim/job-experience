@@ -1,25 +1,13 @@
 import * as THREE from 'three';
 import { buildProp, buildPropAsync, propSize } from './props.js';
 import { createControls } from './controls.js';
+import { floorMaterial, wallMaterial, wallTrim, ceilingMaterial } from './surfaces.js';
 
 const EYE = 1.6;
 const PLAYER_R = 0.3;
 const REACH = 2.3;
 const JUMP_V = 4.2;   // m/s → about 0.7 m high
 const GRAVITY = 12;
-
-function floorTexture(color) {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const x = c.getContext('2d');
-  x.fillStyle = color; x.fillRect(0, 0, 256, 256);
-  x.strokeStyle = 'rgba(0,0,0,0.12)'; x.lineWidth = 2;
-  for (let i = 0; i <= 256; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
-  for (let i = 0; i < 600; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.04})`; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 
 function markerTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -60,19 +48,21 @@ export function createWorld(container, job) {
   const sun = new THREE.DirectionalLight('#ffffff', 1.2); sun.position.set(W * 0.3, 6, D * 0.4); scene.add(sun);
   scene.add(new THREE.AmbientLight('#fff4e0', 0.35));
 
-  const ft = floorTexture(floor); ft.repeat.set(W / 2, D / 2);
-  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.9 }));
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMaterial(job.place.floorStyle, floor, W, D, renderer));
   floorMesh.rotation.x = -Math.PI / 2; scene.add(floorMesh);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: '#f4f4f2' }));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilingMaterial(W, D, renderer));
   ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
-  const wallMat = new THREE.MeshStandardMaterial({ color: wall, roughness: 0.95 });
-  const baseMat = new THREE.MeshStandardMaterial({ color: '#5c5249' });
+  const trim = wallTrim(job.place.wallStyle);
+  const baseMat = new THREE.MeshStandardMaterial({ color: trim.base, roughness: 0.6 });
+  const railMat = trim.rail && new THREE.MeshStandardMaterial({ color: trim.rail.color, roughness: 0.6 });
   const walls = [
     [W, 0, -D / 2, 0], [W, 0, D / 2, Math.PI], [D, -W / 2, 0, Math.PI / 2], [D, W / 2, 0, -Math.PI / 2],
   ];
+  const wallFor = wallMaterial(job.place.wallStyle, wall, renderer);
   for (const [len, x, z, ry] of walls) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(len, H), wallMat); m.position.set(x, H / 2, z); m.rotation.y = ry; scene.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(len, H), wallFor(len)); m.position.set(x, H / 2, z); m.rotation.y = ry; scene.add(m);
     const b = new THREE.Mesh(new THREE.BoxGeometry(len, 0.12, 0.03), baseMat); b.position.set(x, 0.06, z); b.rotation.y = ry; b.translateZ(0.015); scene.add(b);
+    if (railMat) { const rl = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.03), railMat); rl.position.set(x, trim.rail.y, z); rl.rotation.y = ry; rl.translateZ(0.015); scene.add(rl); }
   }
   // ceiling light panels
   for (let x = -W / 2 + 2; x < W / 2 - 1; x += 3) for (let z = -D / 2 + 2; z < D / 2 - 1; z += 3) {

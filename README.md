@@ -21,6 +21,7 @@
 - `audio/` — 대사 음성 파일
 - `js/core` 게임 규칙, `js/world` 3D 공간, `js/ui` 화면, `js/admin` 관리자
 - `assets/models/` — 소품 3D 모델 (Kenney 무료 모델, CC0). 어떤 소품에 어떤 모델을 쓰는지는 `js/world/prop-models.js`에 있어요. 모델을 못 불러오면 도형 소품으로 대신 보여요.
+- `js/world/surfaces.js` — 바닥·벽·천장 무늬. 그림 파일 없이 게임이 열릴 때 그려요. 관리자 [공간 배치]에서 바닥 무늬(나무 마루·사무실 타일·세라믹 타일·공장 콘크리트·카펫)와 벽 모양(페인트·나무 판넬·흰 타일·벽돌·공장 철판)을 고를 수 있어요.
 - `tools/props.html` — 소품 전체 미리보기 (개발용, `npm run serve` 후 `/tools/props.html?props`)
 
 ## 개발
