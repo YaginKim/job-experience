@@ -116,3 +116,13 @@ test('shipped content.json is valid and every task is reachable', async () => {
     assert.ok(total < day * 0.75, `${j.id}: tasks take ${total} of ${day} minutes`);
   }
 });
+
+test('every 3D model a prop uses is in assets/models', async () => {
+  const { existsSync } = await import('node:fs');
+  const { PROP_MODELS } = await import('../js/world/prop-models.js');
+  const missing = [];
+  for (const [type, spec] of Object.entries(PROP_MODELS)) {
+    for (const p of spec.parts) if (!existsSync(new URL(`../assets/models/${p.f}.glb`, import.meta.url))) missing.push(`${type}: ${p.f}`);
+  }
+  assert.deepEqual(missing, []);
+});

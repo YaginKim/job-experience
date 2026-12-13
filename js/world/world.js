@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildProp, propSize } from './props.js';
+import { buildProp, buildPropAsync, propSize } from './props.js';
 import { createControls } from './controls.js';
 
 const EYE = 1.6;
@@ -83,12 +83,29 @@ export function createWorld(container, job) {
   const propObjs = new Map();
   const colliders = [];
   for (const p of job.place.props) {
-    const g = buildProp(p.type);
+    const g = new THREE.Group();
+    g.add(buildProp(p.type));
+    swapToModel(p.id, p.type, g);
     g.position.set(p.x, 0, p.z);
     g.rotation.y = THREE.MathUtils.degToRad(p.rot || 0);
     scene.add(g);
     propObjs.set(p.id, { prop: p, group: g });
     if (p.type !== 'door' && p.type !== 'whiteboard') colliders.push(footprint(p));
+  }
+
+  // Swap the simple shapes for the free 3D models once they have loaded.
+  let disposed = false;
+  function swapToModel(id, type, g) {
+    buildPropAsync(type).then((m) => {
+      if (disposed) return;
+      g.clear(); g.add(m);
+      const s = markers.get(id);
+      if (s) s.userData.baseY = markerY(g);
+    });
+  }
+  function markerY(g) {
+    const box = new THREE.Box3().setFromObject(g);
+    return Math.min(box.max.y + 0.45, H - 0.3);
   }
 
   // markers
@@ -101,8 +118,7 @@ export function createWorld(container, job) {
       if (markers.has(id) || !propObjs.has(id)) continue;
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, depthTest: false, transparent: true }));
       s.scale.set(0.36, 0.36, 0.36); s.renderOrder = 10;
-      const box = new THREE.Box3().setFromObject(propObjs.get(id).group);
-      s.userData.baseY = Math.min(box.max.y + 0.45, H - 0.3);
+      s.userData.baseY = markerY(propObjs.get(id).group);
       const { prop } = propObjs.get(id);
       s.position.set(prop.x, s.userData.baseY, prop.z);
       scene.add(s); markers.set(id, s);
@@ -198,6 +214,7 @@ export function createWorld(container, job) {
     getPlayer: () => ({ x: player.x, z: player.z, y: player.y, yaw: camera.rotation.y }),
     propLabel: id => propObjs.get(id)?.prop.label || '',
     dispose() {
+      disposed = true;
       ro.disconnect(); controls.dispose(); renderer.dispose();
       renderer.domElement.remove();
     },

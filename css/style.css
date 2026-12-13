@@ -95,7 +95,7 @@ body.in-game .admin-btn, body.in-admin .admin-btn { display: none; }
 .touch-only { display: none; }
 body.touch .touch-only { display: block; }
 body.touch .crosshair, body.touch .prompt kbd { display: none; }
-.dpad { position: absolute; left: 14px; bottom: 18px; width: min(186px, 46vw); height: min(186px, 46vw); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; touch-action: none; }
+.dpad { position: absolute; left: 14px; bottom: 18px; width: min(186px, 46vw); height: min(186px, 46vw); display: none; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; touch-action: none; }
 body.touch .dpad { display: grid; }
 .dpad button { border: 2px solid rgba(255, 255, 255, .55); border-radius: 16px; background: rgba(20, 24, 33, .45); color: #fff; font-size: 24px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; backdrop-filter: blur(4px); }
 .dpad button.held { background: rgba(255, 204, 0, .85); color: #3d2b00; border-color: #ffcc00; }

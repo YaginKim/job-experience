@@ -1,6 +1,8 @@
 // Catalog of placeable props, built from simple shapes.
 // Every builder returns a THREE.Group whose origin sits on the floor at the prop's center.
 import * as THREE from 'three';
+import { buildModelGroup } from './models.js';
+import { PROP_MODELS } from './prop-models.js';
 
 const matCache = new Map();
 function mat(color, opts = {}) {
@@ -279,4 +281,20 @@ export function buildProp(type) {
 
 export function propSize(type) {
   return (PROP_TYPES[type] || PROP_TYPES.box).size;
+}
+
+const SHAPE_HELPERS = { box, cyl, books, screen, seeded, chair, table, mat };
+
+/** Builds the prop from its free 3D models when it has them, else from shapes. */
+export async function buildPropAsync(type) {
+  const spec = PROP_MODELS[type];
+  if (spec && PROP_TYPES[type]) {
+    try {
+      const g = await buildModelGroup(spec.parts);
+      if (spec.keepShapes) PROP_TYPES[type].build(g);
+      if (spec.shapes) spec.shapes(g, SHAPE_HELPERS);
+      return g;
+    } catch (e) { console.warn('모델을 불러오지 못해 도형으로 대신해요:', type, e); }
+  }
+  return buildProp(type);
 }

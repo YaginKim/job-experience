@@ -1,0 +1,8 @@
+이 폴더의 3D 모델은 Kenney(www.kenney.nl)가 만든 무료 모델이에요.
+라이선스: CC0 1.0 (퍼블릭 도메인) — 수업·상업용 모두 자유롭게 쓸 수 있고, 출처 표시도 필수는 아니에요.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- furniture/ : Furniture Kit  https://kenney.nl/assets/furniture-kit
+- factory/   : Factory Kit    https://kenney.nl/assets/factory-kit
+- shop/      : Mini Market    https://kenney.nl/assets/mini-shop
+- food/      : Food Kit       https://kenney.nl/assets/food-kit
