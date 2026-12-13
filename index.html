@@ -21,8 +21,8 @@
     </header>
     <div id="job-grid" class="job-grid" aria-live="polite"><p class="loading">불러오는 중…</p></div>
     <footer class="howto">
-      <div><b>PC</b> W A S D 이동 · 마우스로 둘러보기(화면 클릭) · <kbd>E</kbd> 업무하기 · <kbd>Esc</kbd> 멈춤</div>
-      <div><b>패드·폰</b> 왼쪽 조이스틱 이동 · 화면 끌어서 둘러보기 · 업무 버튼</div>
+      <div><b>PC</b> W A S D 이동 · 마우스로 둘러보기(화면 클릭) · <kbd>Space</kbd> 점프 · <kbd>E</kbd> 업무하기 · <kbd>Esc</kbd> 멈춤</div>
+      <div><b>패드·폰</b> 왼쪽 ▲▼ 앞뒤 이동 · ⟲⟳ 돌기 · 화면 끌어서 둘러보기 · 오른쪽 점프·업무 버튼</div>
     </footer>
   </section>
 
@@ -43,7 +43,13 @@
       <div class="crosshair"></div>
       <div class="prompt hidden" id="prompt"><kbd>E</kbd><span id="prompt-text"></span></div>
       <div class="toast hidden" id="toast"></div>
-      <div id="joystick" class="joystick touch-only"><div class="knob"></div></div>
+      <div id="dpad" class="dpad touch-only" aria-label="이동 버튼">
+        <button class="up" data-dir="fwd" aria-label="앞으로">▲</button>
+        <button class="left" data-dir="left" aria-label="왼쪽으로 돌기">⟲</button>
+        <button class="right" data-dir="right" aria-label="오른쪽으로 돌기">⟳</button>
+        <button class="down" data-dir="back" aria-label="뒤로">▼</button>
+      </div>
+      <button id="btn-jump" class="jump-btn touch-only">점프</button>
       <button id="btn-act" class="act-btn touch-only" disabled>업무</button>
       <button id="btn-pause" class="icon-btn pause-btn" aria-label="멈춤">⏸</button>
       <div class="click-hint hidden" id="click-hint">화면을 클릭하면 마우스로 둘러볼 수 있어요</div>

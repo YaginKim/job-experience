@@ -5,6 +5,8 @@ import { createControls } from './controls.js';
 const EYE = 1.6;
 const PLAYER_R = 0.3;
 const REACH = 2.3;
+const JUMP_V = 4.2;   // m/s → about 0.7 m high
+const GRAVITY = 12;
 
 function floorTexture(color) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -112,7 +114,7 @@ export function createWorld(container, job) {
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01; ring.visible = false; scene.add(ring);
 
   const sp = job.place.spawn || { x: 0, z: 0, rot: 0 };
-  const player = { x: sp.x, z: sp.z };
+  const player = { x: sp.x, z: sp.z, y: 0, vy: 0 };
   camera.position.set(player.x, EYE, player.z);
   camera.rotation.y = THREE.MathUtils.degToRad(sp.rot || 0);
 
@@ -173,8 +175,15 @@ export function createWorld(container, job) {
       const mv = controls.movement(dt);
       const [nx, nz] = collide(player.x + mv.x, player.z + mv.z);
       player.x = nx; player.z = nz;
-      camera.position.set(player.x, EYE + Math.sin(t * 9) * 0.015 * Math.min(1, Math.hypot(mv.x, mv.z) * 20), player.z);
+      if (controls.consumeJump() && player.y === 0) player.vy = JUMP_V;
     }
+    if (player.y > 0 || player.vy > 0) {
+      player.vy -= GRAVITY * dt; player.y += player.vy * dt;
+      if (player.y <= 0) { player.y = 0; player.vy = 0; }
+    }
+    const moving = controls.enabled ? Math.min(1, Math.hypot(player.x - camera.position.x, player.z - camera.position.z) * 20) : 0;
+    const bob = player.y === 0 ? Math.sin(t * 9) * 0.015 * moving : 0;
+    camera.position.set(player.x, EYE + player.y + bob, player.z);
     for (const s of markers.values()) s.position.y = s.userData.baseY + Math.sin(t * 3) * 0.08;
     target = findTarget();
     if (target) { const p = propObjs.get(target).prop; ring.position.set(p.x, 0.01, p.z); const [w, d] = propSize(p.type); ring.scale.setScalar(Math.max(w, d) / 1.2 + 0.3); ring.visible = true; } else ring.visible = false;
@@ -186,6 +195,7 @@ export function createWorld(container, job) {
     controls,
     setActiveProps(ids) { activeIds = new Set(ids); setMarkers(ids); },
     getTarget: () => target,
+    getPlayer: () => ({ x: player.x, z: player.z, y: player.y, yaw: camera.rotation.y }),
     propLabel: id => propObjs.get(id)?.prop.label || '',
     dispose() {
       ro.disconnect(); controls.dispose(); renderer.dispose();

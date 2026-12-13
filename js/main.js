@@ -53,6 +53,7 @@ function toast(msg) {
 export async function play(job, { onExit } = {}) {
   const { createWorld } = await import('./world/world.js');
   showScreen('game');
+  document.activeElement?.blur?.();
   $('pause').classList.add('hidden');
   const game = createGame(job);
   const world = createWorld($('world'), job);

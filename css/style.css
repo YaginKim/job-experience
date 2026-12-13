@@ -95,9 +95,14 @@ body.in-game .admin-btn, body.in-admin .admin-btn { display: none; }
 .touch-only { display: none; }
 body.touch .touch-only { display: block; }
 body.touch .crosshair, body.touch .prompt kbd { display: none; }
-.joystick { position: absolute; left: 28px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, .18); border: 2px solid rgba(255, 255, 255, .45); touch-action: none; }
-.joystick .knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255, 255, 255, .85); pointer-events: none; }
-.act-btn { position: absolute; right: 28px; bottom: 40px; width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--yellow); color: #3d2b00; font-weight: 800; font-size: 18px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.dpad { position: absolute; left: 14px; bottom: 18px; width: min(186px, 46vw); height: min(186px, 46vw); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; touch-action: none; }
+body.touch .dpad { display: grid; }
+.dpad button { border: 2px solid rgba(255, 255, 255, .55); border-radius: 16px; background: rgba(20, 24, 33, .45); color: #fff; font-size: 24px; font-weight: 800; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; backdrop-filter: blur(4px); }
+.dpad button.held { background: rgba(255, 204, 0, .85); color: #3d2b00; border-color: #ffcc00; }
+.dpad .up { grid-column: 2; grid-row: 1; } .dpad .left { grid-column: 1; grid-row: 2; } .dpad .right { grid-column: 3; grid-row: 2; } .dpad .down { grid-column: 2; grid-row: 3; }
+.jump-btn { position: absolute; right: 32px; bottom: 156px; width: 76px; height: 76px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .6); background: rgba(47, 111, 228, .8); color: #fff; font-weight: 800; font-size: 16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); }
+.jump-btn:active { transform: scale(.94); }
+.act-btn { position: absolute; right: 22px; bottom: 40px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--yellow); color: #3d2b00; font-weight: 800; font-size: 18px; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
 .act-btn:disabled { background: rgba(255, 255, 255, .35); color: rgba(255, 255, 255, .8); }
 
 /* ---------- 오버레이·카드 ---------- */
@@ -233,3 +238,4 @@ body.touch .crosshair, body.touch .prompt kbd { display: none; }
 .audio-row .rec { color: #c0392b; font-weight: 700; }
 .devices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 860px) { .admin-wrap { grid-template-columns: 1fr; } .admin-side { position: static; height: auto; } .plan-wrap { grid-template-columns: 1fr; } .line-item { grid-template-columns: 1fr; } .audio-row { grid-column: 1; } .devices { grid-template-columns: 1fr; } .admin-bar { margin: -22px -14px 18px; padding: 12px 14px; } }
+body.touch .prompt { bottom: 250px; font-size: 15px; }
