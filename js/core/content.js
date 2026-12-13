@@ -1,0 +1,106 @@
+import { parseHM } from './time.js';
+
+export const TASK_TYPES = {
+  hold: '길게 눌러 작업하기',
+  choice: '상황 판단 (선택지)',
+  sequence: '순서 맞추기',
+};
+
+const DEFAULT_REFLECTION = [
+  '오늘 가장 어렵거나 힘들었던 순간은 언제였나요? 왜 그랬나요?',
+  '이 직업을 실제로 해 본다면 나의 어떤 강점을 살릴 수 있을까요?',
+];
+
+export function normalizeTask(t, i = 0) {
+  const task = {
+    id: t.id || `t${i + 1}`,
+    name: t.name || '새 업무',
+    desc: t.desc || '',
+    prop: t.prop || '',
+    type: TASK_TYPES[t.type] ? t.type : 'hold',
+    minutes: Number.isFinite(+t.minutes) ? +t.minutes : 10,
+    skill: t.skill || '',
+    appearAt: t.appearAt || '',
+    deadline: t.deadline || '',
+    announce: t.announce || '',
+    after: t.after || '',
+    hold: { seconds: 2.5, text: '작업 중...', ...(t.hold || {}) },
+    choice: { question: '', options: [], ...(t.choice || {}) },
+    sequence: { prompt: '', steps: [], ...(t.sequence || {}) },
+  };
+  task.choice.options = (task.choice.options || []).map(o => ({ text: o.text || '', correct: !!o.correct, feedback: o.feedback || '' }));
+  task.sequence.steps = (task.sequence.steps || []).map(String);
+  return task;
+}
+
+export function normalizeJob(j) {
+  const place = j.place || {};
+  return {
+    id: j.id,
+    name: j.name || '새 직업',
+    emoji: j.emoji || '💼',
+    color: j.color || '#4f7cff',
+    summary: j.summary || '',
+    role: j.role || j.name || '',
+    dayStart: j.dayStart || '09:00',
+    dayEnd: j.dayEnd || '12:00',
+    realMinutes: Number(j.realMinutes) > 0 ? Number(j.realMinutes) : 8,
+    hidden: !!j.hidden,
+    place: {
+      width: Number(place.width) > 0 ? Number(place.width) : 12,
+      depth: Number(place.depth) > 0 ? Number(place.depth) : 10,
+      floor: place.floor || '#c9b79c',
+      wall: place.wall || '#efe8dc',
+      spawn: place.spawn || { x: 0, z: 0, rot: 0 },
+      props: (place.props || []).map((p, i) => ({
+        id: p.id || `p${i + 1}`, type: p.type || 'table', x: +p.x || 0, z: +p.z || 0, rot: +p.rot || 0, label: p.label || '',
+      })),
+    },
+    tasks: (j.tasks || []).map(normalizeTask),
+    dialogue: (j.dialogue || []).map((d, i) => ({ id: d.id || `d${i + 1}`, speaker: d.speaker || '', text: d.text || '', audio: d.audio || '' })),
+    intro: j.intro || [],
+    outro: j.outro || [],
+    competencies: j.competencies || [],
+    info: { does: '', path: '', related: '', ...(j.info || {}) },
+    reflection: j.reflection && j.reflection.length ? j.reflection : [...DEFAULT_REFLECTION],
+  };
+}
+
+export function normalizeContent(c) {
+  return {
+    version: c?.version || 1,
+    title: c?.title || '오늘 하루, 직업 체험',
+    jobs: (c?.jobs || []).map(normalizeJob),
+  };
+}
+
+function dupes(ids) {
+  const seen = new Set(); const out = new Set();
+  for (const id of ids) { if (seen.has(id)) out.add(id); seen.add(id); }
+  return [...out];
+}
+
+export function validateContent(content) {
+  const errors = []; const warnings = [];
+  const jobs = content?.jobs || [];
+  for (const id of dupes(jobs.map(j => j.id))) errors.push(`직업 id가 겹칩니다: ${id}`);
+  for (const job of jobs) {
+    const where = `[${job.name || job.id}]`;
+    if (!job.id || !/^[a-z0-9_-]+$/i.test(job.id)) errors.push(`${where} 직업 id는 영문/숫자로 적어 주세요: ${job.id}`);
+    const props = new Set((job.place?.props || []).map(p => p.id));
+    const lines = new Set((job.dialogue || []).map(d => d.id));
+    for (const id of dupes((job.tasks || []).map(t => t.id))) errors.push(`${where} 업무 id가 겹칩니다: ${id}`);
+    for (const id of dupes((job.place?.props || []).map(p => p.id))) errors.push(`${where} 소품 id가 겹칩니다: ${id}`);
+    for (const id of dupes((job.dialogue || []).map(d => d.id))) errors.push(`${where} 대사 id가 겹칩니다: ${id}`);
+    if (!(parseHM(job.dayEnd) > parseHM(job.dayStart))) errors.push(`${where} 끝나는 시각이 시작 시각보다 늦어야 합니다.`);
+    for (const t of job.tasks || []) {
+      if (t.prop && !props.has(t.prop)) warnings.push(`${where} 업무 "${t.name}"의 위치(소품 ${t.prop})가 없습니다. 메모에서 바로 수행됩니다.`);
+      if (!t.prop) warnings.push(`${where} 업무 "${t.name}"에 위치가 없습니다. 메모에서 바로 수행됩니다.`);
+      for (const ref of [t.announce, t.after]) if (ref && !lines.has(ref)) warnings.push(`${where} 업무 "${t.name}"이(가) 없는 대사(${ref})를 가리킵니다.`);
+      if (t.type === 'choice' && !(t.choice?.options || []).some(o => o.correct)) warnings.push(`${where} 업무 "${t.name}"에 정답 선택지가 없습니다.`);
+      if (t.type === 'sequence' && (t.sequence?.steps || []).length < 2) warnings.push(`${where} 업무 "${t.name}"의 순서 단계가 2개 미만입니다.`);
+    }
+    for (const ref of [...(job.intro || []), ...(job.outro || [])]) if (!lines.has(ref)) warnings.push(`${where} 시작/마무리 대사(${ref})가 없습니다.`);
+  }
+  return { ok: errors.length === 0, errors, warnings };
+}

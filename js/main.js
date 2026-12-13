@@ -1,0 +1,233 @@
+import { normalizeContent } from './core/content.js';
+import { formatKoreanClock, parseHM } from './core/time.js';
+import {
+  createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
+} from './core/state.js';
+import { playLines, cancelDialogue } from './ui/dialogue.js';
+import { runTask } from './ui/minigames.js';
+import { renderReport } from './ui/report.js';
+import { isTouch } from './world/controls.js';
+import { isAdmin, setupAdminLogin } from './admin/auth.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export const app = { content: null, session: null };
+
+export function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
+  document.body.classList.toggle('in-game', name === 'game');
+  document.body.classList.toggle('in-admin', name === 'admin');
+}
+
+export async function loadPublishedContent() {
+  const res = await fetch(`content/content.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`content.json ${res.status}`);
+  return normalizeContent(await res.json());
+}
+
+function renderSelect() {
+  const c = app.content;
+  $('site-title').textContent = c.title;
+  document.title = c.title;
+  const jobs = c.jobs.filter(j => !j.hidden);
+  $('job-grid').innerHTML = jobs.map(j => `
+    <button class="job-card" style="--c:${esc(j.color)}" data-id="${esc(j.id)}">
+      <span class="emoji">${esc(j.emoji)}</span>
+      <h2>${esc(j.name)}</h2>
+      <p>${esc(j.summary)}</p>
+      <span class="meta"><span>🕘 ${esc(j.dayStart)}~${esc(j.dayEnd)} · 업무 ${j.tasks.length}개</span><span class="go">체험하기 →</span></span>
+    </button>`).join('') || '<p class="loading">아직 등록된 직업이 없어요.</p>';
+  $('job-grid').querySelectorAll('.job-card').forEach(b => b.addEventListener('click', () => {
+    play(c.jobs.find(j => j.id === b.dataset.id));
+  }));
+}
+
+// ---------------------------------------------------------------- game
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+export async function play(job, { onExit } = {}) {
+  const { createWorld } = await import('./world/world.js');
+  showScreen('game');
+  $('pause').classList.add('hidden');
+  const game = createGame(job);
+  const world = createWorld($('world'), job);
+  const propIds = new Set(job.place.props.map(p => p.id));
+  const s = { job, game, world, busy: 0, paused: false, ended: false, raf: 0, last: 0, onExit };
+  app.session = s;
+
+  $('hud-job').textContent = `${job.emoji} ${job.name}`;
+
+  const tasksAt = propId => availableTasks(game).filter(t => t.prop === propId);
+  const located = t => t.prop && propIds.has(t.prop);
+
+  async function busy(fn) {
+    s.busy += 1; world.controls.setEnabled(false); $('prompt').classList.add('hidden');
+    try { return await fn(); } finally {
+      s.busy -= 1;
+      if (!s.busy && !s.paused && !s.ended) { world.controls.setEnabled(true); s.last = performance.now(); }
+    }
+  }
+
+  async function doTask(task) {
+    if (s.busy || s.ended || game.results[task.id]) return;
+    await busy(async () => {
+      const r = await runTask(task);
+      completeTask(game, task.id, r);
+      renderHud();
+      if (task.after && app.session === s) await playLines(job, [task.after]);
+    });
+    checkEnd();
+  }
+
+  async function announce(list) {
+    const urgent = list.filter(t => t.appearAt && parseHM(t.appearAt) > game.start);
+    if (urgent.length) toast(`⚡ 새 업무: ${urgent.map(t => t.name).join(', ')}`);
+    const lines = list.map(t => t.announce).filter(Boolean);
+    if (lines.length) await busy(() => playLines(job, lines));
+  }
+
+  function renderHud() {
+    const clock = $('hud-clock');
+    clock.textContent = formatKoreanClock(game.clock);
+    clock.classList.toggle('late', game.end - game.clock <= 30);
+    const sum = summarize(game);
+    const avail = availableTasks(game);
+    $('hud-progress').textContent = `✔ ${sum.done.length}개 완료 · 할 일 ${avail.length}개`;
+    $('hud-score').textContent = `⭐ ${Math.round(sum.score)}점`;
+    const items = [
+      ...avail.map(t => ({ t, cls: t.appearAt && parseHM(t.appearAt) > game.start ? 'urgent' : '', mark: '☐' })),
+      ...sum.done.map(t => ({ t, cls: 'done', mark: '☑' })),
+      ...sum.missed.map(t => ({ t, cls: 'missed', mark: '✗' })),
+    ];
+    $('memo-list').innerHTML = items.map(({ t, cls, mark }) => {
+      const where = located(t) ? world.propLabel(t.prop) : '';
+      const due = t.deadline && cls !== 'done' && cls !== 'missed' ? ` · ${formatKoreanClock(parseHM(t.deadline))}까지` : '';
+      const direct = !cls.includes('done') && !cls.includes('missed') && !located(t) ? `<button data-direct="${esc(t.id)}">바로 하기</button>` : '';
+      return `<li class="${cls}"><span>${mark}</span><span><span class="name">${esc(t.name)}</span><span class="where">${esc(where)}${due}</span>${direct}</span></li>`;
+    }).join('') || '<li><span></span><span>지금은 할 일이 없어요</span></li>';
+    $('memo-list').querySelectorAll('[data-direct]').forEach(b => b.addEventListener('click', () => {
+      const t = job.tasks.find(x => x.id === b.dataset.direct); if (t) doTask(t);
+    }));
+    world.setActiveProps([...new Set(avail.filter(located).map(t => t.prop))]);
+  }
+
+  let hudTimer = 0;
+  async function frame(now) {
+    s.raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - (s.last || now)) / 1000); s.last = now;
+    const running = !s.busy && !s.paused && !s.ended;
+    if (running) {
+      tick(game, dt);
+      const fresh = newlyAppeared(game);
+      if (fresh.length) { renderHud(); announce(fresh); }
+      hudTimer += dt;
+      if (hudTimer > 0.25) { hudTimer = 0; renderHud(); }
+      checkEnd();
+    }
+    world.update(running ? dt : 0);
+    const target = running ? world.getTarget() : null;
+    const tasks = target ? tasksAt(target) : [];
+    if (tasks.length) {
+      $('prompt-text').textContent = tasks[0].name + (tasks.length > 1 ? ` 외 ${tasks.length - 1}개` : '');
+      $('prompt').classList.remove('hidden');
+    } else $('prompt').classList.add('hidden');
+    $('btn-act').disabled = !tasks.length;
+    $('btn-act').textContent = tasks.length ? tasks[0].name.slice(0, 6) : '업무';
+    s.currentTasks = tasks;
+  }
+
+  function act() { if (s.currentTasks?.length) doTask(s.currentTasks[0]); }
+
+  function checkEnd() { if (!s.ended && !s.busy && isDayOver(game)) endDay(); }
+
+  async function endDay() {
+    if (s.ended) return;
+    s.ended = true; game.finished = true;
+    world.controls.setEnabled(false);
+    $('pause').classList.add('hidden');
+    renderHud();
+    if (job.outro.length) await playLines(job, job.outro);
+    const sum = summarize(game);
+    cleanup();
+    renderReport($('screen-report'), job, sum, { onAgain: () => exit() });
+    showScreen('report');
+  }
+
+  function setPaused(v) {
+    if (s.ended) return;
+    s.paused = v; $('pause').classList.toggle('hidden', !v);
+    if (!s.busy) world.controls.setEnabled(!v);
+    s.last = performance.now();
+  }
+
+  const onKey = e => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.code === 'KeyE' && !e.repeat && !s.busy && !s.paused) { e.preventDefault(); act(); }
+    if (e.code === 'Escape' && !s.busy) setPaused(!s.paused);
+  };
+  const onLock = () => {
+    $('click-hint').classList.toggle('hidden', !!document.pointerLockElement || isTouch() || s.paused || s.ended);
+  };
+  window.addEventListener('keydown', onKey);
+  document.addEventListener('pointerlockchange', onLock);
+  $('btn-act').onclick = act;
+  $('memo-toggle').onclick = () => $('memo').classList.toggle('collapsed');
+  $('btn-pause').onclick = () => setPaused(true);
+  $('btn-resume').onclick = () => setPaused(false);
+  $('btn-endday').onclick = () => { setPaused(false); endDay(); };
+  $('btn-quit').onclick = () => { cleanup(); exit(); };
+
+  function cleanup() {
+    cancelAnimationFrame(s.raf);
+    window.removeEventListener('keydown', onKey);
+    document.removeEventListener('pointerlockchange', onLock);
+    cancelDialogue();
+    $('task-modal').classList.add('hidden');
+    world.dispose();
+    app.session = null;
+  }
+  function exit() { if (onExit) onExit(); else { showScreen('select'); } }
+
+  renderHud();
+  s.raf = requestAnimationFrame(frame);
+  if (!isTouch()) $('click-hint').classList.remove('hidden');
+  await busy(() => playLines(job, job.intro));
+  if (app.session !== s) return;
+  const first = newlyAppeared(game);
+  renderHud();
+  await announce(first);
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  if (isTouch()) document.body.classList.add('touch');
+  setupAdminLogin(async () => {
+    const { openAdmin } = await import('./admin/editor.js');
+    openAdmin();
+  });
+  try {
+    app.content = await loadPublishedContent();
+  } catch (e) {
+    console.error(e);
+    $('job-grid').innerHTML = '<p class="loading">게임 내용을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
+    return;
+  }
+  renderSelect();
+  if (isAdmin() && location.hash === '#admin') {
+    const { openAdmin } = await import('./admin/editor.js');
+    openAdmin();
+  }
+}
+
+export function backToSelect(content) {
+  if (content) app.content = content;
+  renderSelect();
+  showScreen('select');
+}
+
+boot();

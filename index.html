@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>오늘 하루, 직업 체험</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💼</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <!-- 직업 선택 -->
+  <section id="screen-select" class="screen active">
+    <header class="select-head">
+      <p class="eyebrow">진로와 직업 · 직업 체험</p>
+      <h1 id="site-title">오늘 하루, 직업 체험</h1>
+      <p class="lede">일터를 하나 골라 하루 동안 그 일을 직접 해 보세요. 할 일을 처리하고, 돌발 상황에 대처하고, 끝나면 업무 보고서를 써요.</p>
+    </header>
+    <div id="job-grid" class="job-grid" aria-live="polite"><p class="loading">불러오는 중…</p></div>
+    <footer class="howto">
+      <div><b>PC</b> W A S D 이동 · 마우스로 둘러보기(화면 클릭) · <kbd>E</kbd> 업무하기 · <kbd>Esc</kbd> 멈춤</div>
+      <div><b>패드·폰</b> 왼쪽 조이스틱 이동 · 화면 끌어서 둘러보기 · 업무 버튼</div>
+    </footer>
+  </section>
+
+  <!-- 게임 -->
+  <section id="screen-game" class="screen">
+    <div id="world"></div>
+    <div class="hud">
+      <div class="hud-top">
+        <span class="chip" id="hud-job"></span>
+        <span class="chip clock" id="hud-clock"></span>
+        <span class="chip" id="hud-progress"></span>
+        <span class="chip" id="hud-score"></span>
+      </div>
+      <aside class="memo" id="memo">
+        <h3 id="memo-toggle">오늘 할 일</h3>
+        <ul id="memo-list"></ul>
+      </aside>
+      <div class="crosshair"></div>
+      <div class="prompt hidden" id="prompt"><kbd>E</kbd><span id="prompt-text"></span></div>
+      <div class="toast hidden" id="toast"></div>
+      <div id="joystick" class="joystick touch-only"><div class="knob"></div></div>
+      <button id="btn-act" class="act-btn touch-only" disabled>업무</button>
+      <button id="btn-pause" class="icon-btn pause-btn" aria-label="멈춤">⏸</button>
+      <div class="click-hint hidden" id="click-hint">화면을 클릭하면 마우스로 둘러볼 수 있어요</div>
+    </div>
+    <div id="pause" class="overlay hidden">
+      <div class="card narrow">
+        <h2>잠깐 멈춤</h2>
+        <button class="btn primary" id="btn-resume">계속하기</button>
+        <button class="btn" id="btn-endday">오늘 업무 마치기</button>
+        <button class="btn ghost" id="btn-quit">직업 선택으로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 보고서 -->
+  <section id="screen-report" class="screen scroll"></section>
+
+  <!-- 대사 -->
+  <div id="dialogue" class="dialogue hidden" role="dialog" aria-live="polite">
+    <div class="speaker" id="dlg-speaker"></div>
+    <div class="text" id="dlg-text"></div>
+    <div class="next">다음 ▶ <small>(클릭 · Space · E)</small></div>
+  </div>
+
+  <!-- 업무 미니게임 -->
+  <div id="task-modal" class="overlay hidden"><div class="card" id="task-card"></div></div>
+
+  <!-- 관리자 -->
+  <button id="btn-admin" class="admin-btn" aria-label="관리자">🔒 관리자</button>
+  <div id="admin-login" class="overlay hidden">
+    <form class="card narrow" id="admin-login-form">
+      <h2>관리자 로그인</h2>
+      <input type="password" id="admin-pass" inputmode="numeric" autocomplete="off" placeholder="비밀번호" />
+      <p class="err" id="admin-err"></p>
+      <div class="row"><button type="button" class="btn ghost" id="admin-cancel">취소</button><button class="btn primary">들어가기</button></div>
+    </form>
+  </div>
+  <section id="screen-admin" class="screen scroll"></section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

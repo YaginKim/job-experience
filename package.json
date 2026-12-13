@@ -1,0 +1,9 @@
+{
+  "name": "job-experience",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "node tools/serve.js"
+  }
+}

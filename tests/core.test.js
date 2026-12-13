@@ -1,0 +1,118 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseHM, formatHM } from '../js/core/time.js';
+import { validateContent, normalizeJob } from '../js/core/content.js';
+import {
+  createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
+} from '../js/core/state.js';
+
+function sampleJob(extra = {}) {
+  return normalizeJob({
+    id: 'cafe', name: '카페', dayStart: '09:00', dayEnd: '11:00', realMinutes: 4,
+    place: { width: 10, depth: 8, props: [{ id: 'p1', type: 'counter', x: 0, z: 0 }] },
+    tasks: [
+      { id: 't1', name: '주문 받기', prop: 'p1', type: 'choice', minutes: 10, skill: '소통',
+        choice: { question: 'q', options: [{ text: 'a', correct: true }, { text: 'b' }] } },
+      { id: 't2', name: '청소', prop: 'p1', type: 'hold', minutes: 15, skill: '꼼꼼함', deadline: '09:30' },
+      { id: 't3', name: '단체 주문', prop: 'p1', type: 'sequence', minutes: 20, skill: '소통', appearAt: '10:00',
+        sequence: { prompt: 'p', steps: ['a', 'b', 'c'] } },
+    ],
+    dialogue: [],
+    ...extra,
+  });
+}
+
+test('parseHM / formatHM round trip', () => {
+  assert.equal(parseHM('09:30'), 570);
+  assert.equal(formatHM(570), '09:30');
+  assert.equal(formatHM(parseHM('13:05')), '13:05');
+  assert.equal(formatHM(61.9), '01:01');
+});
+
+test('clock advances so the whole day takes realMinutes', () => {
+  const g = createGame(sampleJob());
+  assert.equal(g.clock, 540);
+  tick(g, 60); // 1 real minute of 4 → 30 game minutes of 120
+  assert.equal(Math.round(g.clock), 570);
+});
+
+test('tasks with appearAt are hidden until then and announced once', () => {
+  const g = createGame(sampleJob());
+  assert.deepEqual(newlyAppeared(g).map(t => t.id), ['t1', 't2']);
+  assert.deepEqual(newlyAppeared(g), []);
+  assert.deepEqual(availableTasks(g).map(t => t.id), ['t1', 't2']);
+  g.clock = parseHM('10:00');
+  assert.deepEqual(newlyAppeared(g).map(t => t.id), ['t3']);
+  // t2's deadline (09:30) has passed by 10:00
+  assert.deepEqual(availableTasks(g).map(t => t.id).sort(), ['t1', 't3']);
+});
+
+test('completing a task jumps the clock and scores by quality and skill', () => {
+  const g = createGame(sampleJob());
+  completeTask(g, 't1', { quality: 1 });
+  assert.equal(g.clock, 550);
+  completeTask(g, 't2', { quality: 0.5 });
+  const s = summarize(g);
+  assert.deepEqual(s.done.map(t => t.id), ['t1', 't2']);
+  assert.equal(s.score, 15);
+  assert.equal(s.maxScore, 30);
+  assert.deepEqual(s.skills['소통'], { got: 10, max: 20 });
+  assert.deepEqual(s.skills['꼼꼼함'], { got: 5, max: 10 });
+  assert.ok(!availableTasks(g).some(t => t.id === 't1'));
+});
+
+test('a task past its deadline is missed and cannot be done', () => {
+  const g = createGame(sampleJob());
+  g.clock = parseHM('09:31');
+  tick(g, 0);
+  assert.ok(!availableTasks(g).some(t => t.id === 't2'));
+  assert.deepEqual(summarize(g).missed.map(t => t.id), ['t2']);
+});
+
+test('day is over at dayEnd, or when every task is resolved', () => {
+  const g = createGame(sampleJob());
+  assert.equal(isDayOver(g), false);
+  g.clock = parseHM('11:00');
+  tick(g, 0);
+  assert.equal(isDayOver(g), true);
+  assert.deepEqual(summarize(g).missed.map(t => t.id).sort(), ['t1', 't2', 't3']);
+});
+
+test('validateContent: duplicate ids are errors, missing prop is a warning', () => {
+  const job = sampleJob();
+  job.tasks.push({ ...job.tasks[0] });
+  job.tasks[1].prop = 'nope';
+  const r = validateContent({ jobs: [job, { ...sampleJob() }] });
+  assert.equal(r.ok, false);
+  assert.ok(r.errors.some(e => e.includes('t1')));
+  assert.ok(r.errors.some(e => e.includes('cafe')));
+  assert.ok(r.warnings.some(w => w.includes('nope')));
+});
+
+test('normalizeJob fills defaults', () => {
+  const j = normalizeJob({ id: 'x', name: 'X' });
+  assert.equal(j.dayStart, '09:00');
+  assert.equal(j.realMinutes, 8);
+  assert.deepEqual(j.tasks, []);
+  assert.ok(j.place.width > 0);
+  assert.deepEqual(j.reflection.length, 2);
+});
+
+test('shipped content.json is valid and every task is reachable', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { normalizeContent } = await import('../js/core/content.js');
+  const raw = JSON.parse(await readFile(new URL('../content/content.json', import.meta.url), 'utf8'));
+  const c = normalizeContent(raw);
+  const r = validateContent(c);
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(c.jobs.map(j => j.id), ['assembly', 'cafe', 'library', 'schooloffice', 'cafeteria']);
+  for (const j of c.jobs) {
+    for (const p of j.place.props) {
+      assert.ok(Math.abs(p.x) <= j.place.width / 2 && Math.abs(p.z) <= j.place.depth / 2, `${j.id}/${p.id} outside room`);
+    }
+    const total = j.tasks.reduce((a, t) => a + t.minutes, 0);
+    const day = parseHM(j.dayEnd) - parseHM(j.dayStart);
+    assert.ok(total < day * 0.75, `${j.id}: tasks take ${total} of ${day} minutes`);
+  }
+});
