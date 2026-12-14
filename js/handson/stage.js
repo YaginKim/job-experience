@@ -333,6 +333,15 @@ const KITS = {
   'lib-noise': () => import('./kits/lib-noise.js'),
   'lib-poster': () => import('./kits/lib-poster.js'),
   'lib-kids': () => import('./kits/lib-kids.js'),
+  'meal-hygiene': () => import('./kits/meal-hygiene.js'),
+  'meal-inspect': () => import('./kits/meal-inspect.js'),
+  'meal-veg': () => import('./kits/meal-veg.js'),
+  'meal-soup': () => import('./kits/meal-soup.js'),
+  'meal-serveprep': () => import('./kits/meal-serveprep.js'),
+  'meal-allergy': () => import('./kits/meal-allergy.js'),
+  'meal-serve': () => import('./kits/meal-serve.js'),
+  'meal-milk': () => import('./kits/meal-milk.js'),
+  'meal-dish': () => import('./kits/meal-dish.js'),
 };
 export const hasKit = id => !!KITS[id];
 

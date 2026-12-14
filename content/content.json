@@ -381,40 +381,40 @@
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "위생 준비", "prop": "p_wash", "type": "sequence", "minutes": 10, "skill": "위생 관리",
+        { "id": "t1", "name": "위생 준비", "prop": "p_wash", "type": "handson", "handson": { "kit": "meal-hygiene" }, "minutes": 10, "skill": "위생 관리",
           "desc": "급식실에 들어가기 전, 몸을 깨끗하게 준비해요.",
           "sequence": { "prompt": "위생 준비를 올바른 순서로 해 보세요.", "steps": ["위생복과 위생모 착용", "비누로 30초 이상 손 씻기", "손 소독하기", "위생 장갑 끼기"] } },
-        { "id": "t2", "name": "식재료 검수", "prop": "p_prep", "type": "choice", "minutes": 15, "skill": "위생 관리",
+        { "id": "t2", "name": "식재료 검수", "prop": "p_prep", "type": "handson", "handson": { "kit": "meal-inspect" }, "minutes": 15, "skill": "위생 관리",
           "choice": { "question": "배송된 돼지고기의 온도를 재 보니 12℃예요. (냉장 식품 기준: 5℃ 이하)", "options": [
             { "text": "받지 않고(반품) 영양사 선생님께 보고한다", "correct": true, "feedback": "기준 온도를 넘은 냉장 식품은 세균이 빠르게 늘어날 수 있어요. 검수는 식중독을 막는 첫 관문이에요." },
             { "text": "빨리 냉장고에 넣으면 괜찮다", "feedback": "이미 상했을 수 있어요. 기준을 넘으면 받지 않아요." },
             { "text": "어차피 익힐 거니까 그냥 쓴다", "feedback": "익혀도 없어지지 않는 독소도 있어요." },
             { "text": "절반만 쓴다", "feedback": "양의 문제가 아니라 안전의 문제예요." }
           ] } },
-        { "id": "t3", "name": "채소 손질", "prop": "p_prep", "type": "hold", "minutes": 15, "skill": "손재주",
+        { "id": "t3", "name": "채소 손질", "prop": "p_prep", "type": "handson", "handson": { "kit": "meal-veg" }, "minutes": 15, "skill": "손재주",
           "hold": { "seconds": 3, "text": "채소를 깨끗이 씻고 다듬는 중..." } },
-        { "id": "t4", "name": "국 끓이기 보조", "prop": "p_stove", "type": "hold", "minutes": 15, "skill": "체력",
+        { "id": "t4", "name": "국 끓이기 보조", "prop": "p_stove", "type": "handson", "handson": { "kit": "meal-soup" }, "minutes": 15, "skill": "체력",
           "desc": "아주 큰 국솥이에요. 화상에 조심해요!",
           "hold": { "seconds": 3.5, "text": "큰 주걱으로 국이 눌어붙지 않게 젓는 중..." } },
-        { "id": "t5", "name": "배식대 준비", "prop": "p_serve", "type": "sequence", "minutes": 10, "skill": "정확성",
+        { "id": "t5", "name": "배식대 준비", "prop": "p_serve", "type": "handson", "handson": { "kit": "meal-serveprep" }, "minutes": 10, "skill": "정확성",
           "sequence": { "prompt": "배식대를 순서대로 준비해요.", "steps": ["배식대 소독하기", "보온·보냉 켜기", "음식 통 채우기", "배식 도구 놓기"] } },
-        { "id": "t6", "name": "알레르기 학생 확인", "prop": "p_serve", "type": "choice", "minutes": 10, "skill": "안전 의식", "appearAt": "11:30", "deadline": "12:10", "announce": "d_allergy",
+        { "id": "t6", "name": "알레르기 학생 확인", "prop": "p_serve", "type": "handson", "handson": { "kit": "meal-allergy" }, "minutes": 10, "skill": "안전 의식", "appearAt": "11:30", "deadline": "12:10", "announce": "d_allergy",
           "choice": { "question": "오늘 반찬에 땅콩 소스가 들어가요. 땅콩 알레르기가 있는 학생이 2명 있어요.", "options": [
             { "text": "알레르기 명단을 확인하고, 해당 학생의 대체 반찬을 따로 준비해 둔다", "correct": true, "feedback": "급식실은 알레르기 정보를 미리 확인하고 대체 식단을 준비해요. 학생의 생명과 관련된 일이에요." },
             { "text": "소스를 조금만 뿌린다", "feedback": "아주 적은 양으로도 위험한 반응이 생길 수 있어요." },
             { "text": "학생이 알아서 피하게 둔다", "feedback": "어린 학생은 성분을 모를 수 있어요. 어른이 먼저 확인해야 해요." },
             { "text": "신경 쓰지 않는다", "feedback": "알레르기는 생명과 관련될 수 있어요." }
           ] } },
-        { "id": "t7", "name": "배식하기", "prop": "p_serve", "type": "choice", "minutes": 15, "skill": "친절함", "appearAt": "12:00", "deadline": "12:40", "announce": "d_lunch",
+        { "id": "t7", "name": "배식하기", "prop": "p_serve", "type": "handson", "handson": { "kit": "meal-serve" }, "minutes": 15, "skill": "친절함", "appearAt": "12:00", "deadline": "12:40", "announce": "d_lunch",
           "choice": { "question": "한 학생이 \"저 브로콜리 싫어요, 빼 주세요\" 해요.", "options": [
             { "text": "조금만 담아 주며 \"한 번 먹어 볼래?\" 하고 웃으며 권한다", "correct": true, "feedback": "강요하지 않으면서 골고루 먹도록 격려하는 게 좋아요." },
             { "text": "몸에 좋다며 일부러 많이 담는다", "feedback": "억지로 주면 더 싫어하게 되고 음식물 쓰레기도 늘어요." },
             { "text": "아무 말 없이 다 빼 준다", "feedback": "학생의 말을 들어준 건 좋지만, 영양 균형도 함께 생각해요." },
             { "text": "못 들은 척한다", "feedback": "학생과 짧게라도 대화하면 급식 시간이 더 따뜻해져요." }
           ] } },
-        { "id": "t8", "name": "쏟아진 우유 치우기", "prop": "p_table", "type": "hold", "minutes": 5, "skill": "안전 의식", "appearAt": "12:20", "deadline": "12:50", "announce": "d_milk",
+        { "id": "t8", "name": "쏟아진 우유 치우기", "prop": "p_table", "type": "handson", "handson": { "kit": "meal-milk" }, "minutes": 5, "skill": "안전 의식", "appearAt": "12:20", "deadline": "12:50", "announce": "d_milk",
           "hold": { "seconds": 2, "text": "미끄럼 주의 표지판을 세우고 바닥을 닦는 중..." } },
-        { "id": "t9", "name": "식판 세척", "prop": "p_dish", "type": "sequence", "minutes": 15, "skill": "체력", "appearAt": "12:30",
+        { "id": "t9", "name": "식판 세척", "prop": "p_dish", "type": "handson", "handson": { "kit": "meal-dish" }, "minutes": 15, "skill": "체력", "appearAt": "12:30",
           "sequence": { "prompt": "식판을 순서대로 세척해요.", "steps": ["잔반 비우기", "애벌 세척하기", "세척기에 넣기", "소독·건조 확인하기"] } }
       ],
       "dialogue": [

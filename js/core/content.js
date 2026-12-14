@@ -37,11 +37,20 @@ export const HANDSON_KITS = {
   'lib-noise': '도서관 · 시끄러운 열람실 (대화 + 스터디룸)',
   'lib-poster': '도서관 · 독서 행사 포스터 게시',
   'lib-kids': '도서관 · 어린이 서가 정리',
+  'meal-hygiene': '급식실 · 위생 준비',
+  'meal-inspect': '급식실 · 식재료 검수 (온도계 + 대화)',
+  'meal-veg': '급식실 · 채소 손질',
+  'meal-soup': '급식실 · 국 끓이기 보조',
+  'meal-serveprep': '급식실 · 배식대 준비',
+  'meal-allergy': '급식실 · 알레르기 학생 확인 (대화 + 대체 반찬)',
+  'meal-serve': '급식실 · 배식하기 (대화 + 배식)',
+  'meal-milk': '급식실 · 쏟아진 우유 치우기',
+  'meal-dish': '급식실 · 식판 세척',
 };
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve']);
 /** 직접 해 보기 장면 중 업무의 '순서 단계'를 책 목록으로 쓰는 것 */
 export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart']);
 
