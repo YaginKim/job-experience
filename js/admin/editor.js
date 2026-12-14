@@ -1,5 +1,5 @@
 // Admin editor: jobs, floor plan, tasks, dialogue + voice, job info, GitHub save.
-import { normalizeContent, normalizeJob, validateContent, TASK_TYPES, HANDSON_KITS, TALK_KITS } from '../core/content.js';
+import { normalizeContent, normalizeJob, validateContent, TASK_TYPES, HANDSON_KITS, TALK_KITS, SEQ_KITS } from '../core/content.js';
 import { PROP_TYPES, PROP_CATEGORIES } from '../world/props.js';
 import { FLOOR_STYLES, WALL_STYLES } from '../world/surfaces.js';
 import * as gh from './github.js';
@@ -225,7 +225,8 @@ function taskTypeEditor(t, i) {
   if (t.type === 'handson') {
     return `<div class="form-grid">${field('확대 화면 장면', `<select data-path="tasks.${i}.handson.kit" data-rerender><option value="">(고르세요)</option>${Object.entries(HANDSON_KITS).map(([k, n]) => `<option value="${k}" ${k === t.handson.kit ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}</div>
       <p class="hint" style="margin-top:8px">직접 해 보기 장면은 그림과 동작을 따로 만들어 둔 것 중에서 골라요. 위치(소품) 앞으로 카메라가 다가간 뒤 확대 화면이 열려요.</p>
-      ${TALK_KITS.has(t.handson.kit) ? `<p class="hint" style="margin:14px 0 6px"><b>손님과의 대화</b> — 질문의 따옴표(" ") 안 말은 손님 말풍선에 나오고, 선택지는 학생이 고르는 대답이 돼요.</p>${choiceEditor(t, i)}` : ''}`;
+      ${TALK_KITS.has(t.handson.kit) ? `<p class="hint" style="margin:14px 0 6px"><b>손님과의 대화</b> — 질문의 따옴표(" ") 안 말은 손님 말풍선에 나오고, 선택지는 학생이 고르는 대답이 돼요.</p>${choiceEditor(t, i)}` : ''}
+      ${SEQ_KITS.has(t.handson.kit) ? `<p class="hint" style="margin:14px 0 6px"><b>장면에 나오는 책</b> — "번호 제목" 꼴로 적어요 (예: 411 재미있는 수학). 서가 꽂기는 꽂을 순서대로, 북트럭 분류는 칸 이름이에요.</p>${listEditor(`tasks.${i}.sequence.steps`, t.sequence.steps, { placeholder: '411 재미있는 수학' })}` : ''}`;
   }
   if (t.type === 'hold') {
     return `<div class="form-grid">${field('누르고 있을 시간 (초)', input(`tasks.${i}.hold.seconds`, t.hold.seconds, { type: 'number', attrs: 'min="0.5" max="15" step="0.5"' }))}

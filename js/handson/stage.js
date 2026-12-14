@@ -324,6 +324,15 @@ const KITS = {
   'fac-conveyor': () => import('./kits/fac-conveyor.js'),
   'fac-rush': () => import('./kits/fac-rush.js'),
   'fac-cleanup': () => import('./kits/fac-cleanup.js'),
+  'lib-return': () => import('./kits/lib-return.js'),
+  'lib-loan': () => import('./kits/lib-loan.js'),
+  'lib-shelve': () => import('./kits/lib-shelve.js'),
+  'lib-cart': () => import('./kits/lib-cart.js'),
+  'lib-search': () => import('./kits/lib-search.js'),
+  'lib-reading': () => import('./kits/lib-reading.js'),
+  'lib-noise': () => import('./kits/lib-noise.js'),
+  'lib-poster': () => import('./kits/lib-poster.js'),
+  'lib-kids': () => import('./kits/lib-kids.js'),
 };
 export const hasKit = id => !!KITS[id];
 

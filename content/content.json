@@ -205,40 +205,40 @@
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "반납 도서 처리", "prop": "p_return", "type": "hold", "minutes": 10, "skill": "꼼꼼함",
+        { "id": "t1", "name": "반납 도서 처리", "prop": "p_return", "type": "handson", "handson": { "kit": "lib-return" }, "minutes": 10, "skill": "꼼꼼함",
           "desc": "반납함의 책을 꺼내 바코드를 찍고 훼손된 곳이 없는지 살펴요.",
           "hold": { "seconds": 2.5, "text": "반납된 책을 처리하는 중..." } },
-        { "id": "t2", "name": "대출 창구 응대", "prop": "p_desk", "type": "choice", "minutes": 10, "skill": "소통",
+        { "id": "t2", "name": "대출 창구 응대", "prop": "p_desk", "type": "handson", "handson": { "kit": "lib-loan" }, "minutes": 10, "skill": "소통",
           "choice": { "question": "학생이 \"연체 중이라 대출이 안 된대요. 오늘 꼭 빌려야 하는데요...\" 하고 부탁해요.", "options": [
             { "text": "대출 정지 규칙을 친절히 설명하고, 열람실에서 읽거나 예약하는 방법을 안내한다", "correct": true, "feedback": "규칙은 지키되, 이용자가 원하는 것을 얻을 다른 방법을 찾아 주는 것이 사서의 역할이에요." },
             { "text": "이번만 몰래 빌려준다", "feedback": "한 명에게만 예외를 두면 다른 이용자에게 불공평해요." },
             { "text": "\"규칙이라 안 돼요\" 하고 딱 잘라 말한다", "feedback": "규칙은 맞지만, 대안을 알려 주면 이용자가 덜 실망해요." },
             { "text": "연체 기록을 지워 준다", "feedback": "기록을 함부로 바꾸는 것은 업무 규칙 위반이에요." }
           ] } },
-        { "id": "t3", "name": "청구기호 순서로 책 꽂기", "prop": "p_shelf2", "type": "sequence", "minutes": 20, "skill": "정확성",
+        { "id": "t3", "name": "청구기호 순서로 책 꽂기", "prop": "p_shelf2", "type": "handson", "handson": { "kit": "lib-shelve" }, "minutes": 20, "skill": "정확성",
           "sequence": { "prompt": "청구기호가 작은 수부터 큰 수 순서로 꽂아요.", "steps": ["411 재미있는 수학", "470 식물의 세계", "512 우리 몸의 비밀", "595 집에서 하는 과학 요리", "641 맛있는 요리책"] } },
-        { "id": "t4", "name": "북트럭 분류", "prop": "p_cart", "type": "sequence", "minutes": 15, "skill": "정확성",
+        { "id": "t4", "name": "북트럭 분류", "prop": "p_cart", "type": "handson", "handson": { "kit": "lib-cart" }, "minutes": 15, "skill": "정확성",
           "desc": "한국십진분류법(KDC)은 책을 주제에 따라 000부터 900까지 나눠요.",
           "sequence": { "prompt": "분류 번호 순서대로 북트럭을 정리해요.", "steps": ["000 총류", "100 철학", "300 사회과학", "500 기술과학", "800 문학"] } },
-        { "id": "t5", "name": "자료 찾기 도와드리기", "prop": "p_pc", "type": "choice", "minutes": 10, "skill": "정보 탐색",
+        { "id": "t5", "name": "자료 찾기 도와드리기", "prop": "p_pc", "type": "handson", "handson": { "kit": "lib-search" }, "minutes": 10, "skill": "정보 탐색",
           "choice": { "question": "어르신이 \"손주한테 읽어 줄 공룡 책을 찾고 있어요\" 하세요.", "options": [
             { "text": "검색 PC로 함께 찾아보고, 청구기호를 적어 서가까지 안내한다", "correct": true, "feedback": "정보를 찾는 방법을 함께 보여 드리면 다음에는 스스로 찾으실 수도 있어요." },
             { "text": "\"어린이 서가 쪽이에요\" 하고 손가락으로만 가리킨다", "feedback": "책이 많아서 혼자 찾기 어려우실 수 있어요." },
             { "text": "인터넷 서점에서 사시라고 한다", "feedback": "도서관에는 누구나 무료로 볼 수 있는 책이 있어요." },
             { "text": "바로 안 보이면 \"없어요\" 하고 말한다", "feedback": "검색해 보면 다른 도서관에서 빌려 오는 상호대차도 가능할 수 있어요." }
           ] } },
-        { "id": "t6", "name": "열람실 정리", "prop": "p_read", "type": "hold", "minutes": 10, "skill": "책임감",
+        { "id": "t6", "name": "열람실 정리", "prop": "p_read", "type": "handson", "handson": { "kit": "lib-reading" }, "minutes": 10, "skill": "책임감",
           "hold": { "seconds": 2.5, "text": "두고 간 책을 모으고 자리를 정리하는 중..." } },
-        { "id": "t7", "name": "시끄러운 열람실", "prop": "p_read", "type": "choice", "minutes": 10, "skill": "소통", "appearAt": "10:00", "deadline": "10:40", "announce": "d_noise",
+        { "id": "t7", "name": "시끄러운 열람실", "prop": "p_read", "type": "handson", "handson": { "kit": "lib-noise" }, "minutes": 10, "skill": "소통", "appearAt": "10:00", "deadline": "10:40", "announce": "d_noise",
           "choice": { "question": "열람실에서 학생들이 큰 소리로 이야기해서 다른 이용자들이 불편해해요.", "options": [
             { "text": "조용히 다가가 다른 이용자 상황을 설명하고, 함께 이야기할 수 있는 그룹 스터디룸을 안내한다", "correct": true, "feedback": "부드럽게 이유를 설명하고 대안을 주면 서로 기분 상하지 않아요." },
             { "text": "멀리서 \"조용히 해!\" 하고 소리친다", "feedback": "그 소리가 오히려 다른 이용자를 더 방해해요." },
             { "text": "당장 나가라고 한다", "feedback": "먼저 안내하고 협조를 구하는 것이 순서예요." },
             { "text": "그냥 둔다", "feedback": "모두가 편하게 이용하도록 돕는 것도 사서의 일이에요." }
           ] } },
-        { "id": "t8", "name": "독서 행사 포스터 게시", "prop": "p_board", "type": "hold", "minutes": 10, "skill": "꼼꼼함", "appearAt": "10:30", "deadline": "11:30", "announce": "d_poster",
+        { "id": "t8", "name": "독서 행사 포스터 게시", "prop": "p_board", "type": "handson", "handson": { "kit": "lib-poster" }, "minutes": 10, "skill": "꼼꼼함", "appearAt": "10:30", "deadline": "11:30", "announce": "d_poster",
           "hold": { "seconds": 2.5, "text": "포스터를 반듯하게 붙이는 중..." } },
-        { "id": "t9", "name": "어린이 서가 정리", "prop": "p_shelf4", "type": "hold", "minutes": 10, "skill": "체력",
+        { "id": "t9", "name": "어린이 서가 정리", "prop": "p_shelf4", "type": "handson", "handson": { "kit": "lib-kids" }, "minutes": 10, "skill": "체력",
           "hold": { "seconds": 3, "text": "흐트러진 그림책을 바로 세우는 중..." } }
       ],
       "dialogue": [

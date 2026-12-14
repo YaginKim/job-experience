@@ -28,11 +28,22 @@ export const HANDSON_KITS = {
   'fac-conveyor': '조립 작업장 · 컨베이어 멈춤 대처 (대화 + 비상정지)',
   'fac-rush': '조립 작업장 · 급한 추가 주문 (동료와 함께)',
   'fac-cleanup': '조립 작업장 · 작업장 정리',
+  'lib-return': '도서관 · 반납 도서 처리',
+  'lib-loan': '도서관 · 대출 창구 응대 (대화 + 예약)',
+  'lib-shelve': '도서관 · 청구기호 순서로 꽂기 (순서 단계 사용)',
+  'lib-cart': '도서관 · 북트럭 분류 (순서 단계 사용)',
+  'lib-search': '도서관 · 자료 찾기 도와드리기 (대화 + 검색)',
+  'lib-reading': '도서관 · 열람실 정리',
+  'lib-noise': '도서관 · 시끄러운 열람실 (대화 + 스터디룸)',
+  'lib-poster': '도서관 · 독서 행사 포스터 게시',
+  'lib-kids': '도서관 · 어린이 서가 정리',
 };
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise']);
+/** 직접 해 보기 장면 중 업무의 '순서 단계'를 책 목록으로 쓰는 것 */
+export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart']);
 
 const DEFAULT_REFLECTION = [
   '오늘 가장 어렵거나 힘들었던 순간은 언제였나요? 왜 그랬나요?',
