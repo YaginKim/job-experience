@@ -11,6 +11,7 @@ export const TASK_TYPES = {
 // Each one is drawn and scripted in js/handson/kits/<id>.js.
 export const HANDSON_KITS = {
   'espresso-open': '커피 머신 오픈 준비',
+  'cafe-latte': '카페라테 만들기',
 };
 
 const DEFAULT_REFLECTION = [

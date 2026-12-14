@@ -76,6 +76,8 @@ export const sfx = {
   grind: () => noise(0.07, 1400),
   pour: () => noise(0.04, 2600),
   pump: () => noise(0.05, 300),
+  steam: () => noise(0.07, 4200),
+  chirp: () => beep(1500 + Math.random() * 600, 45, 'triangle', 0.03),
 };
 
 // ------------------------------------------------------------------ the stage
@@ -305,6 +307,7 @@ export function openStage({ title, sheet, steps }) {
 // ------------------------------------------------------------------ entry
 const KITS = {
   'espresso-open': () => import('./kits/espresso-open.js'),
+  'cafe-latte': () => import('./kits/cafe-latte.js'),
 };
 export const hasKit = id => !!KITS[id];
 

@@ -128,7 +128,8 @@
             { "text": "가장 비싼 메뉴를 추천한다", "feedback": "손님의 요구보다 매출을 앞세우면 신뢰를 잃어요." },
             { "text": "말없이 메뉴판을 가리킨다", "feedback": "작은 대화 하나가 단골을 만들어요." }
           ] } },
-        { "id": "t3", "name": "카페라테 만들기", "prop": "p_espresso", "type": "sequence", "minutes": 15, "skill": "정확성",
+        { "id": "t3", "name": "카페라테 만들기", "prop": "p_espresso", "type": "handson", "minutes": 15, "skill": "정확성",
+          "desc": "주문받은 따뜻한 카페라테 1잔을 만들어요.", "handson": { "kit": "cafe-latte" },
           "sequence": { "prompt": "주문받은 카페라테를 만들어요.", "steps": ["컵 준비하기", "에스프레소 추출하기", "우유 스팀하기", "우유 붓기", "뚜껑 닫고 내 드리기"] } },
         { "id": "t4", "name": "디저트 진열", "prop": "p_pastry", "type": "hold", "minutes": 10, "skill": "꼼꼼함",
           "desc": "유통기한을 확인하고 먼저 들어온 것을 앞쪽에 놓아요.",
