@@ -77,7 +77,10 @@ export async function play(job, { onExit } = {}) {
   async function doTask(task) {
     if (s.busy || s.ended || game.results[task.id]) return;
     await busy(async () => {
+      const closeUp = task.type === 'handson' && located(task);
+      if (closeUp) await world.focusOn(task.prop);
       const r = await runTask(task);
+      if (closeUp) world.unfocus();
       completeTask(game, task.id, r);
       renderHud();
       if (task.after && app.session === s) await playLines(job, [task.after]);

@@ -22,6 +22,7 @@
 - `js/core` 게임 규칙, `js/world` 3D 공간, `js/ui` 화면, `js/admin` 관리자
 - `assets/models/` — 소품 3D 모델 (Kenney 무료 모델, CC0). 어떤 소품에 어떤 모델을 쓰는지는 `js/world/prop-models.js`에 있어요. 모델을 못 불러오면 도형 소품으로 대신 보여요.
 - `js/world/surfaces.js` — 바닥·벽·천장 무늬. 그림 파일 없이 게임이 열릴 때 그려요. 관리자 [공간 배치]에서 바닥 무늬(나무 마루·사무실 타일·세라믹 타일·공장 콘크리트·카펫)와 벽 모양(페인트·나무 판넬·흰 타일·벽돌·공장 철판)을 고를 수 있어요.
+- `js/handson/` — 직접 해 보기(확대 화면) 업무. 업무 방식이 `handson`이면 카메라가 소품 앞으로 다가간 뒤 큰 그림이 열리고, 왼쪽 위 순서지를 보며 실제로 누르고 끌어서 일해요. `stage.js`는 공통 틀(순서지·안내·끌기·꾹 누르기·도움 손가락), `kits/<장면>.js`는 장면 하나예요. 지금 장면: `espresso-open`(커피 머신 오픈 준비 — 전원·예열·원두 채우기·분쇄도·바리스타 2급 실기 순서의 테스트 샷). 새 장면을 만들면 `js/core/content.js`의 `HANDSON_KITS`와 `stage.js`의 `KITS`에 등록해요.
 - `tools/props.html` — 소품 전체 미리보기 (개발용, `npm run serve` 후 `/tools/props.html?props`)
 
 ## 개발

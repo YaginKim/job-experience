@@ -129,3 +129,16 @@ test('every 3D model a prop uses is in assets/models', async () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test('hands-on tasks keep their scene name, and an unknown scene is a warning', () => {
+  const j = normalizeJob({ id: 'x', name: 'X', tasks: [
+    { id: 'a', name: '머신 준비', type: 'handson', handson: { kit: 'espresso-open' }, sequence: { steps: ['1', '2'] } },
+    { id: 'b', name: '없는 장면', type: 'handson', handson: { kit: 'nope' } },
+  ] });
+  assert.equal(j.tasks[0].type, 'handson');
+  assert.equal(j.tasks[0].handson.kit, 'espresso-open');
+  const v = validateContent({ jobs: [j] });
+  const scene = v.warnings.filter(w => w.includes('직접 해 보기 장면'));
+  assert.equal(scene.length, 1);
+  assert.ok(scene[0].includes('없는 장면'));
+});

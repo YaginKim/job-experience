@@ -118,8 +118,8 @@
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "커피 머신 오픈 준비", "prop": "p_espresso", "type": "sequence", "minutes": 15, "skill": "꼼꼼함",
-          "desc": "가게 문을 열기 전, 커피 머신을 준비해요.",
+        { "id": "t1", "name": "커피 머신 오픈 준비", "prop": "p_espresso", "type": "handson", "minutes": 15, "skill": "꼼꼼함",
+          "desc": "가게 문을 열기 전, 커피 머신을 준비해요.", "handson": { "kit": "espresso-open" },
           "sequence": { "prompt": "오픈 준비를 순서대로 해 보세요.", "steps": ["머신 전원 켜고 예열하기", "원두 통 채우기", "분쇄도 확인하기", "테스트 샷 추출하기", "맛 확인하기"] } },
         { "id": "t2", "name": "첫 손님 주문 받기", "prop": "p_counter", "type": "choice", "minutes": 10, "skill": "소통",
           "choice": { "question": "손님이 \"단 거 별로 안 좋아하는데, 뭐가 좋을까요?\" 하고 물어요.", "options": [

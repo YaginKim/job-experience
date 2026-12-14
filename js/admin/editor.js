@@ -1,5 +1,5 @@
 // Admin editor: jobs, floor plan, tasks, dialogue + voice, job info, GitHub save.
-import { normalizeContent, normalizeJob, validateContent, TASK_TYPES } from '../core/content.js';
+import { normalizeContent, normalizeJob, validateContent, TASK_TYPES, HANDSON_KITS } from '../core/content.js';
 import { PROP_TYPES, PROP_CATEGORIES } from '../world/props.js';
 import { FLOOR_STYLES, WALL_STYLES } from '../world/surfaces.js';
 import * as gh from './github.js';
@@ -222,6 +222,10 @@ function tabTasks(j) {
 }
 
 function taskTypeEditor(t, i) {
+  if (t.type === 'handson') {
+    return `<div class="form-grid">${field('확대 화면 장면', `<select data-path="tasks.${i}.handson.kit"><option value="">(고르세요)</option>${Object.entries(HANDSON_KITS).map(([k, n]) => `<option value="${k}" ${k === t.handson.kit ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}</div>
+      <p class="hint" style="margin-top:8px">직접 해 보기 장면은 그림과 동작을 따로 만들어 둔 것 중에서 골라요. 위치(소품) 앞으로 카메라가 다가간 뒤 확대 화면이 열려요.</p>`;
+  }
   if (t.type === 'hold') {
     return `<div class="form-grid">${field('누르고 있을 시간 (초)', input(`tasks.${i}.hold.seconds`, t.hold.seconds, { type: 'number', attrs: 'min="0.5" max="15" step="0.5"' }))}
       ${field('작업 중 문구', input(`tasks.${i}.hold.text`, t.hold.text))}</div>`;

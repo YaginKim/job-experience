@@ -174,8 +174,42 @@ export function createWorld(container, job) {
   }
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
 
+  // Close-up: the camera glides to stand in front of a prop (for hands-on tasks).
+  let focus = null;
+  function focusOn(id, ms = 750) {
+    const o = propObjs.get(id);
+    if (!o) return Promise.resolve();
+    const a = THREE.MathUtils.degToRad(o.prop.rot || 0);
+    const box = new THREE.Box3().setFromObject(o.group);
+    const top = Number.isFinite(box.max.y) ? box.max.y : 1.2;
+    const look = new THREE.Vector3(o.prop.x, Math.max(0.8, top * 0.7), o.prop.z);
+    const pos = new THREE.Vector3(o.prop.x + Math.sin(a) * 1.15, look.y + 0.35, o.prop.z + Math.cos(a) * 1.15);
+    const dummy = new THREE.PerspectiveCamera(); dummy.position.copy(pos); dummy.lookAt(look);
+    ring.visible = false;
+    return new Promise((resolve) => {
+      focus = {
+        t0: performance.now(), ms, resolve, saved: camera.rotation.clone(),
+        fromPos: camera.position.clone(), fromQ: camera.quaternion.clone(), toPos: pos, toQ: dummy.quaternion.clone(),
+      };
+    });
+  }
+  function unfocus() {
+    if (!focus) return;
+    camera.rotation.copy(focus.saved);
+    focus.resolve?.(); focus = null;
+  }
+
   let t = 0;
   function update(dt) {
+    if (focus) {
+      const k = Math.min(1, (performance.now() - focus.t0) / focus.ms);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      camera.position.lerpVectors(focus.fromPos, focus.toPos, e);
+      camera.quaternion.slerpQuaternions(focus.fromQ, focus.toQ, e);
+      if (k >= 1 && focus.resolve) { focus.resolve(); focus.resolve = null; }
+      renderer.render(scene, camera);
+      return;
+    }
     t += dt;
     if (controls.enabled) {
       const mv = controls.movement(dt);
@@ -201,6 +235,8 @@ export function createWorld(container, job) {
     controls,
     setActiveProps(ids) { activeIds = new Set(ids); setMarkers(ids); },
     getTarget: () => target,
+    focusOn,
+    unfocus,
     getPlayer: () => ({ x: player.x, z: player.z, y: player.y, yaw: camera.rotation.y }),
     propLabel: id => propObjs.get(id)?.prop.label || '',
     dispose() {

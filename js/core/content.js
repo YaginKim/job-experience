@@ -4,6 +4,13 @@ export const TASK_TYPES = {
   hold: '길게 눌러 작업하기',
   choice: '상황 판단 (선택지)',
   sequence: '순서 맞추기',
+  handson: '직접 해 보기 (확대 화면)',
+};
+
+// Hands-on scenes: a close-up picture where the student does the job with their hands.
+// Each one is drawn and scripted in js/handson/kits/<id>.js.
+export const HANDSON_KITS = {
+  'espresso-open': '커피 머신 오픈 준비',
 };
 
 const DEFAULT_REFLECTION = [
@@ -27,6 +34,7 @@ export function normalizeTask(t, i = 0) {
     hold: { seconds: 2.5, text: '작업 중...', ...(t.hold || {}) },
     choice: { question: '', options: [], ...(t.choice || {}) },
     sequence: { prompt: '', steps: [], ...(t.sequence || {}) },
+    handson: { kit: '', ...(t.handson || {}) },
   };
   task.choice.options = (task.choice.options || []).map(o => ({ text: o.text || '', correct: !!o.correct, feedback: o.feedback || '' }));
   task.sequence.steps = (task.sequence.steps || []).map(String);
@@ -100,6 +108,7 @@ export function validateContent(content) {
       if (!t.prop) warnings.push(`${where} 업무 "${t.name}"에 위치가 없습니다. 메모에서 바로 수행됩니다.`);
       for (const ref of [t.announce, t.after]) if (ref && !lines.has(ref)) warnings.push(`${where} 업무 "${t.name}"이(가) 없는 대사(${ref})를 가리킵니다.`);
       if (t.type === 'choice' && !(t.choice?.options || []).some(o => o.correct)) warnings.push(`${where} 업무 "${t.name}"에 정답 선택지가 없습니다.`);
+      if (t.type === 'handson' && !HANDSON_KITS[t.handson?.kit]) warnings.push(`${where} 업무 "${t.name}"의 직접 해 보기 장면이 없습니다. 길게 누르기로 대신 진행됩니다.`);
       if (t.type === 'sequence' && (t.sequence?.steps || []).length < 2) warnings.push(`${where} 업무 "${t.name}"의 순서 단계가 2개 미만입니다.`);
     }
     for (const ref of [...(job.intro || []), ...(job.outro || [])]) if (!lines.has(ref)) warnings.push(`${where} 시작/마무리 대사(${ref})가 없습니다.`);

@@ -1,0 +1,315 @@
+// Hands-on close-up scenes. A scene is a big SVG picture (1600 × 900) over the 3D world,
+// with an order sheet pinned top-left and a hint panel at the bottom. Each scene lives in
+// ./kits/<id>.js and exports `run(stage)`, which resolves with { quality, lines } when done.
+
+export const W = 1600;
+export const H = 900;
+export const NS = 'http://www.w3.org/2000/svg';
+
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+export const ease = {
+  out: t => 1 - (1 - t) ** 3,
+  io: t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
+  back: t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2,
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function anim(ms, fn, e = ease.out) {
+  return new Promise((res) => {
+    const t0 = performance.now();
+    const f = (now) => {
+      const t = clamp((now - t0) / ms, 0, 1); fn(e(t), t);
+      if (t < 1) requestAnimationFrame(f); else res();
+    };
+    requestAnimationFrame(f);
+  });
+}
+
+/** A movable picture piece: position, rotation (deg) and scale applied as one transform. */
+export class Piece {
+  constructor(el, x = 0, y = 0) { this.el = el; this.x = x; this.y = y; this.r = 0; this.s = 1; this.apply(); }
+  set(o) { Object.assign(this, o); this.apply(); return this; }
+  apply() { this.el.setAttribute('transform', `translate(${this.x.toFixed(1)} ${this.y.toFixed(1)}) rotate(${this.r.toFixed(1)}) scale(${this.s.toFixed(3)})`); }
+  to(o, ms = 300, e = ease.out) {
+    const from = { x: this.x, y: this.y, r: this.r, s: this.s };
+    return anim(ms, (t) => { for (const k of Object.keys(o)) this[k] = lerp(from[k], o[k], t); this.apply(); }, e);
+  }
+  /** jump in an arc to (x, y) */
+  hop(x, y, ms = 450, h = 60) {
+    const x0 = this.x; const y0 = this.y;
+    return anim(ms, (t) => { this.x = lerp(x0, x, t); this.y = lerp(y0, y, t) - Math.sin(t * Math.PI) * h; this.apply(); }, ease.io);
+  }
+}
+
+// ------------------------------------------------------------------ sounds (tiny, no files)
+let ac = null;
+function ctx() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { ac = null; } return ac; }
+function beep(freq, ms, type = 'sine', vol = 0.12, slide = 0) {
+  const a = ctx(); if (!a) return;
+  const o = a.createOscillator(); const g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, a.currentTime);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), a.currentTime + ms / 1000);
+  g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + ms / 1000);
+  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + ms / 1000 + 0.02);
+}
+function noise(vol = 0.06, freq = 900) {
+  const a = ctx(); if (!a) return { stop() {} };
+  const buf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
+  const g = a.createGain(); g.gain.value = vol;
+  src.connect(f).connect(g).connect(a.destination); src.start();
+  return { stop() { try { g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.15); src.stop(a.currentTime + 0.2); } catch { /* already stopped */ } } };
+}
+export const sfx = {
+  tap: () => beep(660, 70, 'triangle', 0.1),
+  pick: () => beep(520, 60, 'triangle', 0.08, 120),
+  snap: () => { beep(300, 60, 'square', 0.06); setTimeout(() => beep(900, 50, 'triangle', 0.08), 50); },
+  clink: () => { beep(1800, 120, 'sine', 0.06); beep(2400, 90, 'sine', 0.04); },
+  ok: () => { beep(660, 90, 'triangle', 0.1); setTimeout(() => beep(990, 140, 'triangle', 0.1), 90); },
+  great: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 160, 'triangle', 0.1), i * 90)),
+  no: () => beep(220, 180, 'sawtooth', 0.05, -60),
+  thud: () => beep(120, 140, 'sine', 0.2, -50),
+  grind: () => noise(0.07, 1400),
+  pour: () => noise(0.04, 2600),
+  pump: () => noise(0.05, 300),
+};
+
+// ------------------------------------------------------------------ the stage
+/**
+ * Opens the close-up. `steps` are the lines of the order sheet.
+ * Returns the stage API the kit uses; call stage.close() at the end.
+ */
+export function openStage({ title, sheet, steps }) {
+  const root = document.createElement('div');
+  root.id = 'handson';
+  root.innerHTML = `
+    <svg class="hs-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+      <defs></defs><g class="hs-scene"></g><g class="hs-zones"></g><g class="hs-fx"></g>
+      <g class="hs-hand" style="display:none"><g class="hs-hand-in"><circle r="26" fill="#fff" opacity=".55"/><text y="22" x="-6" font-size="64" text-anchor="middle">👆</text></g></g>
+    </svg>
+    <div class="hs-top"><span class="hs-title">${esc(title)}</span></div>
+    <aside class="hs-sheet"><b>📝 ${esc(sheet || '순서')}</b><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></aside>
+    <div class="hs-hint"><span class="hs-hint-text"></span></div>
+    <div class="hs-toast hidden"></div>`;
+  document.body.appendChild(root);
+  requestAnimationFrame(() => root.classList.add('in'));
+
+  const svg = root.querySelector('svg');
+  const scene = svg.querySelector('.hs-scene');
+  const zonesG = svg.querySelector('.hs-zones');
+  const fx = svg.querySelector('.hs-fx');
+  const hand = svg.querySelector('.hs-hand');
+  const handIn = svg.querySelector('.hs-hand-in');
+  const items = [...root.querySelectorAll('.hs-sheet li')];
+  const hintEl = root.querySelector('.hs-hint-text');
+  const toastEl = root.querySelector('.hs-toast');
+  root.querySelector('.hs-sheet').addEventListener('click', (e) => {
+    const s = e.currentTarget;
+    if (matchMedia('(max-height: 560px)').matches) s.classList.toggle('open'); else s.classList.toggle('folded');
+  });
+
+  let mistakes = 0;
+  let current = -1;
+  let allowed = new Set();
+  let lastWrong = 0;
+
+  function point(e) {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    return p.matrixTransform(scene.getScreenCTM().inverse());
+  }
+
+  // ---- order sheet
+  function step(i) {
+    items.forEach((li, k) => { li.classList.toggle('now', k === i); li.classList.toggle('done', k < i); });
+    current = i;
+    items[i]?.scrollIntoView?.({ block: 'nearest' });
+  }
+  function finishSheet() { items.forEach(li => { li.classList.remove('now'); li.classList.add('done'); }); }
+
+  // ---- hint panel
+  function hint(html) { hintEl.innerHTML = html; hintEl.parentElement.classList.remove('pop'); void hintEl.offsetWidth; hintEl.parentElement.classList.add('pop'); }
+
+  // ---- mistakes: touching a thing that is not part of the current step
+  function wrong(msg) {
+    const now = performance.now();
+    if (now - lastWrong < 900) return;
+    lastWrong = now; mistakes += 1; sfx.no();
+    root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake');
+    toast(`<span class="hs-warn">${msg}</span>`, 1500);
+  }
+  /** Things the student may touch right now (names from data-obj). Others count as a mistake. */
+  function allow(...names) { allowed = new Set(names); }
+  svg.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest?.('[data-obj]'); if (!t) return;
+    if (!allowed.has(t.dataset.obj)) {
+      e.stopPropagation(); e.preventDefault();
+      wrong(`지금은 <em>${esc(items[current]?.textContent || '메모 순서')}</em> 차례예요`);
+    }
+  }, true);
+
+  // ---- toast in the middle of the screen
+  let toastTimer = 0;
+  function toast(html, ms = 1400) {
+    clearTimeout(toastTimer);
+    toastEl.innerHTML = html; toastEl.classList.remove('hidden');
+    return new Promise(res => { toastTimer = setTimeout(() => { toastEl.classList.add('hidden'); res(); }, ms); });
+  }
+
+  // ---- dashed target zone
+  const zoneEls = new Map();
+  function zone(key, x, y, rx, ry = rx) {
+    if (x == null) { zoneEls.get(key)?.remove(); zoneEls.delete(key); return; }
+    let el = zoneEls.get(key);
+    if (!el) { el = document.createElementNS(NS, 'ellipse'); el.setAttribute('class', 'hs-zone'); zonesG.appendChild(el); zoneEls.set(key, el); }
+    el.setAttribute('cx', x); el.setAttribute('cy', y); el.setAttribute('rx', rx); el.setAttribute('ry', ry);
+  }
+  function clearZones() { for (const k of [...zoneEls.keys()]) zone(k); }
+
+  // ---- helping hand: shows where to tap or drag after the student waits a moment
+  let guideRun = 0; let guidePaused = false;
+  function guide(kind, a, b) {
+    const id = ++guideRun;
+    hand.style.display = 'none';
+    (async () => {
+      await sleep(kind === 'tap' ? 1400 : 1700);
+      while (id === guideRun) {
+        if (guidePaused) { hand.style.display = 'none'; await sleep(200); continue; }
+        hand.style.display = '';
+        if (kind === 'tap') {
+          hand.setAttribute('transform', `translate(${a.x} ${a.y + 30})`);
+          await anim(260, t => handIn.setAttribute('transform', `translate(0 ${-14 * t})`));
+          await anim(220, t => handIn.setAttribute('transform', `translate(0 ${-14 * (1 - t)})`));
+          await sleep(500);
+        } else {
+          await anim(900, (t) => { hand.setAttribute('transform', `translate(${lerp(a.x, b.x, t)} ${lerp(a.y, b.y, t) + 30})`); }, ease.io);
+          await sleep(450);
+        }
+      }
+    })();
+  }
+  function stopGuide() { guideRun += 1; hand.style.display = 'none'; }
+  svg.addEventListener('pointerdown', () => { guidePaused = true; });
+  window.addEventListener('pointerup', () => { guidePaused = false; });
+
+  // ---- input helpers
+  /** resolves on a tap of el */
+  function tap(el) {
+    return new Promise((res) => {
+      const f = (e) => { e.preventDefault(); el.removeEventListener('pointerdown', f); sfx.tap(); res(); };
+      el.addEventListener('pointerdown', f);
+    });
+  }
+  /**
+   * Drag a piece. Resolves with the index of the zone it is dropped in ({x,y,r}).
+   * Dropped anywhere else, it slides back and waits for another try.
+   * opts.grab: element to grab (default piece.el); opts.move(piece, p): called while moving;
+   * opts.anchor(): point tested against zones (default piece position).
+   */
+  function drag(piece, { zones, grab, move, anchor, wrongDrop, cancel } = {}) {
+    const el = grab || piece.el;
+    return new Promise((res) => {
+      let g = null; let done = false;
+      const home = { x: piece.x, y: piece.y, r: piece.r };
+      const dn = (e) => {
+        if (done || cancel?.()) return;
+        e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ }
+        const p = point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; sfx.pick();
+        root.classList.add('dragging');
+      };
+      const mv = (e) => {
+        if (!g || done) return;
+        const p = point(e);
+        piece.set({ x: clamp(p.x - g.dx, 40, W - 40), y: clamp(p.y - g.dy, 40, H - 40) });
+        move?.(piece, p);
+      };
+      const up = () => {
+        if (!g || done) return;
+        g = null; root.classList.remove('dragging');
+        const at = anchor ? anchor() : { x: piece.x, y: piece.y };
+        const i = zones.findIndex(z => !z.used && Math.hypot(at.x - z.x, at.y - z.y) <= z.r);
+        if (i >= 0) { done = true; off(); res(i); return; }
+        if (wrongDrop && wrongDrop(at)) { /* the kit counted it */ }
+        piece.to(home, 320, ease.back);
+        move?.(piece, null);
+      };
+      const off = () => { el.removeEventListener('pointerdown', dn); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+      el.addEventListener('pointerdown', dn); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  }
+  /** press and hold el until ms of holding add up; onTick(progress, isDown) every frame */
+  function hold(el, ms, onTick) {
+    return new Promise((res) => {
+      let down = false; let prog = 0; let last = performance.now(); let done = false;
+      const dn = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } down = true; onTick?.(prog, true, 'start'); };
+      const up = () => { if (down) { down = false; onTick?.(prog, false, 'stop'); } };
+      const f = (now) => {
+        if (done) return;
+        const dt = now - last; last = now;
+        if (down) prog = Math.min(1, prog + dt / ms);
+        onTick?.(prog, down);
+        if (prog >= 1) { done = true; el.removeEventListener('pointerdown', dn); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); onTick?.(1, false, 'stop'); res(); return; }
+        requestAnimationFrame(f);
+      };
+      el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      requestAnimationFrame(f);
+    });
+  }
+
+  // ---- little effects
+  function floatText(x, y, text, color = '#2e7d4f') {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('class', 'hs-float'); t.setAttribute('fill', color); t.textContent = text;
+    fx.appendChild(t);
+    anim(900, (k) => { t.setAttribute('y', y - 50 * k); t.setAttribute('opacity', 1 - k * k); }).then(() => t.remove());
+  }
+  function sparkle(x, y, n = 6) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElementNS(NS, 'circle'); s.setAttribute('r', 6); s.setAttribute('fill', '#ffd54a'); fx.appendChild(s);
+      const a = (i / n) * Math.PI * 2;
+      anim(500, (k) => { s.setAttribute('cx', x + Math.cos(a) * 60 * k); s.setAttribute('cy', y + Math.sin(a) * 60 * k); s.setAttribute('opacity', 1 - k); }).then(() => s.remove());
+    }
+  }
+
+  /** the result card; resolves when the student presses 확인 */
+  function result({ head, rows, quality }) {
+    finishSheet(); stopGuide(); clearZones(); hint('잘했어요!');
+    const card = document.createElement('div');
+    card.className = 'hs-result';
+    card.innerHTML = `<h2>${head}</h2><table>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
+      <p class="hs-score">업무 점수 <b>${Math.round(quality * 10)}</b>점</p><button class="btn primary">확인</button>`;
+    root.appendChild(card);
+    const b = card.querySelector('button'); b.focus();
+    return new Promise(res => b.addEventListener('click', res, { once: true }));
+  }
+
+  async function close() {
+    stopGuide();
+    root.classList.remove('in');
+    await sleep(250);
+    root.remove();
+  }
+
+  return {
+    root, svg, scene, defs: svg.querySelector('defs'), fx,
+    point, step, hint, wrong, allow, toast, zone, clearZones, guide, stopGuide,
+    tap, drag, hold, floatText, sparkle, result, close,
+    get mistakes() { return mistakes; },
+    addMistake() { mistakes += 1; },
+  };
+}
+
+// ------------------------------------------------------------------ entry
+const KITS = {
+  'espresso-open': () => import('./kits/espresso-open.js'),
+};
+export const hasKit = id => !!KITS[id];
+
+/** Runs a hands-on task. Resolves with { quality } like the other mini-games. */
+export async function runHandson(task) {
+  const mod = await KITS[task.handson.kit]();
+  return mod.run(task);
+}
