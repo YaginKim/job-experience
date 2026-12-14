@@ -290,44 +290,44 @@
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "가정통신문 복사", "prop": "p_copier", "type": "sequence", "minutes": 15, "skill": "정확성",
+        { "id": "t1", "name": "가정통신문 복사", "prop": "p_copier", "type": "handson", "handson": { "kit": "off-copy" }, "minutes": 15, "skill": "정확성",
           "desc": "2학년 3반(28명)에 나눠 줄 가정통신문을 복사해요.",
           "sequence": { "prompt": "복사기를 올바른 순서로 사용해 보세요.", "steps": ["원본을 유리판에 올리기", "용지 크기와 양면 설정 확인", "매수 28장 입력", "시작 버튼 누르기", "복사본 수량 확인하기"] } },
-        { "id": "t2", "name": "우편물 분류", "prop": "p_mail", "type": "hold", "minutes": 10, "skill": "꼼꼼함",
+        { "id": "t2", "name": "우편물 분류", "prop": "p_mail", "type": "handson", "handson": { "kit": "off-mail" }, "minutes": 10, "skill": "꼼꼼함",
           "hold": { "seconds": 2.5, "text": "받는 사람을 확인하며 칸에 넣는 중..." } },
-        { "id": "t3", "name": "학부모 전화 응대", "prop": "p_phone", "type": "choice", "minutes": 10, "skill": "소통",
+        { "id": "t3", "name": "학부모 전화 응대", "prop": "p_phone", "type": "handson", "handson": { "kit": "off-phone" }, "minutes": 10, "skill": "소통",
           "choice": { "question": "학부모님이 전화로 \"담임 선생님과 통화하고 싶어요\" 하세요. 선생님은 지금 수업 중이에요.", "options": [
             { "text": "수업 중이라고 알리고, 성함·연락처·용건을 메모해 선생님께 전하겠다고 한다", "correct": true, "feedback": "정확한 메모와 전달은 행정 업무의 기본이에요. 용건과 연락처를 꼭 다시 확인해요." },
             { "text": "수업 중인 교실로 바로 전화를 돌린다", "feedback": "수업이 방해돼요. 급한 일인지 먼저 확인해요." },
             { "text": "\"나중에 다시 하세요\" 하고 끊는다", "feedback": "학부모님은 다시 연락하기 어려울 수 있어요." },
             { "text": "선생님의 개인 휴대폰 번호를 알려 준다", "feedback": "개인정보예요. 허락 없이 알려 주면 안 돼요." }
           ] } },
-        { "id": "t4", "name": "방문객 안내", "prop": "p_visitor", "type": "choice", "minutes": 10, "skill": "안전 의식",
+        { "id": "t4", "name": "방문객 안내", "prop": "p_visitor", "type": "handson", "handson": { "kit": "off-visitor" }, "minutes": 10, "skill": "안전 의식",
           "choice": { "question": "처음 보는 어른이 \"3학년 교실에 물건 전해 주러 왔어요\" 하며 바로 올라가려고 해요.", "options": [
             { "text": "방문 목적과 신분을 확인하고, 방문증을 작성한 뒤 안내한다", "correct": true, "feedback": "학생 안전을 위해 학교는 방문객을 꼭 확인해요. 친절하지만 분명하게!" },
             { "text": "바쁘니까 그냥 들여보낸다", "feedback": "확인되지 않은 사람이 교실에 가면 학생 안전이 위험할 수 있어요." },
             { "text": "\"3층이에요\" 하고 위치만 알려 준다", "feedback": "방문 기록이 남지 않아 문제가 생겨도 확인할 수 없어요." },
             { "text": "무조건 돌려보낸다", "feedback": "정당한 방문일 수 있어요. 확인 절차를 거치면 돼요." }
           ] } },
-        { "id": "t5", "name": "서류 날짜순 정리", "prop": "p_cab", "type": "sequence", "minutes": 15, "skill": "정확성",
+        { "id": "t5", "name": "서류 날짜순 정리", "prop": "p_cab", "type": "handson", "handson": { "kit": "off-file" }, "minutes": 15, "skill": "정확성",
           "sequence": { "prompt": "날짜가 빠른 서류부터 차례로 철해요.", "steps": ["3월 2일 입학식 계획", "4월 15일 현장체험학습 안내", "5월 8일 어버이날 행사", "6월 3일 학부모 상담 주간", "7월 18일 여름방학 안내"] } },
-        { "id": "t6", "name": "개인정보 서류 처리", "prop": "p_desk", "type": "choice", "minutes": 10, "skill": "책임감",
+        { "id": "t6", "name": "개인정보 서류 처리", "prop": "p_desk", "type": "handson", "handson": { "kit": "off-privacy" }, "minutes": 10, "skill": "책임감",
           "choice": { "question": "책상 위에 학생 연락처가 적힌 명단이 펼쳐져 있어요. 이제 다 쓴 서류예요.", "options": [
             { "text": "문서 파쇄기로 파쇄하거나, 보관해야 하면 잠금 캐비닛에 넣는다", "correct": true, "feedback": "개인정보는 쓰고 나서도 안전하게 처리해야 해요. 개인정보 보호는 법으로 정해진 의무예요." },
             { "text": "이면지로 다시 쓴다", "feedback": "뒷면의 개인정보가 다른 사람에게 보일 수 있어요." },
             { "text": "쓰레기통에 그냥 버린다", "feedback": "누군가 주워서 볼 수 있어요." },
             { "text": "나중에 쓸지 모르니 게시판에 붙여 둔다", "feedback": "모든 사람이 볼 수 있는 곳에 개인정보를 두면 안 돼요." }
           ] } },
-        { "id": "t7", "name": "과학실 택배 확인", "prop": "p_box", "type": "hold", "minutes": 10, "skill": "책임감", "appearAt": "09:30", "deadline": "10:30", "announce": "d_parcel",
+        { "id": "t7", "name": "과학실 택배 확인", "prop": "p_box", "type": "handson", "handson": { "kit": "off-parcel" }, "minutes": 10, "skill": "책임감", "appearAt": "09:30", "deadline": "10:30", "announce": "d_parcel",
           "hold": { "seconds": 2.5, "text": "물품 목록과 수량을 확인하는 중..." } },
-        { "id": "t8", "name": "아픈 학생 도와주기", "prop": "p_visitor", "type": "choice", "minutes": 10, "skill": "문제 해결", "appearAt": "10:15", "deadline": "10:50", "announce": "d_sick",
+        { "id": "t8", "name": "아픈 학생 도와주기", "prop": "p_visitor", "type": "handson", "handson": { "kit": "off-sick" }, "minutes": 10, "skill": "문제 해결", "appearAt": "10:15", "deadline": "10:50", "announce": "d_sick",
           "choice": { "question": "한 학생이 행정실에 와서 \"머리가 너무 아파요\" 해요.", "options": [
             { "text": "보건실로 안내하고(필요하면 함께 가고), 담임 선생님께 알린다", "correct": true, "feedback": "아픈 학생은 보건 선생님이 돌봐야 해요. 담임 선생님께 알리는 것도 잊지 말아요." },
             { "text": "가지고 있던 두통약을 준다", "feedback": "학생에게 함부로 약을 주면 안 돼요. 보건실로 안내해요." },
             { "text": "조금만 참으라고 한다", "feedback": "증상이 심할 수도 있어요. 전문가에게 보내야 해요." },
             { "text": "집에 가라고 한다", "feedback": "조퇴는 담임 선생님과 보호자의 확인이 필요해요." }
           ] } },
-        { "id": "t9", "name": "공지 게시", "prop": "p_board", "type": "hold", "minutes": 5, "skill": "꼼꼼함",
+        { "id": "t9", "name": "공지 게시", "prop": "p_board", "type": "handson", "handson": { "kit": "off-notice" }, "minutes": 5, "skill": "꼼꼼함",
           "hold": { "seconds": 2, "text": "급식 메뉴표와 행사 공지를 붙이는 중..." } }
       ],
       "dialogue": [

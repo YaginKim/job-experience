@@ -342,6 +342,15 @@ const KITS = {
   'meal-serve': () => import('./kits/meal-serve.js'),
   'meal-milk': () => import('./kits/meal-milk.js'),
   'meal-dish': () => import('./kits/meal-dish.js'),
+  'off-copy': () => import('./kits/off-copy.js'),
+  'off-mail': () => import('./kits/off-mail.js'),
+  'off-phone': () => import('./kits/off-phone.js'),
+  'off-visitor': () => import('./kits/off-visitor.js'),
+  'off-file': () => import('./kits/off-file.js'),
+  'off-privacy': () => import('./kits/off-privacy.js'),
+  'off-parcel': () => import('./kits/off-parcel.js'),
+  'off-sick': () => import('./kits/off-sick.js'),
+  'off-notice': () => import('./kits/off-notice.js'),
 };
 export const hasKit = id => !!KITS[id];
 

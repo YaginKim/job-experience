@@ -46,13 +46,22 @@ export const HANDSON_KITS = {
   'meal-serve': '급식실 · 배식하기 (대화 + 배식)',
   'meal-milk': '급식실 · 쏟아진 우유 치우기',
   'meal-dish': '급식실 · 식판 세척',
+  'off-copy': '학교 행정도우미 · 가정통신문 복사',
+  'off-mail': '학교 행정도우미 · 우편물 분류',
+  'off-phone': '학교 행정도우미 · 학부모 전화 응대 (대화 + 전화 메모)',
+  'off-visitor': '학교 행정도우미 · 방문객 안내 (대화 + 방문증)',
+  'off-file': '학교 행정도우미 · 서류 날짜순 정리 (순서 단계 사용)',
+  'off-privacy': '학교 행정도우미 · 개인정보 서류 처리 (대화 + 파쇄기)',
+  'off-parcel': '학교 행정도우미 · 과학실 택배 확인',
+  'off-sick': '학교 행정도우미 · 아픈 학생 도와주기 (대화 + 보건실 안내)',
+  'off-notice': '학교 행정도우미 · 공지 게시',
 };
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve']);
-/** 직접 해 보기 장면 중 업무의 '순서 단계'를 책 목록으로 쓰는 것 */
-export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
+/** 직접 해 보기 장면 중 업무의 '순서 단계'를 장면 속 목록(책, 서류)으로 쓰는 것 */
+export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart', 'off-file']);
 
 const DEFAULT_REFLECTION = [
   '오늘 가장 어렵거나 힘들었던 순간은 언제였나요? 왜 그랬나요?',
