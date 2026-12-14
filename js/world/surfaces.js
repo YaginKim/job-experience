@@ -222,20 +222,22 @@ function subwayTiles(x, b, w, y0, h, r) {
 
 function bricks(x, b, w, h, wallCol, r) {
   const bw = 0.25 * PX, bh = 0.0625 * PX + 1, g = 3;
-  const mortar = mix(wallCol, [190, 185, 175], 0.4); const brick = [150, 78, 56];
+  // Calm, lightly white-washed brick: bricks lean toward the wall colour and
+  // vary only a little, so the wall stays in the background.
+  const brick = mix([168, 104, 82], wallCol, 0.45); const mortar = mix(wallCol, brick, 0.25);
   x.fillStyle = rgb(mortar); x.fillRect(0, 0, w, h); b.fillStyle = '#000'; b.fillRect(0, 0, w, h);
   let row = 0;
   for (let y = h; y > -bh; y -= bh, row++) {
     const off = row % 2 ? bw / 2 : 0;
     for (let xx = -bw; xx < w + bw; xx += bw) {
-      const tone = 0.75 + r() * 0.4; const col = mix(brick, [110, 60, 48], r() * 0.5);
+      const tone = 0.95 + r() * 0.08;
       const tx = xx + off + g / 2, ty = y - bh + g / 2;
-      x.fillStyle = rgb(col, tone); x.fillRect(tx, ty, bw - g, bh - g);
-      for (let k = 0; k < 6; k++) { x.fillStyle = rgb(col, tone * (r() < 0.5 ? 0.8 : 1.15), 0.5); x.fillRect(tx + r() * (bw - g), ty + r() * (bh - g), 2 + r() * 4, 1 + r() * 2); }
+      x.fillStyle = rgb(brick, tone); x.fillRect(tx, ty, bw - g, bh - g);
       b.fillStyle = '#fff'; b.fillRect(tx + 1, ty + 1, bw - g - 2, bh - g - 2);
     }
   }
-  grain(x, w, h, 14, r);
+  blotches(x, w, h, 25, 100, 0.03, r);
+  grain(x, w, h, 6, r);
 }
 
 function steelPanel(x, b, w, y0, h, base, r) {
@@ -271,7 +273,7 @@ export function wallMaterial(style, color, renderer) {
     else if (s === 'panel') steelPanel(x, b, w, y0, h, base, r);
   }
   const map = texture(c, renderer); const bump = texture(bc, renderer, false);
-  const opts = { bumpScale: s === 'paint' ? 0 : 1.2, roughness: s === 'tile' ? 0.45 : s === 'panel' ? 0.6 : 0.92, metalness: 0 };
+  const opts = { bumpScale: s === 'paint' ? 0 : s === 'brick' ? 0.6 : 1.2, roughness: s === 'tile' ? 0.45 : s === 'panel' ? 0.6 : 0.92, metalness: 0 };
   // The canvases are drawn once; each wall gets textures that share them but repeat to its own length.
   return (len) => {
     const m = map.clone(), bm = bump.clone();
