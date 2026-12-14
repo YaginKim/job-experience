@@ -1,5 +1,5 @@
 // Admin editor: jobs, floor plan, tasks, dialogue + voice, job info, GitHub save.
-import { normalizeContent, normalizeJob, validateContent, TASK_TYPES, HANDSON_KITS } from '../core/content.js';
+import { normalizeContent, normalizeJob, validateContent, TASK_TYPES, HANDSON_KITS, TALK_KITS } from '../core/content.js';
 import { PROP_TYPES, PROP_CATEGORIES } from '../world/props.js';
 import { FLOOR_STYLES, WALL_STYLES } from '../world/surfaces.js';
 import * as gh from './github.js';
@@ -223,26 +223,29 @@ function tabTasks(j) {
 
 function taskTypeEditor(t, i) {
   if (t.type === 'handson') {
-    return `<div class="form-grid">${field('확대 화면 장면', `<select data-path="tasks.${i}.handson.kit"><option value="">(고르세요)</option>${Object.entries(HANDSON_KITS).map(([k, n]) => `<option value="${k}" ${k === t.handson.kit ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}</div>
-      <p class="hint" style="margin-top:8px">직접 해 보기 장면은 그림과 동작을 따로 만들어 둔 것 중에서 골라요. 위치(소품) 앞으로 카메라가 다가간 뒤 확대 화면이 열려요.</p>`;
+    return `<div class="form-grid">${field('확대 화면 장면', `<select data-path="tasks.${i}.handson.kit" data-rerender><option value="">(고르세요)</option>${Object.entries(HANDSON_KITS).map(([k, n]) => `<option value="${k}" ${k === t.handson.kit ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}</div>
+      <p class="hint" style="margin-top:8px">직접 해 보기 장면은 그림과 동작을 따로 만들어 둔 것 중에서 골라요. 위치(소품) 앞으로 카메라가 다가간 뒤 확대 화면이 열려요.</p>
+      ${TALK_KITS.has(t.handson.kit) ? `<p class="hint" style="margin:14px 0 6px"><b>손님과의 대화</b> — 질문의 따옴표(" ") 안 말은 손님 말풍선에 나오고, 선택지는 학생이 고르는 대답이 돼요.</p>${choiceEditor(t, i)}` : ''}`;
   }
   if (t.type === 'hold') {
     return `<div class="form-grid">${field('누르고 있을 시간 (초)', input(`tasks.${i}.hold.seconds`, t.hold.seconds, { type: 'number', attrs: 'min="0.5" max="15" step="0.5"' }))}
       ${field('작업 중 문구', input(`tasks.${i}.hold.text`, t.hold.text))}</div>`;
   }
-  if (t.type === 'choice') {
-    return `${field('상황 / 질문', `<textarea data-path="tasks.${i}.choice.question">${esc(t.choice.question)}</textarea>`, true)}
-      <p class="hint" style="margin:10px 0 6px">선택지 (게임에서는 순서가 섞여요). 정답에 ● 표시하세요.</p>
-      ${t.choice.options.map((o, k) => `<div class="opt-row">
-        <input type="text" data-path="tasks.${i}.choice.options.${k}.text" value="${esc(o.text)}" placeholder="선택지" />
-        <input type="text" data-path="tasks.${i}.choice.options.${k}.feedback" value="${esc(o.feedback)}" placeholder="고른 뒤 보여 줄 설명" />
-        <label title="정답"><input type="radio" name="correct-${i}" data-act-change="correct" data-i="${i}" data-k="${k}" ${o.correct ? 'checked' : ''} /> 정답</label>
-        <button class="btn small danger" data-act="opt-del" data-i="${i}" data-k="${k}">삭제</button></div>`).join('')}
-      <button class="btn small" data-act="opt-add" data-i="${i}">+ 선택지 추가</button>`;
-  }
+  if (t.type === 'choice') return choiceEditor(t, i);
   return `${field('안내 문구', input(`tasks.${i}.sequence.prompt`, t.sequence.prompt, { attrs: 'placeholder="예: 올바른 순서대로 눌러 보세요."' }), true)}
     <p class="hint" style="margin:10px 0 6px">정답 순서대로 적어 주세요. 게임에서는 섞여서 나와요.</p>
     ${listEditor(`tasks.${i}.sequence.steps`, t.sequence.steps, { placeholder: '단계' })}`;
+}
+
+function choiceEditor(t, i) {
+  return `${field('상황 / 질문', `<textarea data-path="tasks.${i}.choice.question">${esc(t.choice.question)}</textarea>`, true)}
+    <p class="hint" style="margin:10px 0 6px">선택지 (게임에서는 순서가 섞여요). 정답에 ● 표시하세요.</p>
+    ${t.choice.options.map((o, k) => `<div class="opt-row">
+      <input type="text" data-path="tasks.${i}.choice.options.${k}.text" value="${esc(o.text)}" placeholder="선택지" />
+      <input type="text" data-path="tasks.${i}.choice.options.${k}.feedback" value="${esc(o.feedback)}" placeholder="고른 뒤 보여 줄 설명" />
+      <label title="정답"><input type="radio" name="correct-${i}" data-act-change="correct" data-i="${i}" data-k="${k}" ${o.correct ? 'checked' : ''} /> 정답</label>
+      <button class="btn small danger" data-act="opt-del" data-i="${i}" data-k="${k}">삭제</button></div>`).join('')}
+    <button class="btn small" data-act="opt-add" data-i="${i}">+ 선택지 추가</button>`;
 }
 
 function usageOf(j, id) {

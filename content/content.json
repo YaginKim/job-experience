@@ -121,7 +121,7 @@
         { "id": "t1", "name": "커피 머신 오픈 준비", "prop": "p_espresso", "type": "handson", "minutes": 15, "skill": "꼼꼼함",
           "desc": "가게 문을 열기 전, 커피 머신을 준비해요.", "handson": { "kit": "espresso-open" },
           "sequence": { "prompt": "오픈 준비를 순서대로 해 보세요.", "steps": ["머신 전원 켜고 예열하기", "원두 통 채우기", "분쇄도 확인하기", "테스트 샷 추출하기", "맛 확인하기"] } },
-        { "id": "t2", "name": "첫 손님 주문 받기", "prop": "p_counter", "type": "choice", "minutes": 10, "skill": "소통",
+        { "id": "t2", "name": "첫 손님 주문 받기", "prop": "p_counter", "type": "handson", "handson": { "kit": "cafe-order" }, "minutes": 10, "skill": "소통",
           "choice": { "question": "손님이 \"단 거 별로 안 좋아하는데, 뭐가 좋을까요?\" 하고 물어요.", "options": [
             { "text": "덜 단 메뉴를 두세 가지 설명하고, 손님이 고를 수 있게 돕는다", "correct": true, "feedback": "손님의 취향을 듣고 선택지를 주면 만족도가 높아져요. 메뉴를 잘 아는 것도 실력이에요." },
             { "text": "\"다 달아요\"라고 대답한다", "feedback": "손님은 도움을 원했어요. 시럽을 빼는 방법 같은 대안을 알려 줄 수 있어요." },
@@ -131,28 +131,28 @@
         { "id": "t3", "name": "카페라테 만들기", "prop": "p_espresso", "type": "handson", "minutes": 15, "skill": "정확성",
           "desc": "주문받은 따뜻한 카페라테 1잔을 만들어요.", "handson": { "kit": "cafe-latte" },
           "sequence": { "prompt": "주문받은 카페라테를 만들어요.", "steps": ["컵 준비하기", "에스프레소 추출하기", "우유 스팀하기", "우유 붓기", "뚜껑 닫고 내 드리기"] } },
-        { "id": "t4", "name": "디저트 진열", "prop": "p_pastry", "type": "hold", "minutes": 10, "skill": "꼼꼼함",
+        { "id": "t4", "name": "디저트 진열", "prop": "p_pastry", "type": "handson", "handson": { "kit": "cafe-pastry" }, "minutes": 10, "skill": "꼼꼼함",
           "desc": "유통기한을 확인하고 먼저 들어온 것을 앞쪽에 놓아요.",
           "hold": { "seconds": 2.5, "text": "유통기한을 확인하며 진열하는 중..." } },
-        { "id": "t5", "name": "2번 테이블 정리", "prop": "p_t2", "type": "hold", "minutes": 10, "skill": "책임감",
+        { "id": "t5", "name": "2번 테이블 정리", "prop": "p_t2", "type": "handson", "handson": { "kit": "cafe-table" }, "minutes": 10, "skill": "책임감",
           "hold": { "seconds": 2.5, "text": "테이블을 닦고 의자를 정리하는 중..." } },
-        { "id": "t6", "name": "설거지", "prop": "p_sink", "type": "hold", "minutes": 15, "skill": "체력",
+        { "id": "t6", "name": "설거지", "prop": "p_sink", "type": "handson", "handson": { "kit": "cafe-dishes" }, "minutes": 15, "skill": "체력",
           "hold": { "seconds": 3, "text": "컵과 스팀 피처를 씻는 중..." } },
-        { "id": "t7", "name": "알레르기 손님 응대", "prop": "p_counter", "type": "choice", "minutes": 10, "skill": "안전 의식", "appearAt": "09:00", "deadline": "09:40", "announce": "d_allergy",
+        { "id": "t7", "name": "알레르기 손님 응대", "prop": "p_counter", "type": "handson", "handson": { "kit": "cafe-allergy" }, "minutes": 10, "skill": "안전 의식", "appearAt": "09:00", "deadline": "09:40", "announce": "d_allergy",
           "choice": { "question": "손님이 \"저 우유 알레르기가 있는데, 라테 대신 마실 수 있는 게 있을까요?\" 하고 물어요.", "options": [
             { "text": "우유가 들어가지 않는 음료를 안내하고, 깨끗한 도구로 만들겠다고 말한다", "correct": true, "feedback": "알레르기는 건강, 때로는 생명과 관련돼요. 재료뿐 아니라 도구에 남은 우유(교차 오염)까지 신경 써야 해요." },
             { "text": "\"조금은 괜찮을 거예요\" 하며 라테를 권한다", "feedback": "아주 적은 양으로도 심한 반응이 올 수 있어요. 절대 안 돼요." },
             { "text": "두유를 넣되, 우유를 쓰던 스팀 피처를 그대로 쓴다", "feedback": "피처에 남은 우유 때문에 알레르기 반응이 생길 수 있어요." },
             { "text": "\"잘 모르겠어요\" 하고 넘긴다", "feedback": "모르면 매니저에게 확인해서라도 정확히 안내해야 해요." }
           ] } },
-        { "id": "t8", "name": "주문 실수 항의 응대", "prop": "p_t3", "type": "choice", "minutes": 10, "skill": "소통", "appearAt": "10:00", "deadline": "10:40", "announce": "d_complaint",
+        { "id": "t8", "name": "주문 실수 항의 응대", "prop": "p_t3", "type": "handson", "handson": { "kit": "cafe-complaint" }, "minutes": 10, "skill": "소통", "appearAt": "10:00", "deadline": "10:40", "announce": "d_complaint",
           "choice": { "question": "3번 테이블 손님이 \"아이스로 시켰는데 따뜻한 게 나왔어요!\" 하며 화가 났어요.", "options": [
             { "text": "불편을 드려 죄송하다고 사과하고, 바로 새로 만들어 드린다", "correct": true, "feedback": "누구 실수인지 따지기보다, 먼저 공감하고 빠르게 해결하는 게 좋아요." },
             { "text": "손님이 따뜻한 걸 시켰다고 말한다", "feedback": "설령 사실이어도 다투면 상황이 더 나빠져요." },
             { "text": "따뜻한 음료에 얼음을 넣어 준다", "feedback": "맛도 품질도 떨어져요. 새로 만들어 드리는 게 맞아요." },
             { "text": "못 들은 척한다", "feedback": "작은 불만도 무시하면 큰 불만이 돼요." }
           ] } },
-        { "id": "t9", "name": "재고 확인", "prop": "p_fridge", "type": "hold", "minutes": 5, "skill": "꼼꼼함",
+        { "id": "t9", "name": "재고 확인", "prop": "p_fridge", "type": "handson", "handson": { "kit": "cafe-stock" }, "minutes": 5, "skill": "꼼꼼함",
           "hold": { "seconds": 2, "text": "우유와 시럽 재고를 확인하는 중..." } }
       ],
       "dialogue": [

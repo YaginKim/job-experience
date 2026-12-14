@@ -12,7 +12,18 @@ export const TASK_TYPES = {
 export const HANDSON_KITS = {
   'espresso-open': '커피 머신 오픈 준비',
   'cafe-latte': '카페라테 만들기',
+  'cafe-order': '카페 · 손님 주문 받기 (대화 + 포스기)',
+  'cafe-allergy': '카페 · 알레르기 손님 응대 (대화 + 두유 음료)',
+  'cafe-complaint': '카페 · 주문 실수 항의 응대 (대화 + 새로 만들기)',
+  'cafe-pastry': '카페 · 디저트 진열',
+  'cafe-table': '카페 · 테이블 정리',
+  'cafe-dishes': '카페 · 설거지',
+  'cafe-stock': '카페 · 재고 확인',
 };
+
+// Scenes that start with a conversation: the customer's words and the reply buttons
+// come from the task's 선택지 (choice), so the admin can still edit them.
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint']);
 
 const DEFAULT_REFLECTION = [
   '오늘 가장 어렵거나 힘들었던 순간은 언제였나요? 왜 그랬나요?',

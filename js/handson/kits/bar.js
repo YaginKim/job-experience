@@ -56,7 +56,7 @@ const CUPS = {
 
 export const OUT = 'stroke="#4a3b33" stroke-width="3" stroke-linejoin="round"';
 
-const barDefs = `
+export const barDefs = `
   <linearGradient id="esChrome" x1="0" x2="1"><stop offset="0" stop-color="#b9c4cc"/><stop offset=".3" stop-color="#f3f6f8"/><stop offset=".65" stop-color="#c3ccd3"/><stop offset="1" stop-color="#e6ebee"/></linearGradient>
   <linearGradient id="esChromeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f4f6"/><stop offset="1" stop-color="#b3bec6"/></linearGradient>
   <linearGradient id="esDark" x1="0" x2="1"><stop offset="0" stop-color="#2e2a29"/><stop offset=".4" stop-color="#4a4442"/><stop offset="1" stop-color="#2b2726"/></linearGradient>

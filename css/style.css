@@ -282,8 +282,31 @@ body.touch .prompt { bottom: 250px; font-size: 15px; }
 #handson .hs-result .tag { display: inline-block; padding: 2px 10px; border-radius: 8px; color: #fff; }
 #handson .hs-score { margin: 6px 0 14px; font-size: 18px; }
 #handson .hs-result .btn { min-width: 140px; font-size: 18px; }
+/* 손님 말풍선과 대답 고르기 */
+#handson .hs-say { position: absolute; top: 60px; right: 3%; max-width: min(520px, 46vw); padding: 12px 18px 14px; border-radius: 20px; background: #fff; box-shadow: 0 10px 26px rgba(40, 30, 20, .22); font-size: clamp(15px, 2vw, 22px); font-weight: 700; line-height: 1.45; color: #3b2b22; pointer-events: none; }
+#handson .hs-say b { display: block; font-size: .68em; color: #a07a58; }
+#handson .hs-say::after { content: ''; position: absolute; bottom: -16px; right: 26%; border: 16px solid transparent; border-top-color: #fff; border-bottom: 0; }
+#handson .hs-say.hidden { display: none; }
+#handson .hs-say.pop { animation: hs-pop .3s ease; }
+#handson .hs-choices { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(780px, calc(100% - 28px)); display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: rgba(255, 253, 248, .9); box-shadow: 0 10px 28px rgba(40, 30, 20, .25); }
+#handson .hs-ask { font-weight: 800; color: #7b5a3c; font-size: clamp(13px, 1.6vw, 16px); }
+#handson .hs-choices button { padding: 11px 16px; border-radius: 14px; border: 2px solid #e5d6c3; background: #fffdf8; font: inherit; font-size: clamp(14px, 1.9vw, 19px); font-weight: 700; color: #3b2b22; text-align: left; cursor: pointer; }
+#handson .hs-choices button:hover:not(:disabled) { border-color: #d0591d; }
+#handson .hs-choices button.bad { opacity: .45; text-decoration: line-through; cursor: default; }
+#handson .hs-choices button.good { border-color: #2e9b5c; background: #eaf7ee; }
+#handson .hs-choices button.dim { opacity: .35; }
+#handson .hs-fb { padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: clamp(13px, 1.7vw, 17px); line-height: 1.45; }
+#handson .hs-fb.hidden { display: none; }
+#handson .hs-fb.ok { background: #eaf7ee; color: #22683e; }
+#handson .hs-fb.no { background: #fdeceb; color: #a4321f; }
+#handson.choosing .hs-hint { display: none; }
 /* 휴대폰 가로처럼 낮은 화면: 순서지는 지금 할 일 한 줄만 (누르면 전체) */
 @media (max-height: 560px) {
+  #handson .hs-say { top: 6px; padding: 7px 12px 9px; font-size: 14px; max-width: 50vw; }
+  #handson .hs-choices { gap: 4px; padding: 7px; bottom: 6px; }
+  #handson .hs-choices button { padding: 6px 11px; font-size: 13px; }
+  #handson .hs-fb { padding: 5px 10px; font-size: 12px; }
+  #handson .hs-ask { display: none; }
   #handson .hs-sheet { width: auto; max-width: 260px; padding: 8px 12px 8px; font-size: 12px; }
   #handson .hs-sheet b { margin-bottom: 2px; }
   #handson .hs-sheet:not(.open) li:not(.now) { display: none; }

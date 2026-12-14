@@ -308,6 +308,13 @@ export function openStage({ title, sheet, steps }) {
 const KITS = {
   'espresso-open': () => import('./kits/espresso-open.js'),
   'cafe-latte': () => import('./kits/cafe-latte.js'),
+  'cafe-order': () => import('./kits/cafe-order.js'),
+  'cafe-allergy': () => import('./kits/cafe-allergy.js'),
+  'cafe-complaint': () => import('./kits/cafe-complaint.js'),
+  'cafe-pastry': () => import('./kits/cafe-pastry.js'),
+  'cafe-table': () => import('./kits/cafe-table.js'),
+  'cafe-dishes': () => import('./kits/cafe-dishes.js'),
+  'cafe-stock': () => import('./kits/cafe-stock.js'),
 };
 export const hasKit = id => !!KITS[id];
 
