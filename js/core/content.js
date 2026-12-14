@@ -19,11 +19,20 @@ export const HANDSON_KITS = {
   'cafe-table': '카페 · 테이블 정리',
   'cafe-dishes': '카페 · 설거지',
   'cafe-stock': '카페 · 재고 확인',
+  'fac-safety': '조립 작업장 · 작업 전 안전 점검 (대화 + 보호구)',
+  'fac-parts': '조립 작업장 · 부품 챙기기',
+  'fac-assemble': '조립 작업장 · 선풍기 조립',
+  'fac-inspect': '조립 작업장 · 불량 검사 (돋보기 + 대화)',
+  'fac-pack': '조립 작업장 · 제품 포장',
+  'fac-pallet': '조립 작업장 · 출고 적재',
+  'fac-conveyor': '조립 작업장 · 컨베이어 멈춤 대처 (대화 + 비상정지)',
+  'fac-rush': '조립 작업장 · 급한 추가 주문 (동료와 함께)',
+  'fac-cleanup': '조립 작업장 · 작업장 정리',
 };
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor']);
 
 const DEFAULT_REFLECTION = [
   '오늘 가장 어렵거나 힘들었던 순간은 언제였나요? 왜 그랬나요?',

@@ -28,7 +28,7 @@
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "작업 전 안전 점검", "prop": "p_board", "type": "choice", "minutes": 5, "skill": "안전 의식",
+        { "id": "t1", "name": "작업 전 안전 점검", "prop": "p_board", "type": "handson", "handson": { "kit": "fac-safety" }, "minutes": 5, "skill": "안전 의식",
           "desc": "작업 지시판에 오늘의 안전 수칙이 붙어 있어요.",
           "choice": { "question": "작업을 시작하기 전에 가장 먼저 확인해야 할 것은 무엇일까요?", "options": [
             { "text": "안전화·장갑·보안경 같은 보호구를 제대로 착용했는지 확인한다", "correct": true, "feedback": "조립 현장에서는 부품이 튀거나 손이 끼일 수 있어요. 보호구 착용은 모든 작업의 시작이에요." },
@@ -36,35 +36,35 @@
             { "text": "작업하면서 들을 음악부터 고른다", "feedback": "기계 소리나 동료의 경고를 못 들을 수 있어 위험해요." },
             { "text": "오늘 점심 메뉴를 확인한다", "feedback": "점심도 중요하지만, 먼저 안전을 확인해야 해요." }
           ] } },
-        { "id": "t2", "name": "부품 챙기기", "prop": "p_parts", "type": "hold", "minutes": 10, "skill": "꼼꼼함",
+        { "id": "t2", "name": "부품 챙기기", "prop": "p_parts", "type": "handson", "handson": { "kit": "fac-parts" }, "minutes": 10, "skill": "꼼꼼함",
           "desc": "작업지시서에 적힌 부품을 수량대로 바구니에 담아요.",
           "hold": { "seconds": 2.5, "text": "작업지시서를 보며 부품을 담는 중..." } },
-        { "id": "t3", "name": "선풍기 조립", "prop": "p_bench", "type": "sequence", "minutes": 25, "skill": "정확성",
+        { "id": "t3", "name": "선풍기 조립", "prop": "p_bench", "type": "handson", "handson": { "kit": "fac-assemble" }, "minutes": 25, "skill": "정확성",
           "desc": "설계도를 보며 선풍기를 조립해요.",
           "sequence": { "prompt": "선풍기를 올바른 순서로 조립해 보세요.", "steps": ["받침대 세우기", "기둥 끼우기", "모터 몸체 결합하기", "날개 끼우기", "안전망 덮개 닫기"] } },
-        { "id": "t4", "name": "불량 검사", "prop": "p_insp", "type": "choice", "minutes": 15, "skill": "꼼꼼함", "after": "d_insp",
+        { "id": "t4", "name": "불량 검사", "prop": "p_insp", "type": "handson", "handson": { "kit": "fac-inspect" }, "minutes": 15, "skill": "꼼꼼함", "after": "d_insp",
           "choice": { "question": "검사하다가 나사 하나가 덜 조여진 제품을 발견했어요. 라인이 밀려서 반장님은 바빠 보여요. 어떻게 할까요?", "options": [
             { "text": "불량 표시를 붙여 따로 빼 두고, 반장님께 보고한다", "correct": true, "feedback": "불량품을 표시해 분리하고 보고하는 것이 품질 관리의 기본이에요. 같은 문제가 또 생기는지도 확인할 수 있어요." },
             { "text": "작은 나사 하나니까 그냥 통과시킨다", "feedback": "작은 불량도 고객에게는 큰 사고가 될 수 있어요." },
             { "text": "아무도 모르게 버린다", "feedback": "원인을 찾을 기회가 사라지고, 재고 숫자도 맞지 않게 돼요." },
             { "text": "직접 분해해서 고치고 기록은 남기지 않는다", "feedback": "고치는 마음은 좋지만, 기록이 없으면 같은 불량이 반복돼도 알 수 없어요." }
           ] } },
-        { "id": "t5", "name": "제품 포장", "prop": "p_pack", "type": "sequence", "minutes": 15, "skill": "정확성",
+        { "id": "t5", "name": "제품 포장", "prop": "p_pack", "type": "handson", "handson": { "kit": "fac-pack" }, "minutes": 15, "skill": "정확성",
           "sequence": { "prompt": "완성된 선풍기를 포장해요. 순서대로 눌러 보세요.", "steps": ["상자 접기", "제품 넣기", "완충재 채우기", "설명서 넣기", "테이프로 봉하기", "라벨 붙이기"] } },
-        { "id": "t6", "name": "출고 적재", "prop": "p_pallet", "type": "hold", "minutes": 10, "skill": "체력",
+        { "id": "t6", "name": "출고 적재", "prop": "p_pallet", "type": "handson", "handson": { "kit": "fac-pallet" }, "minutes": 10, "skill": "체력",
           "desc": "포장된 상자를 팔레트에 차곡차곡 쌓아요. 무거운 상자는 무릎을 굽혀 들어요.",
           "hold": { "seconds": 3, "text": "상자를 팔레트에 쌓는 중..." } },
-        { "id": "t7", "name": "컨베이어 멈춤 대처", "prop": "p_conv", "type": "choice", "minutes": 10, "skill": "문제 해결", "appearAt": "10:00", "deadline": "10:40", "announce": "d_conv",
+        { "id": "t7", "name": "컨베이어 멈춤 대처", "prop": "p_conv", "type": "handson", "handson": { "kit": "fac-conveyor" }, "minutes": 10, "skill": "문제 해결", "appearAt": "10:00", "deadline": "10:40", "announce": "d_conv",
           "choice": { "question": "컨베이어 벨트가 갑자기 멈췄어요. 벨트 사이에 상자 모서리가 끼어 있어요.", "options": [
             { "text": "비상정지 버튼을 누른 뒤 상자를 빼고, 반장님께 알린다", "correct": true, "feedback": "기계는 완전히 멈춘 상태에서만 손을 대야 해요. 그리고 원인을 꼭 알려야 해요." },
             { "text": "벨트가 다시 돌아가기 전에 재빨리 손으로 잡아당긴다", "feedback": "기계가 갑자기 움직이면 손이 끼일 수 있어 매우 위험해요." },
             { "text": "내 담당이 아니니 모른 척한다", "feedback": "라인 전체가 멈추면 모두의 일이 늦어져요. 발견한 사람이 알려야 해요." },
             { "text": "발로 차서 빼낸다", "feedback": "기계와 제품이 망가질 수 있고 다칠 수도 있어요." }
           ] } },
-        { "id": "t8", "name": "급한 추가 주문 조립", "prop": "p_bench", "type": "hold", "minutes": 15, "skill": "협업", "appearAt": "11:00", "deadline": "11:45", "announce": "d_rush",
+        { "id": "t8", "name": "급한 추가 주문 조립", "prop": "p_bench", "type": "handson", "handson": { "kit": "fac-rush" }, "minutes": 15, "skill": "협업", "appearAt": "11:00", "deadline": "11:45", "announce": "d_rush",
           "desc": "옆 동료와 역할을 나눠 빠르게 조립해요.",
           "hold": { "seconds": 3.5, "text": "동료와 손발을 맞춰 조립하는 중..." } },
-        { "id": "t9", "name": "작업장 정리", "prop": "p_trash", "type": "hold", "minutes": 5, "skill": "책임감",
+        { "id": "t9", "name": "작업장 정리", "prop": "p_trash", "type": "handson", "handson": { "kit": "fac-cleanup" }, "minutes": 5, "skill": "책임감",
           "hold": { "seconds": 2, "text": "자투리 자재를 분리수거하는 중..." } }
       ],
       "dialogue": [

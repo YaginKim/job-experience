@@ -117,7 +117,7 @@ export function openStage({ title, sheet, steps }) {
   let mistakes = 0;
   let current = -1;
   let allowed = new Set();
-  let lastWrong = 0;
+  let lastWrong = -Infinity;
 
   function point(e) {
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
@@ -315,6 +315,15 @@ const KITS = {
   'cafe-table': () => import('./kits/cafe-table.js'),
   'cafe-dishes': () => import('./kits/cafe-dishes.js'),
   'cafe-stock': () => import('./kits/cafe-stock.js'),
+  'fac-safety': () => import('./kits/fac-safety.js'),
+  'fac-parts': () => import('./kits/fac-parts.js'),
+  'fac-assemble': () => import('./kits/fac-assemble.js'),
+  'fac-inspect': () => import('./kits/fac-inspect.js'),
+  'fac-pack': () => import('./kits/fac-pack.js'),
+  'fac-pallet': () => import('./kits/fac-pallet.js'),
+  'fac-conveyor': () => import('./kits/fac-conveyor.js'),
+  'fac-rush': () => import('./kits/fac-rush.js'),
+  'fac-cleanup': () => import('./kits/fac-cleanup.js'),
 };
 export const hasKit = id => !!KITS[id];
 
