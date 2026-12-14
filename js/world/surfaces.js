@@ -78,7 +78,7 @@ function woodPlanks(x, b, w, h, base, r) {
   for (let row = 0; row < rows; row++) {
     const lens = sets[Math.floor(r() * sets.length)]; let pos = r() * w;
     for (const len of lens) {
-      const tone = 0.82 + r() * 0.3; const warm = (r() - 0.5) * 18;
+      const tone = 0.9 + r() * 0.16; const warm = (r() - 0.5) * 8;
       const col = [base[0] * tone + warm, base[1] * tone, base[2] * tone - warm * 0.6];
       const y = row * rowH; const x0 = pos;
       wrapX(w, dx => {
@@ -278,7 +278,8 @@ export function wallMaterial(style, color, renderer) {
   return (len) => {
     const m = map.clone(), bm = bump.clone();
     for (const t of [m, bm]) t.repeat.set(len / WALL_W, 1);
-    return new THREE.MeshStandardMaterial({ map: m, bumpMap: bm, ...opts });
+    // a little self-light so white walls read as white, not grey, under the room light
+    return new THREE.MeshStandardMaterial({ map: m, bumpMap: bm, emissive: '#ffffff', emissiveMap: m, emissiveIntensity: 0.18, ...opts });
   };
 }
 
@@ -288,7 +289,7 @@ export function wallTrim(style) {
   if (style === 'tile') return { base: '#bdbdb8', rail: null };
   if (style === 'panel') return { base: '#3c4046', rail: null };
   if (style === 'brick') return { base: '#4a3c34', rail: null };
-  return { base: '#5c5249', rail: null };
+  return { base: '#d9d5cd', rail: null };
 }
 
 // Acoustic ceiling tiles on a light grid.

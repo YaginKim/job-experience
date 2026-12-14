@@ -100,7 +100,7 @@
       "dayEnd": "11:00",
       "realMinutes": 8,
       "place": {
-        "width": 12, "depth": 10, "floor": "#b98d62", "wall": "#f3e7d6", "floorStyle": "wood", "wallStyle": "brick",
+        "width": 12, "depth": 10, "floor": "#cdb495", "wall": "#fdfcf9", "floorStyle": "wood", "wallStyle": "paint",
         "spawn": { "x": -1, "z": -3.2, "rot": 180 },
         "props": [
           { "id": "p_counter", "type": "cafecounter", "x": -1.2, "z": -1.3, "rot": 0, "label": "주문 카운터" },
