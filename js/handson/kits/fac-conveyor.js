@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, say, place, score } from './common.js';
 import { workshop, boxSvg, radioSvg } from './factory.js';
 
-const STEPS = ['상황 보고 어떻게 할지 정하기', '비상정지 버튼 누르기', '끼인 상자 빼기', '무전기로 반장님께 알리기'];
+export const STEPS = ['상황 보고 어떻게 할지 정하기', '비상정지 버튼 누르기', '끼인 상자 빼기', '무전기로 반장님께 알리기'];
 const BELT = { x0: 540, x1: 1580, y: 470, h: 40 };
 const GAP = 1070;
 const STOP = { x: 650, y: 612 };

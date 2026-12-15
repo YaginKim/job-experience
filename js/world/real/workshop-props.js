@@ -2,6 +2,7 @@
 // Each builder draws around the origin: floor at y = 0, front towards +Z.
 import { Geo, MAT, surf, seeded } from './geo.js';
 import { sheet } from './atlas-layout.js';
+import { FAN, fanBase, fanPole, fanMotor, fanBlades, fanGuard } from './fan-parts.js';
 
 const { PAINT, CARTON, WOOD, METAL, RUBBER, FABRIC, GLOW } = MAT;
 export const S = {
@@ -10,7 +11,7 @@ export const S = {
   blue: surf('#2c5ea3', 0.38), red: surf('#b8322a', 0.4), yellow: surf('#dfae25', 0.42), orange: surf('#e07a1f', 0.4), band: surf('#2c6e50', 0.45),
   carton: surf('#b3885a', 0.88, 0, CARTON), cartonDk: surf('#9a7148', 0.9, 0, CARTON), wood: surf('#b58d5e', 0.75, 0, WOOD), ply: surf('#c9a878', 0.6, 0, WOOD),
   belt: surf('#24282b', 0.62, 0, RUBBER), rubber: surf('#1c1d1f', 0.8, 0, RUBBER), fabric: surf('#23262b', 0.95, 0, FABRIC), tape: surf('#c79a55', 0.22),
-  paper: surf('#e9e6db', 0.8), mint: surf('#9fd0c4', 0.35), chrome: surf('#d4d7d9', 0.16, 1, METAL), rack: surf('#4c6f9c', 0.45),
+  paper: surf('#e9e6db', 0.8), mint: surf('#93c6e0', 0.32), chrome: surf('#d4d7d9', 0.16, 1, METAL), rack: surf('#4c6f9c', 0.45),
   terracotta: surf('#a85b38', 0.8), leaf: surf('#3f6b36', 0.55), soil: surf('#3a2b20', 0.95), sky: surf('#8fb8d8', 0.3),
 };
 
@@ -75,33 +76,9 @@ function officeChair(g) {
   });
 }
 
-/** Desk fan, the workshop's product. parts: which pieces are already on. */
-export function fan(g, x, y, z, { ry = 0, k = 1, guard = true, blades = true, stand = true } = {}) {
-  g.at(x, y, z, () => {
-    const H = 0.3 * k;
-    if (stand) {
-      g.lathe([[0, 0], [0.12 * k, 0], [0.125 * k, 0.012 * k], [0.1 * k, 0.03 * k], [0.03 * k, 0.042 * k], [0.02 * k, 0.06 * k], [0.018 * k, H - 0.04 * k], [0, H - 0.04 * k]], 0, 0, 0, S.white, { sharp: false, seg: 28 });
-      g.box(0.05 * k, 0.012 * k, 0.03 * k, 0, 0.03 * k, 0.07 * k, S.mint);
-    }
-    g.at(0, H, 0, () => {
-      g.at(0, 0, -0.1 * k, () => g.lathe([[0, 0], [0.035 * k, 0.004 * k], [0.048 * k, 0.03 * k], [0.05 * k, 0.09 * k], [0.02 * k, 0.1 * k], [0, 0.1 * k]], 0, 0, 0, S.white, { sharp: false }), 0, Math.PI / 2);
-      if (blades) {
-        g.at(0, 0, 0.02 * k, () => g.lathe([[0, 0], [0.022 * k, 0], [0.018 * k, 0.018 * k], [0, 0.024 * k]], 0, 0, 0, S.mint, { sharp: false, seg: 14 }), 0, Math.PI / 2);
-        for (let i = 0; i < 5; i++) g.at(0, 0, 0.03 * k, () => g.at(0.065 * k, 0, 0, () => {
-          g.box(0.09 * k, 0.062 * k, 0.003 * k, 0, -0.031 * k, 0, S.mint, { bev: 0.001 });
-        }, 0, 0.42), 0, 0, i / 5 * Math.PI * 2);
-      }
-      if (guard) {
-        for (const zz of [-0.012, 0.062]) { g.ring(0.135 * k, 0.0028 * k, 0, 0, zz * k, S.chrome, { seg: 40, side: 5 }); g.ring(0.075 * k, 0.0016 * k, 0, 0, (zz > 0 ? 0.078 : -0.024) * k, S.chrome, { seg: 28, side: 4 }); }
-        for (let i = 0; i < 24; i++) {
-          const a = i / 24 * Math.PI * 2; const c = Math.cos(a) * k; const s = Math.sin(a) * k;
-          g.rod([c * 0.135, s * 0.135, 0.062 * k], [c * 0.03, s * 0.03, 0.082 * k], 0.0011 * k, S.chrome, { seg: 4, caps: false });
-          g.rod([c * 0.135, s * 0.135, -0.012 * k], [c * 0.05, s * 0.05, -0.028 * k], 0.0011 * k, S.chrome, { seg: 4, caps: false });
-        }
-        g.at(0, 0, 0.08 * k, () => g.cyl(0.032 * k, 0.005 * k, 0, 0, 0, S.mint, { seg: 18 }), 0, Math.PI / 2);
-      }
-    }, 0, -0.08);
-  }, ry);
+/** Desk fan, the workshop's product, from the same pieces the student puts together (fan-parts.js). */
+export function fan(g, x, y, z, { ry = 0, guard = true, blades = true } = {}) {
+  g.at(x, y, z, () => { fanBase(g); g.at(0, FAN.pole, 0, () => fanPole(g)); g.at(0, FAN.mid, 0, () => { fanMotor(g); if (blades) fanBlades(g); if (guard) fanGuard(g, { fine: false }); }); }, ry);
 }
 
 /** Orange feed bucket with a green band (as in the photograph). */
@@ -117,7 +94,7 @@ export function bucket(g, x, z, { y = 0, fill = 0.8, lid = false } = {}) {
   });
 }
 
-function tray(g, w, h, d, x, y, z, s, fill) {
+export function tray(g, w, h, d, x, y, z, s, fill) {
   const t = 0.004;
   g.at(x, y, z, () => {
     g.box(w, t, d, 0, 0, 0, s, { bev: 0 }); g.box(w, h, t, 0, 0, -d / 2, s, { bev: 0.001 }); g.box(w, h * 0.55, t, 0, 0, d / 2, s, { bev: 0.001 });
@@ -134,7 +111,7 @@ const P = {
     for (const y of [0.12, 0.62, 1.12, 1.62]) { g.box(1.56, 0.03, 0.46, 0, y, 0, S.rack, { bev: 0.003 }); }
     g.rod([-X, 0.15, -Z], [X, 1.6, -Z], 0.005, S.steel); g.rod([X, 0.15, -Z], [-X, 1.6, -Z], 0.005, S.steel);
     const cols = [S.blue, S.yellow, S.red, S.blue, S.green]; const r = seeded(21);
-    for (let row = 0; row < 3; row++) for (let i = 0; i < 5; i++) {
+    g.part('work', () => { for (let row = 0; row < 3; row++) for (let i = 0; i < 5; i++) {
       const y = 0.15 + row * 0.5; const x = -0.61 + i * 0.305;
       tray(g, 0.27, 0.16, 0.4, x, y, 0.02, cols[(i + row * 2) % 5], () => {
         const kind = (i + row) % 5;
@@ -145,7 +122,7 @@ const P = {
         if (kind === 4) for (let k = 0; k < 6; k++) g.at(-0.08 + k * 0.032, 0.005, 0, () => g.cyl(0.012, 0.2, 0, 0, 0, S.white, { seg: 10 }), 0, 0.5);
         g.print(0.15, 0.036, 0, 0.044, 0.2035, sheet('bins', 0, (kind || 5) / 6, 1, ((kind || 5) + 1) / 6), 0.6);
       });
-    }
+    } });
     carton(g, 0.44, 0.22, 0.36, -0.5, 1.65, 0, { ry: 0.04 }); carton(g, 0.4, 0.26, 0.34, 0.02, 1.65, 0.01, { ry: -0.06, art: 'cartonB' }); carton(g, 0.36, 0.2, 0.34, 0.5, 1.65, 0, { ry: 0.03, dark: true });
   },
 
@@ -163,6 +140,7 @@ const P = {
     const cols = [S.blue, S.blue, S.red, S.yellow, S.blue, S.green];
     for (let i = 0; i < 6; i++) tray(g, 0.2, 0.11, 0.2, -0.72 + i * 0.25, 1.56, -0.27, cols[i], () => { for (let k = 0; k < 10; k++) g.at(Math.sin(k * 2.4) * 0.06, 0.01, Math.cos(k * 3.1) * 0.06, () => g.cyl(0.006, 0.03, 0, 0, 0, S.steel, { seg: 6 }), k, 1.3); });
     // table top: mat, half-built fan, screws, electric screwdriver on a coil
+    g.part('work', () => {
     g.box(0.7, 0.003, 0.44, -0.12, 0.85, 0.09, S.band, { bev: 0 }); g.at(-0.12, 0.8535, 0.09, () => g.print(0.69, 0.43, 0, 0, 0, sheet('mat'), 0.65), 0, -Math.PI / 2);
     fan(g, -0.2, 0.854, 0.06, { ry: 0.35, guard: false });
     g.at(0.14, 0.86, 0.14, () => { g.ring(0.135, 0.003, 0, 0, 0, S.chrome); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.rod([Math.cos(a) * 0.135, Math.sin(a) * 0.135, 0], [Math.cos(a) * 0.03, Math.sin(a) * 0.03, 0.014], 0.0012, S.chrome, { seg: 4, caps: false }); } }, 0, Math.PI / 2);
@@ -170,9 +148,10 @@ const P = {
     g.at(0.5, 0.88, 0.18, () => { g.cyl(0.02, 0.15, 0, 0, 0, S.dark, { r1: 0.023, seg: 14 }); g.cyl(0.008, 0.05, 0, 0.15, 0, S.chrome, { seg: 8 }); }, 0.6, 1.5);
     g.tube([[0.5, 0.88, 0.18], [0.6, 0.9, 0.02], [0.7, 1.1, -0.15], [0.72, 1.49, -0.2]], 0.005, S.black, { seg: 6 });
     carton(g, 0.36, 0.2, 0.3, -0.64, 0.85, -0.12, { open: true }); g.at(0.73, 0.851, 0.2, () => g.print(0.15, 0.21, 0, 0, 0, sheet('manual'), 0.8), 0.2, -Math.PI / 2);
+    stool(g, -0.15, 0.36, 0.3);
+    });
     for (const [x, s] of [[-0.5, S.blue], [0.45, S.yellow]]) tray(g, 0.5, 0.24, 0.42, x, 0.212, -0.05, s);
     carton(g, 0.36, 0.26, 0.36, -0.02, 0.212, -0.05, { art: 'cartonB' });
-    stool(g, -0.15, 0.36, 0.3);
   },
 
   conveyor(g) {
@@ -195,7 +174,7 @@ const P = {
     g.at(1.0, 0.4, 0.385, () => { g.cyl(0.026, 0.012, 0, 0, 0, S.yellow, { seg: 18 }); g.cyl(0.02, 0.03, 0, 0.012, 0, S.red, { seg: 18 }); }, 0, Math.PI / 2);
     g.tube([[1.0, 0.36, 0.33], [1.02, 0.2, 0.3], [1.1, 0.05, 0.1], [1.2, 0.02, -0.2], [1.3, 0.012, -0.34]], 0.008, S.black, { seg: 6 });
     // goods riding on the belt
-    carton(g, 0.36, 0.34, 0.36, -1.0, y + 0.006, 0.02, { ry: 0.1, art: 'fanbox' }); fan(g, -0.35, y + 0.006, 0, { ry: -0.5 }); fan(g, 0.25, y + 0.006, 0.02, { ry: -0.35 }); fan(g, 0.82, y + 0.006, -0.02, { ry: -0.6, guard: false });
+    g.part('work', () => { carton(g, 0.36, 0.34, 0.36, -1.0, y + 0.006, 0.02, { ry: 0.1, art: 'fanbox' }); fan(g, -0.35, y + 0.006, 0, { ry: -0.5 }); fan(g, 0.25, y + 0.006, 0.02, { ry: -0.35 }); fan(g, 0.82, y + 0.006, -0.02, { ry: -0.6, guard: false }); });
   },
 
   inspection(g) {
@@ -204,24 +183,28 @@ const P = {
     g.box(1.15, 0.03, 0.03, 0, 1.75, -0.31, S.green); g.box(1.0, 0.05, 0.12, 0, 1.7, -0.22, S.white); g.box(0.94, 0.008, 0.08, 0, 1.694, -0.22, surf('#fff4dc', 0.5, 0, MAT.LAMP), { bev: 0 });
     g.box(0.5, 0.36, 0.03, 0.28, 1.2, -0.3, S.black); g.print(0.47, 0.32, 0.28, 1.38, -0.2835, sheet('screen'), 0.15); g.box(0.04, 0.4, 0.02, 0.28, 0.85, -0.32, S.black); g.box(0.2, 0.01, 0.14, 0.28, 0.85, -0.28, S.black);
     g.print(0.2, 0.28, -0.32, 1.3, -0.292, sheet('manual'), 0.75); g.box(0.21, 0.29, 0.004, -0.32, 1.155, -0.295, S.white, { bev: 0 });
+    g.part('work', () => {
     g.cyl(0.17, 0.03, -0.2, 0.85, 0.02, S.grey, { seg: 32 }); fan(g, -0.2, 0.88, 0.02, { ry: 0.2 });
     g.at(0.32, 0.852, 0.1, () => { g.box(0.17, 0.006, 0.24, 0, 0, 0, S.ply, { bev: 0.002 }); g.at(0, 0.0075, 0, () => g.print(0.15, 0.21, 0, 0, 0, sheet('manual'), 0.8), 0, -Math.PI / 2); g.box(0.05, 0.012, 0.02, 0, 0.006, -0.11, S.chrome); }, -0.25);
     g.rod([0.47, 0.857, 0.04], [0.5, 0.857, 0.18], 0.004, S.blue, { seg: 6 });
-    tray(g, 0.16, 0.06, 0.12, 0.5, 0.85, -0.1, S.red); tray(g, 0.5, 0.24, 0.4, 0.25, 0.212, -0.03, S.red); tray(g, 0.5, 0.24, 0.4, -0.3, 0.212, -0.03, S.blue);
-    stool(g, 0, 0.3, 1);
+    tray(g, 0.16, 0.06, 0.12, 0.5, 0.85, -0.1, S.red); stool(g, 0, 0.3, 1);
+    });
+    tray(g, 0.5, 0.24, 0.4, 0.25, 0.212, -0.03, S.red); tray(g, 0.5, 0.24, 0.4, -0.3, 0.212, -0.03, S.blue);
   },
 
   packing(g) {
     frameTable(g, 1.6, 0.8, 0.82);
+    g.part('work', () => {
     carton(g, 0.38, 0.36, 0.38, -0.3, 0.82, 0.04, { ry: 0.08, open: true, art: 'fanbox' }); carton(g, 0.36, 0.34, 0.36, 0.55, 0.82, -0.14, { ry: -0.05, art: 'fanbox' });
     g.at(0.2, 0.82, 0.2, () => { g.box(0.2, 0.03, 0.08, 0, 0, 0, S.blue, { bev: 0.008 }); g.box(0.02, 0.08, 0.07, 0.08, 0.02, 0, S.blue); g.at(-0.02, 0.085, -0.025, () => g.lathe([[0.038, 0], [0.055, 0], [0.055, 0.05], [0.038, 0.05], [0.038, 0]], 0, 0, 0, S.tape, { seg: 26 }), 0, Math.PI / 2); }, 0.4);
     for (let i = 0; i < 3; i++) g.lathe([[0.038, 0], [0.058, 0], [0.058, 0.048], [0.038, 0.048], [0.038, 0]], 0.28, 0.82 + i * 0.049, -0.2, S.tape, { seg: 26 });
+    g.at(0.02, 0.84, -0.22, () => { g.box(0.2, 0.005, 0.28, 0, 0, 0, S.paper, { bev: 0 }); });
+    g.at(0.45, 0.822, 0.22, () => g.print(0.16, 0.1, 0, 0, 0, sheet('label'), 0.6), -0.2, -Math.PI / 2);
+    });
     for (const s of [-1, 1]) g.box(0.035, 0.75, 0.035, s * 0.76, 0.82, -0.36, S.green);
     g.rod([-0.76, 1.46, -0.36], [0.76, 1.46, -0.36], 0.014, S.steel); g.at(-0.5, 1.46, -0.36, () => g.lathe([[0.03, 0], [0.12, 0], [0.12, 1.0], [0.03, 1.0]], 0, 0, 0, surf('#d9dfe0', 0.3), { seg: 26 }), 0, 0, -Math.PI / 2);
-    g.at(0.02, 0.84, -0.22, () => { g.box(0.2, 0.005, 0.28, 0, 0, 0, S.paper, { bev: 0 }); });
     for (let i = 0; i < 9; i++) g.box(0.9, 0.007, 0.5, 0.1 + Math.sin(i * 2.3) * 0.012, 0.214 + i * 0.0075, -0.02, i % 3 ? S.carton : S.cartonDk, { bev: 0.001 });
     carton(g, 0.36, 0.34, 0.36, -0.5, 0.212, 0, { art: 'fanbox' });
-    g.at(0.45, 0.822, 0.22, () => g.print(0.16, 0.1, 0, 0, 0, sheet('label'), 0.6), -0.2, -Math.PI / 2);
   },
 
   pallet(g) {
@@ -229,7 +212,7 @@ const P = {
     for (const z of [-0.45, 0, 0.45]) { b(1.2, 0.018, 0.1, 0, 0, z); b(1.2, 0.018, 0.1, 0, 0.096, z); for (const x of [-0.53, 0, 0.53]) b(0.12, 0.078, 0.1, x, 0.018, z); }
     for (let i = 0; i < 7; i++) b(0.11, 0.018, 1.0, -0.54 + i * 0.18, 0.114, 0);
     const r = seeded(5);
-    for (let l = 0; l < 2; l++) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { if (l === 1 && i === 2 && j === 1) continue; carton(g, 0.36, 0.34, 0.4, -0.385 + i * 0.385, 0.133 + l * 0.342, -0.22 + j * 0.44, { ry: (r() - 0.5) * 0.05, art: 'fanbox' }); }
+    g.part('work', () => { for (let l = 0; l < 2; l++) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { if (l === 1 && i === 2 && j === 1) continue; carton(g, 0.36, 0.34, 0.4, -0.385 + i * 0.385, 0.133 + l * 0.342, -0.22 + j * 0.44, { ry: (r() - 0.5) * 0.05, art: 'fanbox' }); } });
   },
 
   box(g) {
@@ -239,7 +222,7 @@ const P = {
   },
 
   whiteboard(g) {
-    g.box(1.6, 1.0, 0.018, 0, 1.0, -0.03, S.white, { bev: 0.002 });
+    g.box(1.6, 1.0, 0.018, 0, 1.0, -0.03, S.white, { bev: 0.002, max: 0.1 });
     for (const s of [-1, 1]) g.box(0.026, 1.05, 0.03, s * 0.8, 0.975, -0.025, S.steel); g.box(1.626, 0.026, 0.03, 0, 1.99, -0.025, S.steel); g.box(1.626, 0.026, 0.03, 0, 0.975, -0.025, S.steel);
     g.box(0.5, 0.012, 0.05, 0.4, 0.965, 0.015, S.steel);
     const z = -0.0195; g.print(0.46, 0.65, -0.5, 1.52, z, sheet('orders'), 0.75); g.print(0.46, 0.65, 0.02, 1.52, z, sheet('safety'), 0.75); g.print(0.44, 0.33, 0.52, 1.68, z, sheet('schedule'), 0.75); g.print(0.21, 0.29, 0.42, 1.32, z, sheet('manual'), 0.75); g.print(0.21, 0.29, 0.66, 1.3, z, sheet('manual'), 0.75);

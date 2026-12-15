@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, say, place, setMood, score } from './common.js';
 import { workshop, part, fanSvg, workerSvg, FAN } from './factory.js';
 
-const STEPS = ['1대째: 날개 → 안전망 끼우고 완성품 칸에', '동료 도와주기 (나사 통 건네기)', '2대째 만들기', '3대째 만들기'];
+export const STEPS = ['1대째: 날개 → 안전망 끼우고 완성품 칸에', '동료 도와주기 (나사 통 건네기)', '2대째 만들기', '3대째 만들기'];
 const BENCH = 640;
 const SC = 0.6;
 const SPOT = { x: 1000, y: BENCH };

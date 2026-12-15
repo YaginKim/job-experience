@@ -6,6 +6,7 @@ uniform vec3 uSunDir, uSunE, uMix, uRoom; uniform float uDay, uLamp, uEnvOn, uTi
 uniform mat4 uShadowM; uniform sampler2D uShadow; uniform vec2 uShadowPx; uniform float uShadowRange;
 uniform sampler2D uNoise, uAtlas; uniform samplerCube uEnv; uniform float uEnvLod; uniform vec3 uEnvPos;
 uniform sampler3D uPR, uPG, uPB;
+uniform mat4 uDynTopM, uDynSunM; uniform sampler2D uDynTop, uDynSun; uniform vec4 uDyn; // on, 1 / width in metres, depth range from above, depth range from the sun
 const float PI = 3.14159265;
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 vec2 vogel(int i, int n, float a) { float r = sqrt((float(i) + 0.5) / float(n)); float t = float(i) * 2.3999632 + a; return r * vec2(cos(t), sin(t)); }
@@ -19,6 +20,21 @@ float sunVis(vec3 p, vec3 n) {
   float w = clamp((z - b / c) * uShadowRange * 0.0062, 2.0 / (float(textureSize(uShadow, 0).x) * uShadowPx.x), 0.06); float v = 0.0;
   for (int i = 0; i < TAPS; i++) v += step(z, textureLod(uShadow, s.xy + vogel(i, TAPS, a) * w * uShadowPx, 0.0).r);
   return v / float(TAPS);
+}
+// Shadows of the things the student moves about: a soft one from the light overhead and a sharp one from the sun.
+float dynSunVis(vec3 p, vec3 n) {
+  vec3 s = (uDynSunM * vec4(p + n * 0.004, 1.0)).xyz; if (any(lessThan(s, vec3(0.002))) || any(greaterThan(s, vec3(0.998)))) return 1.0;
+  float z = s.z - 0.004 / uDyn.w; float a = ign(gl_FragCoord.xy) * 6.2831; float b = 0.0, c = 0.0;
+  for (int i = 0; i < 8; i++) { float d = textureLod(uDynSun, s.xy + vogel(i, 8, a) * 0.02 * uDyn.y, 0.0).r; if (d < z) { b += d; c += 1.0; } } if (c < 0.5) return 1.0;
+  float w = clamp((z - b / c) * uDyn.w * 0.0062, 0.0022, 0.03); float v = 0.0; for (int i = 0; i < 12; i++) v += step(z, textureLod(uDynSun, s.xy + vogel(i, 12, a) * w * uDyn.y, 0.0).r); return v / 12.0;
+}
+float dynSky(vec3 p, vec3 n) {
+  vec3 s = (uDynTopM * vec4(p + n * 0.012, 1.0)).xyz; if (any(lessThan(s, vec3(0.002))) || any(greaterThan(s, vec3(0.998)))) return 1.0;
+  float z = s.z - 0.004 / uDyn.z; float a = ign(gl_FragCoord.xy + 17.0) * 6.2831; float o = 0.0, w = 0.0;
+  for (int i = 0; i < 20; i++) { vec2 k = vogel(i, 20, a); float r = length(k) * 0.15; float d = textureLod(uDynTop, s.xy + k * 0.15 * uDyn.y, 0.0).r; float h = (z - d) * uDyn.z; float f = 1.0 - r / 0.16; w += f; // a thing h above shades a spot about as wide as h
+    if (h > 0.0) o += f * smoothstep(r * 0.45, r * 0.45 + 0.012, h + 0.012) / (1.0 + h * 3.2); }
+  float c = 0.0, e = 0.0; for (int i = 0; i < 10; i++) { vec2 k = vogel(i, 10, a + 1.0) * 0.03; float r = length(k); float h = (z - textureLod(uDynTop, s.xy + k * uDyn.y, 0.0).r) * uDyn.z; float f = 1.0 - r / 0.034; e += f; if (h > 0.0) c += f / (1.0 + h * 22.0); } // the dark line right where things touch
+  return (1.0 - 0.80 * smoothstep(0.0, 0.85, o / w)) * (1.0 - 0.55 * smoothstep(0.0, 0.8, c / e));
 }
 vec3 probeE(vec3 p, vec3 n) {
   vec3 g = (p - vec3(-uRoom.x * 0.5 + 0.06, 0.06, -uRoom.z * 0.5 + 0.06)) / vec3(uRoom.x - 0.12, uRoom.y - 0.18, uRoom.z - 0.12);
@@ -50,15 +66,24 @@ attribute vec3 aCol, aMat; attribute float aAo;
 attribute vec2 aLm; varying vec2 vLm; varying vec3 vFlat;
 #endif
 varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+#ifdef MOVING
+varying vec3 vLP, vLN;
+#endif
 void main() { vP = position; vN = normal; vCol = aCol; vMat = aMat; vUv = uv; vAo = aAo;
+#ifdef MOVING
+  vLP = position; vLN = normal; vP = (modelMatrix * vec4(position, 1.0)).xyz; vN = mat3(modelMatrix) * normal;
+#endif
 #ifdef LIGHTMAP
   vLm = aLm;
 #endif
-  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
+  gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }
 `;
 
 export const FRAG = /* glsl */`
 varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+#ifdef MOVING
+varying vec3 vLP, vLN; uniform float uAlpha;
+#endif
 #ifdef LIGHTMAP
 varying vec2 vLm; uniform highp sampler2DArray uLM; uniform vec3 uFlatN;
 uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uReflOn, uReflLod; uniform vec4 uLines[4];
@@ -67,21 +92,29 @@ ${COMMON}
 void main() {
   vec3 p = vP, n = normalize(vN), v = normalize(uEye - p); float nvd = dot(n, v);
   vec3 alb = vCol; float rough = vMat.y, metal = vMat.z, ao = vAo; int t = int(vMat.x + 0.5); vec3 glow = vec3(0.0); float f0 = 0.04;
-  vec2 q = abs(n.y) > 0.6 ? p.xz : (abs(n.x) > abs(n.z) ? p.zy : p.xy); float dist = length(uEye - p);
+#ifdef MOVING
+  vec3 lp = vLP, ln = normalize(vLN); // grain and wear stay on a thing when it moves
+#else
+  vec3 lp = p, ln = n;
+#endif
+  vec2 q = abs(ln.y) > 0.6 ? lp.xz : (abs(ln.x) > abs(ln.z) ? lp.zy : lp.xy); float dist = length(uEye - p);
   vec4 n1 = texture2D(uNoise, q * 0.37 + 0.13), n2 = texture2D(uNoise, q * 1.9), n3 = texture2D(uNoise, q * 7.3);
   if (t == 0) { // powder coat: faint orange peel, grime low down, chips on edges
-    n = bump(n, p, n3.r * 0.00025, 1.0); rough = clamp(rough + (n2.g - 0.5) * 0.14, 0.06, 1.0); alb *= 0.93 + 0.12 * n1.g; float low = smoothstep(0.35, 0.0, p.y) * smoothstep(0.35, 0.75, n2.b); alb = mix(alb, vec3(0.10, 0.09, 0.075), low * 0.35);
+    n = bump(n, p, n3.r * 0.00025, 1.0); rough = clamp(rough + (n2.g - 0.5) * 0.14, 0.06, 1.0); alb *= 0.93 + 0.12 * n1.g; 
+#ifndef MOVING
+    float low = smoothstep(0.35, 0.0, p.y) * smoothstep(0.35, 0.75, n2.b); alb = mix(alb, vec3(0.10, 0.09, 0.075), low * 0.35);
     float chip = smoothstep(0.86, 0.95, n2.g * 0.55 + (1.0 - ao) * 0.1 + n3.g * 0.45); alb = mix(alb, vec3(0.20, 0.15, 0.11), chip * 0.5);
+#endif
   } else if (t == 1) { // cardboard: flutes, fibres, scuffs
-    float fl = sin((abs(n.y) > 0.6 ? p.x : p.y * 0.0 + (abs(n.x) > abs(n.z) ? p.z : p.x)) * 1250.0) * exp(-dist * 1.3); alb *= 0.90 + 0.10 * n1.b + 0.12 * n3.r + fl * 0.02; n = bump(n, p, n2.g * 0.0012 + n3.r * 0.0002, 1.0); alb = mix(alb, alb * 1.18, n2.a * 0.5); rough = 0.9;
+    float fl = sin((abs(ln.y) > 0.6 ? lp.x : (abs(ln.x) > abs(ln.z) ? lp.z : lp.x)) * 1250.0) * exp(-dist * 1.3); alb *= 0.90 + 0.10 * n1.b + 0.12 * n3.r + fl * 0.02; n = bump(n, p, n2.g * 0.0012 + n3.r * 0.0002, 1.0); alb = mix(alb, alb * 1.18, n2.a * 0.5); rough = 0.9;
   } else if (t == 2) { // wood: grain runs along the longer side
-    float w = texture2D(uNoise, vUv * vec2(0.55, 9.0) + n1.bg * 0.06 + floor(vP.xz * 3.0) * 0.17).g; float f = texture2D(uNoise, vUv * vec2(2.5, 42.0)).r; alb *= 0.62 + 0.55 * w + 0.16 * f; n = bump(n, p, f * 0.0006 + w * 0.0006, 1.0); rough = clamp(0.62 + 0.3 * w, 0.0, 1.0);
+    float w = texture2D(uNoise, vUv * vec2(0.55, 9.0) + n1.bg * 0.06 + floor(lp.xz * 3.0) * 0.17).g; float f = texture2D(uNoise, vUv * vec2(2.5, 42.0)).r; alb *= 0.62 + 0.55 * w + 0.16 * f; n = bump(n, p, f * 0.0006 + w * 0.0006, 1.0); rough = clamp(0.62 + 0.3 * w, 0.0, 1.0);
   } else if (t == 3) { rough = clamp(rough + (n2.g - 0.5) * 0.22 + n2.a * 0.15, 0.08, 1.0); alb *= 0.86 + 0.2 * n1.g; n = bump(n, p, n3.r * 0.00015 + n2.a * 0.0001, 1.0); }
   else if (t == 4) { alb *= 0.8 + 0.5 * n2.g; alb = mix(alb, vec3(0.16, 0.15, 0.13), smoothstep(0.5, 0.9, n1.b) * 0.22); n = bump(n, p, n3.r * 0.0006, 1.0); rough = clamp(rough + n2.g * 0.2, 0.0, 1.0); }
   else if (t == 5) { glow = vec3(15.0, 14.3, 12.6) * uLamp; alb = vec3(0.78); }
   else if (t == 6) { vec3 a = texture2D(uAtlas, vUv).rgb; alb = a * a * (a * 0.305 + 0.695) * (0.94 + 0.1 * n2.g); if (metal > 0.5) { glow = alb * 0.75; metal = 0.0; } }
-  else if (t == 7) { float w = sin(p.x * 2100.0) * sin((p.y + p.z) * 2100.0) * exp(-dist * 2.0); alb *= 0.85 + 0.3 * n3.r + 0.25 * w; f0 = 0.02; n = bump(n, p, n2.g * 0.002, 1.0); }
-  else if (t == 8) { glow = alb * 1.3; }
+  else if (t == 7) { float w = sin(lp.x * 2100.0) * sin((lp.y + lp.z) * 2100.0) * exp(-dist * 2.0); alb *= 0.85 + 0.3 * n3.r + 0.25 * w; f0 = 0.02; n = bump(n, p, n2.g * 0.002, 1.0); }
+  else if (t == 8) { glow = alb * (1.3 + 9.0 * metal); metal = 0.0; }
 #ifdef LIGHTMAP
   else if (t == 9) { // ivory panel: joints with screws, scuffs where trolleys pass
     float u = abs(uFlatN.x) > 0.5 ? p.z + uRoom.z * 0.5 : p.x + uRoom.x * 0.5; float j = abs(fract(u) - 0.5) - 0.5; float fw = fwidth(u); float seam = 1.0 - smoothstep(0.0025, 0.0025 + max(fw, 0.0008), abs(j)); alb *= 1.0 - 0.55 * seam * clamp(0.004 / max(fw, 0.0005), 0.0, 1.0);
@@ -98,7 +131,7 @@ void main() {
   }
 #endif
   if (dot(n, v) < 0.02) n = normalize(n + v * (0.02 - dot(n, v)));
-  vec3 sunL = vec3(0.0); float nl = dot(normalize(vN), uSunDir); float vis = 0.0; if (nl > 0.0 && uDay > 0.003) vis = sunVis(p, normalize(vN)); float snl = max(dot(n, uSunDir), 0.0);
+  vec3 sunL = vec3(0.0); float nl = dot(normalize(vN), uSunDir); float vis = 0.0; if (nl > 0.0 && uDay > 0.003) { vis = sunVis(p, normalize(vN)); if (uDyn.x > 0.5 && vis > 0.0) vis *= dynSunVis(p, normalize(vN)); } float snl = max(dot(n, uSunDir), 0.0);
   vec3 E;
 #ifdef LIGHTMAP
   E = texture(uLM, vec3(vLm, 0.0)).rgb * uMix.x + texture(uLM, vec3(vLm, 1.0)).rgb * uMix.y + texture(uLM, vec3(vLm, 2.0)).rgb * uMix.z;
@@ -106,6 +139,7 @@ void main() {
 #else
   E = probeE(p + n * 0.12, n) * ao;
 #endif
+  if (uDyn.x > 0.5) { float k = dynSky(p, normalize(vN)); E *= k; ao *= k; }
   vec3 sun = uSunE / PI * vis; vec3 F0 = mix(vec3(f0), alb, metal); vec3 dif = alb * (1.0 - metal);
   vec3 col = dif * (E + sun * snl) + ggx(n, v, uSunDir, rough, F0) * uSunE * vis * (t == 5 ? 0.0 : 1.0);
   float nv = clamp(dot(n, v), 0.0, 1.0); vec2 br = envBRDF(rough, nv); vec3 r = reflect(-v, n); vec3 spec;
@@ -118,9 +152,17 @@ void main() {
 #endif
   { spec = envSample(p, r, rough); float el = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); spec *= clamp(lum * 1.3 / max(el, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); }
   col += spec * (F0 * br.x + br.y) + glow;
+#ifdef MOVING
+  gl_FragColor = vec4(min(col, vec3(40.0)), uAlpha);
+#else
   gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
+#endif
 }
 `;
+
+/** The glass of the magnifier: shows the close-up picture taken just before. */
+export const LENS_VERT = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+export const LENS_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uPic; uniform float uOn; void main() { vec2 c = vUv * 2.0 - 1.0; float r = dot(c, c); if (r > 1.0) discard; vec2 u = 0.5 + c * 0.5 * (0.9 + 0.1 * r); vec3 k = texture2D(uPic, u).rgb * (1.0 - 0.45 * smoothstep(0.72, 1.0, r)); k += vec3(0.10) * smoothstep(0.34, 0.30, length(c - vec2(-0.42, 0.5)) ) * 0.5; gl_FragColor = vec4(k, uOn); }`;
 
 export const SKY_VERT = /* glsl */`varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position * 50.0, 1.0); gl_Position = p.xyww; }`;
 export const SKY_FRAG = /* glsl */`varying vec3 vD;
@@ -169,13 +211,14 @@ void main() { vec3 c = g(vec2(0.0)) * 0.25; c += (g(vec2(-1.0, -1.0)) + g(vec2(1
 export const UP_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uSrc, uBase; uniform vec2 uPx; uniform float uK; void main() { vec3 c = vec3(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) c += texture2D(uSrc, vUv + vec2(float(x), float(y)) * uPx).rgb * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0); gl_FragColor = vec4(mix(texture2D(uBase, vUv).rgb, c / 16.0, uK), 1.0); }`;
 /** Scene brightness (log average, centre-weighted) → slowly adapting exposure, like a camera. */
 export const ADAPT_FRAG = /* glsl */`uniform sampler2D uSrc, uOld; uniform float uDt, uFresh; void main() { float s = 0.0, w = 0.0; for (int y = 0; y < 12; y++) for (int x = 0; x < 16; x++) { vec2 u = (vec2(float(x), float(y)) + 0.5) / vec2(16.0, 12.0); float k = 0.35 + exp(-dot(u - 0.5, u - 0.5) * 7.0); vec3 c = texture2D(uSrc, u).rgb; s += log(clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.004, 9.0)) * k; w += k; } float l = s / w; float o = texture2D(uOld, vec2(0.5)).r; float sp = l > o ? 2.6 : 1.3; gl_FragColor = vec4(uFresh > 0.5 ? l : mix(o, l, 1.0 - exp(-uDt * sp))); }`;
-export const FINAL_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uSrc, uBloom, uBeam, uAdapt; uniform float uTime, uLens, uAspect, uBeamOn, uKey; uniform vec2 uPx;
+export const FINAL_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uSrc, uBloom, uBeam, uAdapt; uniform float uTime, uLens, uAspect, uBeamOn, uKey; uniform vec2 uPx; uniform sampler2D uDepth, uSoft; uniform vec2 uFocus; // uFocus: distance in metres, strength
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 vec3 aces(vec3 c) { c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * c; vec3 a = c * (c + 0.0245786) - 0.000090537, b = c * (0.983729 * c + 0.4329510) + 0.238081; c = a / b; return clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0); }
 vec2 lens(vec2 u, float k) { vec2 c = (u - 0.5) * vec2(uAspect, 1.0); float r = dot(c, c) / (0.25 * (uAspect * uAspect + 1.0)); return (c * (1.0 + k * r) / (1.0 + k)) / vec2(uAspect, 1.0) + 0.5; }
 void main() { float k = 0.085 * uLens; vec2 u = lens(vUv, k); vec2 ur = lens(vUv, k * 1.018), ub = lens(vUv, k * 0.982);
   vec3 c = vec3(texture2D(uSrc, ur).r, texture2D(uSrc, u).g, texture2D(uSrc, ub).b); vec3 s0 = texture2D(uSrc, u + vec2(uPx.x, 0.0) * 1.5).rgb, s1 = texture2D(uSrc, u - vec2(uPx.x, 0.0) * 1.5).rgb, s2 = texture2D(uSrc, u + vec2(0.0, uPx.y) * 1.5).rgb, s3 = texture2D(uSrc, u - vec2(0.0, uPx.y) * 1.5).rgb; vec3 bl = (s0 + s1 + s2 + s3) * 0.25; c = min(c, max(max(s0, s1), max(s2, s3)) * 1.35 + 0.02); // no lone sparkling pixels
   vec3 sh = c - bl; c += clamp(sh, -0.25 * bl, 0.25 * bl) * 0.35;
+  if (uFocus.y > 0.0) { float z = texture2D(uDepth, u).r * 2.0 - 1.0; float d = 2.0 * 0.04 * 260.0 / (260.04 - z * 259.96); float k = clamp((d / uFocus.x - 1.25) * uFocus.y, 0.0, 1.0); c = mix(c, texture2D(uSoft, u).rgb, k * k * (3.0 - 2.0 * k) * 0.85); } // the far wall goes a little out of focus
   if (uBeamOn > 0.5) { vec3 b = vec3(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) b += texture2D(uBeam, u + vec2(float(x), float(y)) * uPx * 2.2).rgb; c += b / 9.0; }
   c = mix(c, texture2D(uBloom, u).rgb, 0.055); float l = texture2D(uAdapt, vec2(0.5)).r; float ex = uKey * exp(-l * 0.72); c *= ex;
   vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0); c *= mix(1.0, 1.0 / pow(1.0 + dot(q, q) * 0.55, 2.0), 0.35 + 0.45 * uLens); c = aces(c * 1.25);

@@ -215,6 +215,34 @@ export class Geo {
     return this;
   }
 
+  /** Skin stretched over rings: rings = [[x, y, z, rx, rz], ...] stacked upwards; `box` squares the ellipses off. */
+  loft(rings, s, { seg = 20, box = 1 } = {}) {
+    const pow = v => Math.sign(v) * Math.abs(v) ** box;
+    return this.skin((u, v) => {
+      const f = v * (rings.length - 1); const i = Math.min(rings.length - 2, Math.floor(f)); const t = f - i; const at = k => rings[Math.max(0, Math.min(rings.length - 1, k))];
+      const q = [0, 1, 2, 3, 4].map(j => { const [a, b, c, d] = [at(i - 1)[j], at(i)[j], at(i + 1)[j], at(i + 2)[j]]; const m = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); return Math.max(Math.min(b, c), Math.min(Math.max(b, c), m)); });
+      const a = u * Math.PI * 2; return [q[0] + q[3] * pow(Math.sin(a)), q[1], q[2] + q[4] * pow(Math.cos(a))];
+    }, seg, (rings.length - 1) * 3, s);
+  }
+
+  /** Curved sheet from fn(u, v) → [x, y, z]; outside = du × dv. two = also draw the back. */
+  skin(fn, nu, nv, s, { two = false } = {}) {
+    const e = 1e-3; const P = []; const N = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const u = i / nu; const v = j / nv; const p = fn(u, v); const a = fn(u + e, v); const b = fn(u - e, v); const c = fn(u, Math.min(1, v + e)); const d = fn(u, Math.max(0, v - e));
+      const t = [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const w = [c[0] - d[0], c[1] - d[1], c[2] - d[2]]; const n = [t[1] * w[2] - t[2] * w[1], t[2] * w[0] - t[0] * w[2], t[0] * w[1] - t[1] * w[0]]; const l = Math.hypot(...n);
+      P.push(p); N.push(l > 1e-14 ? n.map(q => q / l) : [0, j ? 1 : -1, 0]);
+    }
+    for (const side of two ? [1, -1] : [1]) {
+      const base = this.count; P.forEach((p, k) => this.vert(p[0], p[1], p[2], N[k][0] * side, N[k][1] * side, N[k][2] * side, (k % (nu + 1)) / nu * 0.3, Math.floor(k / (nu + 1)) / nv * 0.3, s));
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = base + j * (nu + 1) + i; const m = k + nu + 1; if (side > 0) this.idx.push(k, k + 1, m + 1, k, m + 1, m); else this.idx.push(k, m + 1, k + 1, k, m, m + 1); }
+    }
+    return this;
+  }
+
+  /** Names what fn draws, so the renderer can leave it out later. The vertices stay, so baked data still fits. */
+  part(name, fn) { const from = this.idx.length; fn(this); (this.parts ||= []).push({ name, from, to: this.idx.length }); return this; }
+
   /** Printed sheet facing local +Z, centred on x,y. rect = [u0,v0,u1,v1] in the atlas. */
   print(w, h, x, y, z, rect, r = 0.6) {
     this.patch([x - w / 2, y - h / 2, z], [w, 0, 0], [0, h, 0], { c: [0.6, 0.58, 0.52], r, m: 0, t: MAT.PRINT }, { max: 0.5, rect });

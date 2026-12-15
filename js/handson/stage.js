@@ -85,9 +85,9 @@ export const sfx = {
  * Opens the close-up. `steps` are the lines of the order sheet.
  * Returns the stage API the kit uses; call stage.close() at the end.
  */
-export function openStage({ title, sheet, steps }) {
+export function openStage({ title, sheet, steps, real = false }) {
   const root = document.createElement('div');
-  root.id = 'handson';
+  root.id = 'handson'; root.classList.toggle('real', real); // real: the 3D room shows through and the SVG only carries hit areas and hints
   root.innerHTML = `
     <svg class="hs-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
       <defs></defs><g class="hs-scene"></g><g class="hs-zones"></g><g class="hs-fx"></g>
@@ -215,11 +215,11 @@ export function openStage({ title, sheet, steps }) {
     const el = grab || piece.el;
     return new Promise((res) => {
       let g = null; let done = false;
-      const home = { x: piece.x, y: piece.y, r: piece.r };
+      const home = homeOf(piece);
       const dn = (e) => {
         if (done || cancel?.()) return;
         e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ }
-        const p = point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; sfx.pick();
+        const p = point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; sfx.pick(); piece.grab?.();
         root.classList.add('dragging');
       };
       const mv = (e) => {
@@ -304,6 +304,10 @@ export function openStage({ title, sheet, steps }) {
   };
 }
 
+/** Where a piece goes back to, and where it comes to rest on a target (a 3D piece keeps its full pose in `seat`). */
+export const homeOf = piece => (piece.home ? piece.home() : { x: piece.x, y: piece.y, r: piece.r });
+export const seatOf = to => to.seat || { x: to.x, y: to.y, r: 0 };
+
 // ------------------------------------------------------------------ entry
 const KITS = {
   'espresso-open': () => import('./kits/espresso-open.js'),
@@ -354,8 +358,29 @@ const KITS = {
 };
 export const hasKit = id => !!KITS[id];
 
+// The same tasks done inside the realistic room. Anything not listed here uses the drawn scene above.
+const REAL = {
+  'fac-safety': () => import('./real/safety.js'),
+  'fac-parts': () => import('./real/parts.js'),
+  'fac-assemble': () => import('./real/assemble.js'),
+  'fac-inspect': () => import('./real/inspect.js'),
+  'fac-pack': () => import('./real/pack.js'),
+  'fac-pallet': () => import('./real/pallet.js'),
+  'fac-conveyor': () => import('./real/conveyor.js'),
+  'fac-rush': () => import('./real/rush.js'),
+  'fac-cleanup': () => import('./real/cleanup.js'),
+};
+export const hasRealKit = id => !!REAL[id];
+
 /** Runs a hands-on task. Resolves with { quality } like the other mini-games. */
-export async function runHandson(task) {
+export async function runHandson(task, world) {
+  if (world?.openTask && REAL[task.handson.kit]) {
+    let st = null;
+    try {
+      const [{ openReal }, kit] = await Promise.all([import('./real/stage3.js'), REAL[task.handson.kit]()]);
+      st = openReal(task, world, kit.setup); if (st) return await kit.run(task, st);
+    } catch (e) { console.error('사실적인 업무 장면을 열지 못해 그림 장면으로 열어요', e); await st?.close(); }
+  }
   const mod = await KITS[task.handson.kit]();
   return mod.run(task);
 }

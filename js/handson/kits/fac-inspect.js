@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease, anim, NS } from '../stage.js';
 import { OUT, ask, say, place, score } from './common.js';
 import { workshop, fanSvg, looseAt, radioSvg } from './factory.js';
 
-const STEPS = ['돋보기로 제품 살펴보기', '어떻게 할지 정하기', '불량 스티커 붙이기', '불량품 칸으로 옮기기', '무전기로 반장님께 보고하기'];
+export const STEPS = ['돋보기로 제품 살펴보기', '어떻게 할지 정하기', '불량 스티커 붙이기', '불량품 칸으로 옮기기', '무전기로 반장님께 보고하기'];
 const BENCH = 640;
 const SC = 0.6;
 const FANS = [720, 960, 1200];

@@ -4,11 +4,11 @@ import { openStage, Piece, sfx, sleep, ease, anim } from '../stage.js';
 import { OUT, shuffle, score } from './common.js';
 import { workshop, part, screw } from './factory.js';
 
-const STEPS = ['작업지시서 읽기', '부품을 수량대로 바구니에 담기', '작업지시서에 확인 도장 찍기'];
+export const STEPS = ['작업지시서 읽기', '부품을 수량대로 바구니에 담기', '작업지시서에 확인 도장 찍기'];
 const CELLS = [[620, 290], [780, 290], [940, 290], [1100, 290], [620, 560], [780, 560], [940, 560], [1100, 560]];
 const BASKET = { x: 1400, y: 640 };
 const SHEET = { x: 1270, y: 90, w: 290, h: 400 };
-const BINS = [
+export const BINS = [
   { key: 'base', name: '받침대', need: 1, art: `<g transform="translate(0 28) scale(.5)">${part.base()}</g>` },
   { key: 'pole', name: '기둥', need: 1, art: `<g transform="translate(0 58) scale(.45)">${part.pole()}</g>` },
   { key: 'motor', name: '모터', need: 1, art: `<g transform="translate(0 -10) scale(.7)">${part.motor()}</g>` },

@@ -1,6 +1,6 @@
 // Parts shared by the cafe scenes: the people, the speech bubble and the reply buttons,
 // and two hand moves (put a thing somewhere, rub a thing until it is clean).
-import { sfx, sleep, clamp, ease, W, H } from '../stage.js';
+import { sfx, sleep, clamp, ease, W, H, homeOf, seatOf } from '../stage.js';
 import { barDefs, backdrop, OUT } from './bar.js';
 
 export { barDefs, backdrop, OUT };
@@ -109,7 +109,7 @@ export async function place(st, piece, { to, r = 90, hint, zone = [70, 50], from
     },
   });
   st.stopGuide(); st.zone('place');
-  if (snap) await piece.to({ x: to.x, y: to.y, r: 0 }, 160, ease.out);
+  if (snap) await piece.to(seatOf(to), 160, ease.out);
 }
 
 /**
@@ -117,10 +117,10 @@ export async function place(st, piece, { to, r = 90, hint, zone = [70, 50], from
  * `at()` is the spot (it may move). Let go away from the spot and the piece goes home.
  */
 export function rub(st, piece, { at, r = 90, need = 600, progress, home, keepOn = false }) {
-  const el = piece.el; const h = home || { x: piece.x, y: piece.y, r: piece.r };
+  const el = piece.el; const h = home || homeOf(piece);
   return new Promise((res) => {
     let g = null; let done = false; let amt = 0; let last = null;
-    const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; last = p; sfx.pick(); st.stopGuide(); };
+    const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; last = p; sfx.pick(); piece.grab?.(); st.stopGuide(); };
     const mv = (e) => {
       if (!g || done) return;
       const p = st.point(e); piece.set({ x: clamp(p.x - g.dx, 40, W - 40), y: clamp(p.y - g.dy, 40, H - 40) });
@@ -151,13 +151,13 @@ export async function choose(st, { right, wrongs = [], to, r = 90, hint, zone = 
   const watch = (w) => one(w.piece).then(async () => {
     if (over) return new Promise(() => {});
     st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${w.msg}</span>`, 2000);
-    await w.piece.to({ ...w.home, r: 0 }, 360, ease.back);
+    await w.piece.to(w.home, 360, ease.back);
     return watch(w);
   });
-  for (const w of wrongs) w.home = { x: w.piece.x, y: w.piece.y };
+  for (const w of wrongs) w.home = { ...homeOf(w.piece), r: 0 };
   await Promise.race([one(right), ...wrongs.map(watch)]);
   over = true; st.zone('place'); st.stopGuide();
-  await right.to({ x: to.x, y: to.y, r: 0 }, 160, ease.out);
+  await right.to(seatOf(to), 160, ease.out);
 }
 
 // ---------------------------------------------------------------- small drawings (origin = bottom middle)

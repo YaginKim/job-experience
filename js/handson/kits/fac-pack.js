@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease, anim } from '../stage.js';
 import { OUT, place, score } from './common.js';
 import { workshop, fanSvg } from './factory.js';
 
-const STEPS = ['펼친 상자 접기', '선풍기 넣기', '완충재 양옆에 채우기', '설명서 넣기', '날개 닫고 테이프 붙이기', '라벨 붙이기'];
+export const STEPS = ['펼친 상자 접기', '선풍기 넣기', '완충재 양옆에 채우기', '설명서 넣기', '날개 닫고 테이프 붙이기', '라벨 붙이기'];
 const BENCH = 720;
 const FL = { l: [[780, 600], [820, 440]], r: [[1140, 600], [1180, 440]] };
 const CLOSED = { l: [[1000, 440], [960, 600]], r: [[1000, 440], [960, 600]] };

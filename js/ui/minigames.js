@@ -89,10 +89,10 @@ function sequenceGame(task, card, resolve) {
   }));
 }
 
-export async function runTask(task) {
+export async function runTask(task, world = null) {
   if (task.type === 'handson') {
     const { hasKit, runHandson } = await import('../handson/stage.js');
-    if (hasKit(task.handson.kit)) return runHandson(task);
+    if (hasKit(task.handson.kit)) return runHandson(task, world);
   }
   const modal = document.getElementById('task-modal');
   const card = document.getElementById('task-card');

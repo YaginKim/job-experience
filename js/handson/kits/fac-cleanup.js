@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, shuffle, score } from './common.js';
 import { workshop, driverSvg } from './factory.js';
 
-const STEPS = ['자투리 분리수거하기', '공구를 공구판 제자리에 걸기', '빗자루로 바닥 쓸기'];
+export const STEPS = ['자투리 분리수거하기', '공구를 공구판 제자리에 걸기', '빗자루로 바닥 쓸기'];
 const BINS = [
   { name: '플라스틱', color: '#3f7fbf', x: 700 },
   { name: '금속', color: '#7d8892', x: 900 },
@@ -13,7 +13,7 @@ const BINS = [
 ];
 const BIN_Y = 560;
 const SPOTS = [[600, 250], [790, 215], [980, 250], [1170, 215], [1360, 250], [1520, 215], [700, 430], [1440, 430]];
-const SCRAPS = [
+export const SCRAPS = [
   { name: '부러진 날개', bin: 0, why: '선풍기 날개는 플라스틱이에요', art: '<path d="M-44 22C-22 -40 30 -52 46 -22C22 -20 2 0 -10 32Z" fill="#8fd0f0" stroke="#3f6f8a" stroke-width="4"/><path d="M-10 32L-4 18L8 26" fill="none" stroke="#3f6f8a" stroke-width="3"/>' },
   { name: '페트병', bin: 0, why: '페트병은 플라스틱이에요. 뚜껑과 라벨도 플라스틱!', art: '<path d="M-10 -50H10V-38Q24 -30 24 -14V40Q24 48 16 48H-16Q-24 48 -24 40V-14Q-24 -30 -10 -38Z" fill="#dff3ff" stroke="#6aa9d1" stroke-width="4"/><rect x="-12" y="-58" width="24" height="12" rx="3" fill="#3f7fbf"/><rect x="-24" y="0" width="48" height="18" fill="#9fd7b0"/>' },
   { name: '휜 나사', bin: 1, why: '나사는 쇠로 만든 금속이에요', art: '<g transform="rotate(-30)"><ellipse cx="-34" rx="10" ry="18" fill="#c7ced4" stroke="#4a3b33" stroke-width="3"/><path d="M-26 0Q0 -6 10 8T40 10" fill="none" stroke="#9aa4ad" stroke-width="10" stroke-linecap="round"/><path d="M-14 -6l4 10M-2 -4l4 10M10 2l4 10M22 6l4 10" stroke="#6b7680" stroke-width="3"/></g>' },

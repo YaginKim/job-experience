@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease, anim } from '../stage.js';
 import { OUT, ask, say, setMood, personSvg, shuffle, score } from './common.js';
 import { workshop, hardHat, workerSvg } from './factory.js';
 
-const STEPS = ['반장님 질문에 대답하기', '보호구 4가지 착용하기 (안전모·보안경·장갑·안전화)', '점검표에 서명하기'];
+export const STEPS = ['반장님 질문에 대답하기', '보호구 4가지 착용하기 (안전모·보안경·장갑·안전화)', '점검표에 서명하기'];
 const B = { x: 930, y: 560 };                 // the worker: bottom middle of the shirt
 const BODY = { x: B.x, y: B.y - 120, r: 300 }; // anywhere on the worker
 const SLOTS = [[1320, 230], [1480, 230], [1320, 430], [1480, 430], [1320, 630], [1480, 630]];
@@ -16,13 +16,13 @@ const shoe = `<path d="M-60 20V-10Q-60 -30 -40 -30H-6Q0 -12 30 -7Q60 -2 60 20Z" 
 const goggles = `<rect x="-54" y="-18" width="108" height="38" rx="17" fill="#bfe6f7" stroke="#2f5f7a" stroke-width="6"/><path d="M-54 0H-70M54 0H70" stroke="#2f5f7a" stroke-width="7" stroke-linecap="round"/><path d="M-36 -6L-22 -12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
 const label = t => `<text y="62" text-anchor="middle" font-size="18" font-weight="900" fill="#2f3a44">${t}</text>`;
 
-const GEAR = [
+export const GEAR = [
   { key: 'helmet', name: '안전모', at: [{ x: B.x, y: B.y - 318 }], r: 80, art: `<g transform="scale(.85) translate(0 318)">${hardHat()}</g>` },
   { key: 'goggles', name: '보안경', at: [{ x: B.x, y: B.y - 262 }], r: 70, art: goggles },
   { key: 'gloves', name: '안전 장갑', at: [{ x: B.x - 144, y: B.y - 14 }, { x: B.x + 144, y: B.y - 14 }], r: 85, art: `<g transform="translate(-30 -4) rotate(-14) scale(.9)">${glove}</g><g transform="translate(30 -4) rotate(14) scale(.9)">${glove}</g>` },
   { key: 'shoes', name: '안전화', at: [{ x: B.x, y: B.y + 176 }], r: 110, art: `<g transform="translate(-14 -10) scale(.8)">${shoe}</g><g transform="translate(14 14) scale(.8)">${shoe}</g>` },
 ];
-const TRAPS = [
+export const TRAPS = [
   { key: 'buds', name: '이어폰', msg: '이어폰을 끼면 기계 소리나 동료의 경고를 못 들어요', art: `<path d="M-30 -18Q-44 34 0 42Q44 34 30 -18" fill="none" stroke="#2f3a44" stroke-width="10"/><path d="M-30 -18Q-44 34 0 42Q44 34 30 -18" fill="none" stroke="#fff" stroke-width="5"/><circle cx="-30" cy="-24" r="15" fill="#fff" ${OUT}/><circle cx="30" cy="-24" r="15" fill="#fff" ${OUT}/>` },
   { key: 'slip', name: '슬리퍼', msg: '슬리퍼는 발을 지켜 주지 못해요. 무거운 부품이 떨어지면 크게 다쳐요', art: [-28, 28].map(x => `<g transform="translate(${x} 0)"><ellipse rx="24" ry="44" fill="#f59fb8" ${OUT}/><rect x="-26" y="-26" width="52" height="20" rx="8" fill="#e0628a" ${OUT}/></g>`).join('') },
 ];

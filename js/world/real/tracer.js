@@ -13,7 +13,7 @@ const EPS = 1e-3;
 
 /** Gathers every triangle of the room, with the simplified (unribbed) walls. */
 export function collectTriangles(room) {
-  const parts = [[room.flat, 0, 0, 0], [room.statics, 0, 0, 0], ...room.props.map(p => [p.geo, p.x, p.z, p.ry])];
+  const parts = [[room.flat, 0, 0, 0], [room.statics, 0, 0, 0], ...room.props.map(p => [bare(p.geo), p.x, p.z, p.ry])];
   let n = 0; for (const [g] of parts) n += g.idx.length / 3;
   const pos = new Float32Array(n * 9); const col = new Float32Array(n * 3); let t = 0;
   for (const [g, x, z, ry] of parts) {
@@ -108,6 +108,9 @@ export class BVH {
     this.hitT = best; this.hit = hit; return any ? false : hit >= 0;
   }
 }
+
+/** A prop without the goods a close-up clears away, so they leave no baked shadow behind. */
+export const bare = g => (g.parts ? { count: g.count, p: g.p, n: g.n, c: g.c, m: g.m, uv: g.uv, idx: g.idx.filter((_, i) => !g.parts.some(s => i >= s.from && i < s.to)) } : g);
 
 export class Tracer {
   constructor(room, seed = 1) {

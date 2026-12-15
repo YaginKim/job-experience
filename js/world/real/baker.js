@@ -1,13 +1,13 @@
 // Turns the path tracer's samples into one compact file: lightmap + light probes + prop occlusion.
 import { describe, layoutKey, packCharts } from './workshop.js';
-import { Tracer, vertexOcclusion, probeGrid } from './tracer.js';
+import { Tracer, vertexOcclusion, probeGrid, bare } from './tracer.js';
 
 /** Splits the bake into small jobs that can run on any number of threads. */
 export function planBake(place, sizes, spp, probeSpp) {
   const room = describe(place, t => sizes[t] || [0.8, 0.6]); const page = packCharts(room.charts); const grid = probeGrid(room); const jobs = [];
   room.charts.forEach((c, k) => { for (let y = 0; y < c.h; y += 8) jobs.push({ kind: 'lm', k, y0: y, y1: Math.min(c.h, y + 8), spp }); });
   for (let i = 0; i < grid.n; i += 64) jobs.push({ kind: 'probe', i0: i, i1: Math.min(grid.n, i + 64), spp: probeSpp });
-  for (const t of new Set(room.props.map(p => p.type))) jobs.push({ kind: 'ao', type: t });
+  for (const t of new Set(room.props.map(p => p.type))) { jobs.push({ kind: 'ao', type: t }); if (room.props.find(p => p.type === t).geo.parts) jobs.push({ kind: 'ao', type: t, bare: true }); } // bare: as it looks once a close-up has cleared its table
   jobs.push({ kind: 'ao', type: '$statics' });
   return { room, page, grid, jobs };
 }
@@ -16,7 +16,7 @@ export class BakeRunner {
   constructor(place, sizes, seed) { const p = planBake(place, sizes, 1, 1); this.room = p.room; this.grid = p.grid; this.seed = seed; }
 
   run(job) {
-    if (job.kind === 'ao') { const g = job.type === '$statics' ? this.room.statics : this.room.props.find(p => p.type === job.type).geo; return vertexOcclusion(g, job.type === '$statics' ? 12 : 40, job.type === '$statics' ? 0.25 : 0.45); }
+    if (job.kind === 'ao') { const g = job.type === '$statics' ? this.room.statics : this.room.props.find(p => p.type === job.type).geo; if (job.bare) return vertexOcclusion(bare(g), 40, 0.45); return vertexOcclusion(g, job.type === '$statics' ? 12 : 40, job.type === '$statics' ? 0.25 : 0.45); }
     this.tr ||= new Tracer(this.room, this.seed); const { tr } = this;
     tr.s = (Math.imul((job.k ?? 99) + 1, 73856093) ^ Math.imul((job.y0 ?? job.i0) + 1, 19349663)) >>> 0 || 1; // same job, same noise
     if (job.kind === 'lm') {
@@ -70,7 +70,7 @@ function cleanChart(c, data, blur) { // data: w*h*10, the last value = share of 
 export function assemble(plan, results, { blur = 1, key = '' } = {}) {
   const { room, page, grid, jobs } = plan; const size = page.width * page.height; const lm = new Uint32Array(size * 3);
   const charts = room.charts.map(c => new Float32Array(c.w * c.h * 10)); const pr = new Float32Array(grid.n * 37); const ao = [];
-  jobs.forEach((j, i) => { const r = results[i]; if (j.kind === 'lm') charts[j.k].set(r, j.y0 * room.charts[j.k].w * 10); else if (j.kind === 'probe') pr.set(r, j.i0 * 37); else ao.push([j.type, r]); });
+  jobs.forEach((j, i) => { const r = results[i]; if (j.kind === 'lm') charts[j.k].set(r, j.y0 * room.charts[j.k].w * 10); else if (j.kind === 'probe') pr.set(r, j.i0 * 37); else ao.push([j.type + (j.bare ? '~' : ''), r]); });
   room.charts.forEach((c, k) => { cleanChart(c, charts[k], blur); for (let y = -1; y <= c.h; y++) for (let x = -1; x <= c.w; x++) { const sx = Math.min(c.w - 1, Math.max(0, x)); const sy = Math.min(c.h - 1, Math.max(0, y)); const X = c.x + x; const Y = c.y + y; if (X < 0 || Y < 0 || X >= page.width || Y >= page.height) continue; const i = (sy * c.w + sx) * 10; for (let s = 0; s < 3; s++) lm[s * size + Y * page.width + X] = rgb9e5(charts[k][i + s * 3], charts[k][i + s * 3 + 1], charts[k][i + s * 3 + 2]); } });
   // probes stuck inside furniture borrow from their open neighbours
   for (let pass = 0; pass < 3; pass++) { const was = new Uint8Array(grid.n); for (let i = 0; i < grid.n; i++) was[i] = pr[i * 37 + 36] > 0.12 ? 1 : 0;

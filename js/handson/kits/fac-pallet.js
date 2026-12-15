@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, say, rub, shuffle, score } from './common.js';
 import { workshop, boxSvg } from './factory.js';
 
-const STEPS = ['무거운 상자 드는 자세 고르기', '무거운 상자를 아래층에 쌓기', '가벼운 상자를 위층에 쌓기', '랩을 감아 고정하기'];
+export const STEPS = ['무거운 상자 드는 자세 고르기', '무거운 상자를 아래층에 쌓기', '가벼운 상자를 위층에 쌓기', '랩을 감아 고정하기'];
 const FLOOR = 756;
 const PAL = { x: 780, top: 702 };
 const SLOTS = [{ x: 685, y: PAL.top }, { x: 875, y: PAL.top }, { x: 685, y: PAL.top - 130 }, { x: 875, y: PAL.top - 130 }];
@@ -17,7 +17,7 @@ const BOXES = [
   { kg: 5, heavy: false, w: 160, h: 100 },
   { kg: 3, heavy: false, w: 160, h: 100 },
 ];
-const POSTURE = {
+export const POSTURE = {
   question: '"무거운 상자를 들 때는 어떻게 해야 할까요?"',
   options: [
     { text: '무릎을 굽혀 몸을 낮추고, 상자를 몸에 붙여 다리 힘으로 든다', correct: true, feedback: '맞아요! 허리 대신 다리 힘으로 들어야 허리를 다치지 않아요.' },

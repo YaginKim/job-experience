@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease, anim } from '../stage.js';
 import { OUT, choose, place, score } from './common.js';
 import { workshop, part, screw, driverSvg, FAN } from './factory.js';
 
-const STEPS = ['받침대 놓기', '기둥 끼우고 나사 조이기', '모터 몸체 끼우기', '날개 끼우기', '안전망 덮고 나사 조이기', '전원 켜서 시험하기'];
+export const STEPS = ['받침대 놓기', '기둥 끼우고 나사 조이기', '모터 몸체 끼우기', '날개 끼우기', '안전망 덮고 나사 조이기', '전원 켜서 시험하기'];
 const A = { x: 900, y: 720 };                        // the fan being built: bottom middle of the base
 const MID = { x: A.x, y: A.y + FAN.mid };            // middle of motor / blade / guard
 const S1 = { x: A.x + 40, y: A.y - 22 };             // screw on the base

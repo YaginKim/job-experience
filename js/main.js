@@ -5,6 +5,7 @@ import {
 } from './core/state.js';
 import { playLines, cancelDialogue } from './ui/dialogue.js';
 import { runTask } from './ui/minigames.js';
+import { hasRealKit } from './handson/stage.js';
 import { renderReport } from './ui/report.js';
 import { isTouch } from './world/controls.js';
 import { isAdmin, setupAdminLogin } from './admin/auth.js';
@@ -99,9 +100,10 @@ export async function play(job, { onExit } = {}) {
   async function doTask(task) {
     if (s.busy || s.ended || game.results[task.id]) return;
     await busy(async () => {
-      const closeUp = task.type === 'handson' && located(task);
+      const inRoom = task.type === 'handson' && located(task) && world.openTask && hasRealKit(task.handson?.kit); // done right there in the 3D room
+      const closeUp = task.type === 'handson' && located(task) && !inRoom;
       if (closeUp) await world.focusOn(task.prop);
-      const r = await runTask(task);
+      const r = await runTask(task, inRoom ? world : null);
       if (closeUp) world.unfocus();
       completeTask(game, task.id, r);
       renderHud();

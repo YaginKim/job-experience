@@ -5,7 +5,7 @@ import { S, buildRealProp } from './workshop-props.js';
 import { sheet } from './atlas-layout.js';
 
 export const H = 3.8;            // eaves height
-export const VERSION = 6;        // raise when the model or the light changes, so old bakes are not used
+export const VERSION = 9;        // raise when the model or the light changes, so old bakes are not used
 const RIB = 0.018;
 
 // Late afternoon: a low sun to the south-west.
@@ -186,7 +186,7 @@ export function describe(place, sizeOf = () => [0.8, 0.6]) {
     && Math.abs((sw.x - w.o[0]) * w.n[0] + (sw.z - w.o[2]) * w.n[2]) + Math.abs((sw.x - w.o[0]) * w.e[0] + (sw.z - w.o[2]) * w.e[2] - u) > half + 0.2;
   const put = (w, list, half, fn) => { for (const u of list) if (free(w, u * w.L, half)) { onWall(w, g => g.at(u * w.L, 0, 0, () => fn(g))); return; } };
   onWall(wn, g => { const u = W * 0.565; g.at(u, 2.12, 0.02, () => { g.at(0, 0, -0.015, () => g.lathe([[0, 0], [0.17, 0], [0.178, 0.02], [0.17, 0.035], [0.16, 0.03], [0, 0.03]], 0, 0, 0, S.black, { seg: 36 }), 0, Math.PI / 2); g.print(0.315, 0.315, 0, 0, 0.0165, sheet('clock'), 0.35); }); });
-  put(wsouth, [0.12, 0.3, 0.9, 0.62], 0.2, g => { // extinguisher
+  put(wsouth, [0.571, 0.12, 0.3, 0.9, 0.62], 0.2, g => { // extinguisher, kept clear of the loading spot
     g.at(0, 0.02, 0.16, () => { g.lathe([[0, 0], [0.075, 0], [0.08, 0.015], [0.08, 0.36], [0.06, 0.42], [0.022, 0.45], [0.022, 0.49], [0, 0.49]], 0, 0, 0, S.red, { sharp: false, seg: 24 }); g.box(0.03, 0.03, 0.12, 0, 0.5, 0.03, S.black); g.tube([[0, 0.48, 0.02], [0.09, 0.46, 0.03], [0.1, 0.3, 0.02], [0.095, 0.12, 0.01]], 0.009, S.black, { seg: 8 }); }); g.print(0.18, 0.24, 0, 1.1, 0.004, sheet('extinguisher'), 0.5);
   });
   put(we, [0.06, 0.95, 0.5, 0.6], 0.3, g => { // distribution board

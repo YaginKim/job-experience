@@ -243,6 +243,12 @@ body.touch .prompt { bottom: 250px; font-size: 15px; }
 /* ---------- 직접 해 보기 (확대 화면) ---------- */
 #handson { position: fixed; inset: 0; z-index: 70; background: #efe9df; opacity: 0; transform: scale(1.04); transition: opacity .25s ease, transform .25s ease; user-select: none; -webkit-user-select: none; }
 #handson.in { opacity: 1; transform: none; }
+/* 사실적인 화면의 업무: 3D 작업장이 그대로 비쳐 보여요 */
+#handson.real { background: none; transform: none; }
+body.in-task .hud { visibility: hidden; }
+#handson .hs-tag { font-size: 21px; font-weight: 800; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: rgba(24, 20, 16, .78); stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
+#handson.real .hs-float { paint-order: stroke; stroke: rgba(255, 253, 246, .92); stroke-width: 9px; stroke-linejoin: round; }
+#handson.real .hs-zone { fill: rgba(255, 214, 64, .13); stroke: #ffd23f; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .6)); }
 #handson.shake .hs-svg { animation: hs-shake .3s ease; }
 @keyframes hs-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 #handson .hs-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
