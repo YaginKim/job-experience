@@ -1,12 +1,12 @@
 // 커피 바(머신·그라인더·탬핑 매트)와 에스프레소 추출. 오픈 준비와 카페라테가 같이 써요.
 // The extraction follows the barista 2급 practical order: 포터필터를 돌려 빼기 → (털기) → 그라인더에 걸고 갈기
-// → 탬핑 → 그룹에 돌려 끼우기 → 추출 버튼 → 잔 받치기 → (추출하는 동안 붓 청소) → 25~30초에 멈추기.
+// → 탬핑 → 그룹에 돌려 끼우기 → 잔 받치기 → 추출 버튼 → (추출하는 동안 붓 청소) → 25~30초에 멈추기.
 import {
   Piece, NS, sfx, anim, sleep, clamp, lerp, ease,
 } from '../stage.js';
 
 export const SCALE = 2;          // 화면 속 1초 = 실제 0.5초
-export const FLOW = 7;           // 추출 버튼을 누르고 화면 7초부터 커피가 나와요(잔 받칠 시간)
+export const FLOW = 7;           // 추출 버튼을 누르고 화면 7초부터 커피가 나와요(물이 가루에 스며드는 시간)
 export const RATE = 30 / (30 - FLOW); // 추출구 하나에서 화면 30초에 30ml
 export const GRIND = 3;          // 메모에 적힌 분쇄도
 
@@ -426,8 +426,10 @@ export function buildBar(st, opts = {}) {
 
   /** 추출. returns true when the shot passed */
   async function brew() {
-    st.step(steps.brew); st.allow('brewBtn');
-    st.hint('<em>추출 버튼</em>을 눌러요');
+    st.step(steps.brew); st.allow('cup');
+    await placeCups();
+    st.allow('brewBtn');
+    st.hint('잔을 다 받쳤어요. 이제 <em>추출 버튼</em>을 눌러요');
     st.guide('tap', BTN);
     await st.tap($('#esBtn'));
     st.stopGuide();
@@ -436,7 +438,7 @@ export function buildBar(st, opts = {}) {
     setBtn(true);
     $('#esTimer').style.display = '';
     const pump = sfx.pump();
-    st.allow('brewBtn', 'cup', 'brush');
+    st.allow('brewBtn', 'brush');
     let stopped = false; let t = 0; let cue = false; let warn = false;
     const stopTap = () => { stopped = true; };
     // 버튼을 다시 누르면 멈춰요 (첫 탭은 위에서 이미 썼어요)
@@ -444,9 +446,8 @@ export function buildBar(st, opts = {}) {
     $('#esBtn').addEventListener('pointerdown', stopTap);
     const ctl = { alive: true, aborts: [] };
 
-    // 추출하는 동안 할 일: 잔 받치기 → 붓으로 청소 → 멈추기
+    // 추출하는 동안 할 일: 붓으로 청소 → 멈추기
     (async () => {
-      await placeCups(ctl); if (!ctl.alive) return;
       await sweep(ctl); if (!ctl.alive) return;
       if (!cue && !warn) st.hint('<em>진한 초록(25~30초)</em>이 되면 추출 버튼을 다시 눌러 멈춰요');
     })();
@@ -474,22 +475,17 @@ export function buildBar(st, opts = {}) {
     anim(500, k => needle(0.86 * (1 - k)));
 
     const sec = Math.floor(t); const j = judge(sec);
-    const placed = cups.filter(c => c.slot >= 0);
-    const mls = placed.map(c => c.ml);
-    const missing = placed.length < nCups;
-    const uneven = nCups === 2 && !missing && Math.min(...mls) < Math.max(...mls) * 2 / 3;
     rec.tries += 1;
-    if (j.k !== 'fail' && !missing && !uneven) {
+    if (j.k !== 'fail') {
       rec.sec = sec; rec.judge = j; sfx.great();
-      await st.toast(`<span class="big" style="background:${j.c}">${j.t}</span>${sec}초 · 약 ${Math.round(placed[0].ml)}ml`, 1900);
+      await st.toast(`<span class="big" style="background:${j.c}">${j.t}</span>${sec}초 · 약 ${Math.round(cups[0].ml)}ml`, 1900);
       $('#esTimer').style.display = 'none';
       if ($('#esDirt .es-dot')) { st.allow('brush'); await sweep({ alive: true, aborts: [] }); }
       return true;
     }
-    const why = missing ? (nCups === 2 ? '잔 2개를 다 받치지 않았어요' : '잔을 받치지 않았어요') : uneven ? '한 잔이 너무 적어요 (잔을 늦게 받쳤어요)' : j.why;
-    rec.fails.push(missing ? '잔 안 받침' : uneven ? '두 잔 양이 달라요' : j.why);
+    rec.fails.push(j.why);
     sfx.no();
-    await st.toast(`<span class="big" style="background:#d64b3a">다시 추출해요</span>${sec}초 · ${why}<br><small>포터필터를 비우고 원두를 새로 담아요</small>`, 2600);
+    await st.toast(`<span class="big" style="background:#d64b3a">다시 추출해요</span>${sec}초 · ${j.why}<br><small>포터필터를 비우고 원두를 새로 담아요</small>`, 2600);
     $('#esTimer').style.display = 'none'; $('#esMark').removeAttribute('transform');
     for (const [i, c] of cups.entries()) { setMl(c, 0); c.slot = -1; c.p.hop(kind.warm[i].x, kind.warm[i].y, 480, 70); }
     lcd('준비 완료');
@@ -497,14 +493,15 @@ export function buildBar(st, opts = {}) {
     return false;
   }
 
-  function placeCups(ctl) {
+  /** 추출 버튼을 누르기 전에 컵 워머의 잔을 추출구 아래에 모두 받쳐요 */
+  function placeCups() {
     const free = () => cups.filter(c => c.slot < 0);
     const zones = kind.slot.map((s, i) => ({ x: s.x, y: s.y - 24, r: 44, get used() { return cups.some(c => c.slot === i); } }));
     const point = () => {
       const c = free()[0]; const i = zones.findIndex(z => !z.used);
       if (c && i >= 0) st.guide('drag', { x: c.p.x, y: c.p.y - 26 }, { x: kind.slot[i].x, y: kind.slot[i].y - 26 });
       const n = nCups - free().length;
-      if (n >= nCups) return;
+      if (n >= nCups) { st.stopGuide(); return; }
       st.hint(nCups === 2
         ? `컵 워머의 <em>잔</em>을 내려서 추출구 아래에 받쳐요 <em>(${n}/2)</em>`
         : '컵 워머의 <em>라테 잔</em>을 내려서 추출구 아래에 받쳐요<small>추출구 2개가 모두 잔에 들어가게</small>');
@@ -512,13 +509,7 @@ export function buildBar(st, opts = {}) {
     kind.slot.forEach((s, i) => st.zone(`cup${i}`, s.x, s.y - 20, nCups === 2 ? 26 : 44, 30));
     point();
     return Promise.all(cups.map(async (c) => {
-      const box = {};
-      ctl.aborts.push(() => box.abort?.());
-      const i = await new Promise((res) => {
-        box.abort = () => res(-1);
-        st.drag(c.p, { zones, anchor: () => ({ x: c.p.x, y: c.p.y - 24 }), cancel: () => !ctl.alive }).then(res);
-      });
-      if (i < 0 || !ctl.alive) return;
+      const i = await st.drag(c.p, { zones, anchor: () => ({ x: c.p.x, y: c.p.y - 24 }) });
       c.slot = i; st.zone(`cup${i}`);
       await c.p.to({ ...kind.slot[i], r: 0 }, 160); sfx.clink();
       point();

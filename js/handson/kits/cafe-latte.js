@@ -12,7 +12,7 @@ export const STEPS = [
   '포터필터 빼서 털고 원두 갈아 담기',
   '탬퍼로 꾹 누르기 (탬핑)',
   '포터필터를 머신에 돌려 끼우기',
-  '추출 버튼 → 라테 잔 받치기 → 25~30초에 멈추기',
+  '라테 잔 받치기 → 추출 버튼 → 25~30초에 멈추기',
   '행주로 노즐을 가리고 스팀 \'칙\'',
   '우유 스티밍 (거품 2번 → 90%까지 섞기)',
   '스팀 끄고 노즐 닦기 → \'칙\'',
@@ -292,50 +292,57 @@ export async function run(task) {
   return { quality };
 
   // ================================================================ helpers
-  /** 우유팩을 피처 위로 가져가 기울여 붓고, 코 선에서 손을 떼요 */
+  /** 우유팩을 피처 가까이 대면 저절로 붓기 시작하고, 왼쪽으로 밀수록 더 기울어요. 코 선에서 손을 떼요 */
   function pourMilk() {
-    st.hint('<em>우유팩</em>을 피처 위로 가져가 기울여 부어요<small>우유가 <em>코 선</em>까지 오면 손을 떼요</small>');
-    const target = { x: REST.x + 228, y: 236 };
-    st.zone('carton', REST.x - 10, REST.y - 236, 80, 24);
-    st.guide('drag', { x: CARTON.x, y: CARTON.y - 120 }, { x: target.x, y: target.y - 100 });
+    const STAND = { x: REST.x + 178, y: REST.y }; const M = { x: REST.x - 10, y: REST.y - 270 }; const FIRST = 66; const MOST = 112;
+    st.hint('<em>우유팩</em>을 스팀 피처 <em>가까이</em> 가져가요<small>가까이 대면 저절로 붓기 시작해요</small>');
+    st.zone('carton', STAND.x, STAND.y - 120, 70, 90);
+    const show = () => st.guide('drag', { x: CARTON.x, y: CARTON.y - 120 }, { x: STAND.x, y: STAND.y - 120 }); show();
     return new Promise((res) => {
       const el = carton.el; const s = $('#ltPourS');
-      let g = null; let done = false; let raf = 0; let snd = null; let last = performance.now();
-      const mouth = () => { const a = carton.r * Math.PI / 180; const mx = -40; const my = -262; return { x: carton.x + mx * Math.cos(a) - my * Math.sin(a), y: carton.y + mx * Math.sin(a) + my * Math.cos(a) }; };
-      const near = () => Math.hypot(carton.x - target.x, carton.y - target.y) < 150;
+      let g = null; let dock = null; let done = false; let raf = 0; let snd = null; let last = performance.now(); let cue = false;
+      const hush = () => { snd?.stop(); snd = null; s.setAttribute('d', ''); };
+      const near = () => carton.x - REST.x < 190;
+      const settle = (p) => { dock = { x: p.x, u: 0, t: 0, from: { x: carton.x, y: carton.y } }; sfx.tap(); st.zone('carton'); if (pitA.L < 0.02) st.hint('<em>왼쪽으로 조금씩</em> 밀면 더 기울어져서 우유가 많이 나와요<small>우유가 <em>코 선</em>까지 오면 손을 떼요</small>'); st.guide('drag', { x: REST.x + 190, y: 300 }, { x: REST.x + 20, y: 300 }); };
       const tick = (now) => {
-        const dt = (now - last) / 1000; last = now;
-        const want = g && near() ? -112 : 0;
-        carton.set({ r: lerp(carton.r, want, Math.min(1, dt * 7)) });
-        const m = mouth();
-        const top = REST.y - 232;
-        const pouring = g && carton.r < -88 && Math.abs(m.x - (REST.x - 10)) < 70 && m.y < top + 60;
-        if (pouring) {
-          if (!snd) snd = sfx.pour();
-          pitA.L = Math.min(0.62, pitA.L + dt * 0.15); drawPit(pitA);
-          s.setAttribute('d', `M${m.x.toFixed(1)} ${m.y.toFixed(1)}L${m.x.toFixed(1)} ${(REST.y + surfOf(pitA.L)).toFixed(1)}`);
-        } else { s.setAttribute('d', ''); if (snd) { snd.stop(); snd = null; } }
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (dock) {
+          const { u } = dock; dock.t = Math.min(1, dock.t + dt / 0.45);
+          const a = lerp(-carton.r, u < 0 ? lerp(FIRST, 25, -u / 0.6) : lerp(FIRST, MOST, u), Math.min(1, dt * 7)); const q = -a * Math.PI / 180;
+          const to = { x: M.x - (-40 * Math.cos(q) + 262 * Math.sin(q)), y: M.y - (-40 * Math.sin(q) - 262 * Math.cos(q)) }; const e = ease.io(dock.t);
+          carton.set({ x: lerp(dock.from.x, to.x, e), y: lerp(dock.from.y, to.y, e), r: -a });
+          if (dock.t > 0.85 && a > FIRST - 10) {
+            const k = clamp((a - FIRST + 10) / (MOST - FIRST + 10), 0.05, 1);
+            if (!snd) snd = sfx.pour();
+            pitA.L = Math.min(0.62, pitA.L + dt * lerp(0.04, 0.17, k)); drawPit(pitA);
+            s.setAttribute('stroke-width', lerp(5, 13, k).toFixed(1)); s.setAttribute('d', `M${M.x} ${M.y}L${M.x} ${(REST.y + surfOf(pitA.L)).toFixed(1)}`);
+            if (!cue && pitA.L >= MILK_LINE - 0.02) { cue = true; sfx.tap(); st.hint('<em>코 선</em>이에요! 지금 <em>손을 떼요</em>'); }
+          } else hush();
+        }
         if (!done) raf = requestAnimationFrame(tick);
       };
-      const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - carton.x, dy: p.y - carton.y }; sfx.pick(); st.stopGuide(); };
-      const mv = (e) => { if (!g || done) return; const p = st.point(e); carton.set({ x: clamp(p.x - g.dx, 160, 1540), y: clamp(p.y - g.dy, 120, 760) }); };
+      const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - carton.x, dy: p.y - carton.y }; sfx.pick(); st.stopGuide(); if (near()) settle(p); };
+      const mv = (e) => {
+        if (!g || done) return; const p = st.point(e);
+        if (dock) { dock.u = clamp((dock.x - p.x) / 230, -0.6, 1); if (dock.u > 0.25) st.stopGuide(); return; }
+        carton.set({ x: clamp(p.x - g.dx, 160, 1540), y: clamp(p.y - g.dy, 300, 700) }); if (near()) settle(p);
+      };
       const up = async () => {
         if (!g || done) return;
-        g = null; snd?.stop(); snd = null; s.setAttribute('d', '');
-        await carton.to({ ...CARTON, r: 0 }, 380, ease.back);
+        const was = dock; g = dock = null; hush(); st.stopGuide(); cue = false;
+        if (!was) { carton.to({ ...CARTON, r: 0 }, 380, ease.back); show(); return; }
         const L = pitA.L;
-        if (L < 0.01) { st.guide('drag', { x: CARTON.x, y: CARTON.y - 120 }, { x: target.x, y: target.y - 100 }); return; }
-        if (L < MILK_LINE - 0.035) { st.hint('조금 더 부어요 <em>(코 선까지)</em>'); return; }
-        if (L > MILK_LINE + 0.05) {
-          R.milkRedo += 1; st.addMistake(); sfx.no();
-          st.hint('너무 많아요! 조금 덜어 냈어요. <em>다시 코 선까지</em> 맞춰요');
-          await anim(600, (t) => { pitA.L = lerp(L, MILK_LINE - 0.09, t); drawPit(pitA); });
-          return;
+        if (L >= MILK_LINE - 0.035 && L <= MILK_LINE + 0.05) {
+          done = true; cancelAnimationFrame(raf); off();
+          sfx.ok(); st.floatText(REST.x, REST.y - 270, '코 선 딱!');
+          await carton.to({ ...STAND, r: 0 }, 420, ease.io); await carton.to({ s: 0.1 }, 200); el.style.display = 'none';
+          res(); return;
         }
-        done = true; cancelAnimationFrame(raf); off(); st.zone('carton');
-        sfx.ok(); st.floatText(REST.x, REST.y - 270, '코 선 딱!');
-        await carton.to({ s: 0.1 }, 200); el.style.display = 'none';
-        res();
+        carton.to({ ...STAND, r: 0 }, 340, ease.io);
+        if (L < MILK_LINE) { st.hint('우유팩을 잡고 <em>조금 더</em> 부어요 <em>(코 선까지)</em><small>왼쪽으로 밀면 더 기울어져요</small>'); return; }
+        R.milkRedo += 1; st.addMistake(); sfx.no();
+        st.hint('너무 많아요! 조금 덜어 냈어요. <em>다시 코 선까지</em> 맞춰요');
+        await anim(600, (t) => { pitA.L = lerp(L, MILK_LINE - 0.09, t); drawPit(pitA); });
       };
       const off = () => { el.removeEventListener('pointerdown', dn); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
       el.addEventListener('pointerdown', dn); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);

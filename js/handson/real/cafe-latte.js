@@ -6,11 +6,11 @@ import { place, rub } from '../kits/common.js';
 import { BAR } from '../../world/real/cafe-props.js';
 import { carton, cloth, clothOn, valve, coaster } from '../../world/real/cafe-tools.js';
 import { draw } from './stage3.js';
-import { C, follow, pourBy, stream, puff, makePitcher } from './lib/cafe.js';
+import { C, follow, tiltPour, stream, puff, makePitcher } from './lib/cafe.js';
 import { buildBar, BAR_VIEW } from './lib/bar.js';
 
 const T = BAR.T; const RAD = Math.PI / 180;
-const TIP = [0.076, T + 0.15, 0.192]; const VALVE = [0.07, T + 0.452, 0.196]; const REST = [0.2, T, 0.24]; const TOWEL = [0.335, T, 0.26]; const CARTON = [0.375, T, 0.255]; const PARK = [0.215, T, -0.09]; const STEAM_X = 0.088;
+const TIP = [0.076, T + 0.15, 0.192]; const VALVE = [0.07, T + 0.452, 0.196]; const REST = [0.2, T, 0.24]; const TOWEL = [0.335, T, 0.26]; const CARTON = [0.45, T, 0.25]; const PARK = [0.215, T, -0.09]; const STEAM_X = 0.088;
 const CUP = [0.15, T, 0.2]; const PIT = [0.335, T, 0.225]; const PICK = [0.47, T, 0.245];
 const MILK_LINE = 0.45; const FOAM_TO = 0.6; const MIX_TO = 0.9; const STAGE = (FOAM_TO - MILK_LINE) / 2; const TILT = 28;
 const STEAM_VIEW = { ...BAR_VIEW, eye: [-0.1, 1.42, 1.25], look: [-0.1, 1.1, 0.15], fov: 34 }; const MILK_VIEW = { ...BAR_VIEW, eye: [0.08, 1.36, 1.02], look: [0.08, 1.06, 0.2], fov: 37 }; const POUR_VIEW = { ...BAR_VIEW, eye: [0.15, 1.42, 0.85], look: [0.15, 0.995, 0.2], fov: 34 }; const TOP_VIEW = { ...BAR_VIEW, eye: [0.15, 1.36, 0.47], look: [0.15, 0.98, 0.2], fov: 26 };
@@ -58,15 +58,18 @@ export async function run(task, st) {
   await st.close(); return { quality };
 
   async function pourMilk() {
-    const box = st.part({ geo: g => carton(g), at: CARTON, obj: 'carton', wall: REST[2], carry: { lift: 0.04 } }); const to = st.xy([REST[0] + 0.177, T + 0.262, REST[2]]); const top = st.xy([REST[0], T + 0.1, REST[2]]);
-    st.hint('<em>우유팩</em>을 피처 위로 가져가 기울여 부어요<small>우유가 <em>코 선</em>까지 오면 손을 떼요</small>'); st.zone('carton', top.x, top.y, 76, 30); st.guide('drag', box, to); const s = stream(st, C.milk, 0.0042);
-    await pourBy(st, box, { to, near: 150, tilt: -115, ready: 0.82,
-      tick(dt, on) { if (!on) { s.off(); return false; } pit.show(Math.min(0.62, pit.L + dt * 0.15)); const a = -box.r * RAD; const m = [box.p[0] - 0.03 * Math.cos(a) - 0.212 * Math.sin(a), box.p[1] - 0.03 * Math.sin(a) + 0.212 * Math.cos(a), REST[2]]; s.to([clamp(m[0], REST[0] - 0.026, REST[0] + 0.026), m[1], m[2]], T + pit.Y(pit.L), 1); return false; },
+    const Z = REST[2]; const box = st.part({ geo: g => carton(g), at: CARTON, obj: 'carton', wall: Z, carry: { lift: 0.02 } }); const stand = [REST[0] + 0.14, T, Z]; const M = [REST[0] + 0.006, T + 0.168, Z]; const pitX = st.xy(REST).x; const reach = st.xy(stand).x - pitX + 16; const beside = st.xy([stand[0], T + 0.1, Z]); const top = st.xy([REST[0], T + 0.1, Z]);
+    const come = '<em>우유팩</em>을 스팀 피처 <em>가까이</em> 가져가요<small>가까이 대면 저절로 붓기 시작해요</small>'; const more = '<em>왼쪽으로 조금씩</em> 밀면 더 기울어져서 우유가 많이 나와요<small>우유가 <em>코 선</em>까지 오면 손을 떼요</small>';
+    st.hint(come); st.zone('carton', beside.x, beside.y, 84, 84); st.guide('drag', box, beside); const s = stream(st, C.milk, 0.0042); let cue = false;
+    await tiltPour(st, box, {
+      near: p => p.x - pitX < reach, stand, mouth: (a) => { const c = Math.cos(a); const n = Math.sin(a); return [M[0] + 0.03 * c + 0.212 * n, M[1] + 0.03 * n - 0.212 * c, Z]; },
+      docked() { st.zone('carton'); if (pit.L < 0.02) st.hint(more); st.guide('drag', { x: top.x + 190, y: top.y - 70 }, { x: top.x + 20, y: top.y - 70 }); },
+      tick(dt, k) { if (!k) { s.off(); return; } pit.show(Math.min(0.62, pit.L + dt * lerp(0.04, 0.17, k))); s.to([M[0], M[1], Z], T + pit.Y(pit.L), lerp(0.5, 1.25, k)); if (!cue && pit.L >= MILK_LINE - 0.02) { cue = true; sfx.tap(); st.hint('<em>코 선</em>이에요! 지금 <em>손을 떼요</em>'); } },
       release() {
-        const { L } = pit; if (L < 0.01) { st.guide('drag', box, to); return false; } if (L < MILK_LINE - 0.035) { st.hint('조금 더 부어요 <em>(코 선까지)</em>'); return false; }
+        const { L } = pit; cue = false; if (L < MILK_LINE - 0.035) { st.hint(`우유팩을 잡고 <em>조금 더</em> 부어요 <em>(코 선까지)</em><small>왼쪽으로 밀면 더 기울어져요</small>`); return false; }
         if (L > MILK_LINE + 0.05) { R.milkRedo += 1; st.addMistake(); sfx.no(); st.hint('너무 많아요! 조금 덜어 냈어요. <em>다시 코 선까지</em> 맞춰요'); anim(600, t => pit.show(lerp(L, MILK_LINE - 0.09, t))); return false; }
-        st.zone('carton'); sfx.ok(); st.floatText(top.x, top.y - 60, '코 선 딱!'); return true;
-      } }); await box.to({ s: 0.1 }, 200); box.remove();
+        sfx.ok(); st.floatText(top.x, top.y - 60, '코 선 딱!'); return true;
+      } }); await box.to({ at: stand, rz: 0 }, 420, ease.io); await box.to({ s: 0.1 }, 200); box.remove();
   }
 
   async function purge() { st.guide('tap', knob); await st.tap(knob.el); st.stopGuide(); setValve(true); const s = sfx.steam(); puff(st, TIP, 8); await sleep(650); s.stop(); setValve(false); const p = tipXY(); st.floatText(p.x, p.y - 90, '칙!'); await sleep(250); }

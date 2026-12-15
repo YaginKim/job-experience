@@ -37,6 +37,30 @@ export function pourBy(st, part, { to, near = 150, tilt = -115, ready = 0.8, tic
   }).then(() => part.to(home, 420, ease.io));
 }
 
+/**
+ * An easier way to pour: bring the thing near its vessel and it takes its place above it by itself and starts with a thin
+ * stream. Sliding the finger to the left tips it further, so more comes out; sliding back to the right stops it. Letting go
+ * sets it down on `stand`, close enough to go on pouring at the next touch, unless release() says the pour is done.
+ * mouth(a) → where the part must be for its mouth to stay over the vessel at a radians. tick(dt, k): k = 0 (nothing) … 1 (most).
+ */
+export function tiltPour(st, part, { near, mouth, stand, first = 66, most = 112, travel = 230, docked, tick, release }) {
+  const RAD = Math.PI / 180; const start = first - 10; let g = null; let dock = null; let snd = null; let done = false; let a = 0;
+  return new Promise((res) => {
+    const hush = () => { snd?.stop(); snd = null; };
+    const settle = (p) => { part.held = false; part.run = (part.run || 0) + 1; part.lift = 0; dock = { x: p.x, from: [...part.p], t: 0, u: 0 }; a = part.rz / RAD; sfx.tap(); docked?.(); };
+    const off = follow(st, part.el, {
+      down(p) { if (done) return; st.stopGuide(); sfx.pick(); g = { dx: p.x - part.x, dy: p.y - part.y }; if (near(part)) settle(p); else part.grab(); },
+      move(p) { if (!g || done) return; if (dock) { dock.u = clamp((dock.x - p.x) / travel, -0.6, 1); if (dock.u > 0.25) st.stopGuide(); return; } part.set({ x: clamp(p.x - g.dx, 40, 1560), y: clamp(p.y - g.dy, 40, 860) }); if (near(part)) settle(p); },
+      up() { if (!g || done) return; const was = dock; g = dock = null; hush(); tick(0, 0); if (was && release()) { done = true; off(); stop(); st.stopGuide(); res(); return; } part.to({ at: was ? stand : home.at, rz: 0 }, 340, ease.io); },
+    }); const home = part.home();
+    const stop = st.view.onTick((ms) => {
+      if (done || !dock) return; const dt = Math.min(ms, 0.05); const { u } = dock; dock.t = Math.min(1, dock.t + dt / 0.45); a = lerp(a, u < 0 ? lerp(first, 25, -u / 0.6) : lerp(first, most, u), Math.min(1, dt * 7));
+      const to = mouth(a * RAD); const q = ease.io(dock.t); part.rz = a * RAD; part.p = dock.from.map((v, i) => lerp(v, to[i], q)); Object.assign(part, st.xy(part.p)); part.apply();
+      const k = dock.t > 0.85 && a > start ? clamp((a - start) / (most - start), 0.05, 1) : 0; if (k && !snd) snd = sfx.pour(); if (!k) hush(); tick(dt, k);
+    });
+  });
+}
+
 /** A picture for the top of a drink: coffee with crema, k of milk mixed in, art = size of the white round. */
 export function coffeeTop(x, w, h, { milk = 0, art = 0, foam = 0 } = {}) {
   const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], clamp(t, 0, 1)))).join(',')})`; const c = w / 2; const edge = mix([72, 36, 16], [134, 82, 44], milk); const mid = mix([168, 102, 46], [190, 130, 78], milk);
