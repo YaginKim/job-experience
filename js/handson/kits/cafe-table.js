@@ -2,7 +2,7 @@
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, score } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   '컵·접시·휴지를 쟁반에 담기',
   '행주로 커피 얼룩 닦기',
   '행주로 부스러기 닦기',

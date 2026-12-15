@@ -14,7 +14,7 @@ export class Part {
     this.wall = wall; this.floor = floor; this.carry = carry; this.path = path; this.wz = null; this.pad = pad; this.min = min; this.box = box; this.hit = hit;
     this.el = document.createElementNS(NS, 'g'); if (obj) this.el.setAttribute('data-obj', obj); this.shape = document.createElementNS(NS, 'polygon'); this.shape.setAttribute('fill', '#fff'); this.shape.setAttribute('opacity', '0.01'); if (hit) this.el.appendChild(this.shape);
     if (tag) { this.tag = document.createElementNS(NS, 'text'); this.tag.setAttribute('class', 'hs-tag'); this.tag.textContent = tag; this.el.appendChild(this.tag); }
-    st.scene.appendChild(this.el); if (geo) this.add(geo); Object.assign(this, st.lens.project(this.p)); this.apply();
+    st.scene.appendChild(this.el); st.parts.add(this); if (geo) this.add(geo); Object.assign(this, st.lens.project(this.p)); this.apply();
   }
 
   /** Adds a shape (Geo or a drawing function) to the thing. */
@@ -49,10 +49,10 @@ export class Part {
   }
 
   /** Becomes a part of another thing and moves with it from now on. */
-  attach(to, at = [0, 0, 0], rot = [0, 0, 0]) { this.lock(); this.hit = false; this.held = false; this.run = (this.run || 0) + 1; to.node.add(this.node); this.node.position.set(...at); this.node.rotation.set(...rot); this.el.remove(); return this; }
+  attach(to, at = [0, 0, 0], rot = [0, 0, 0]) { this.lock(); this.hit = false; this.held = false; this.run = (this.run || 0) + 1; to.node.add(this.node); this.node.position.set(...at); this.node.rotation.set(...rot); this.el.remove(); this.st.parts.delete(this); return this; }
 
   apply() {
-    this.node.position.set(...this.p); this.node.rotation.set(this.rx, this.ry, this.rz); if (this.r) this.node.rotateOnWorldAxis(this.st.front, -this.r * Math.PI / 180); this.node.scale.setScalar(this.s);
+    this.node.position.set(...this.p); this.node.rotation.set(this.rx, this.ry, this.rz); if (this.r) this.node.rotateOnWorldAxis(this.flat ? this.st.up : this.st.front, -this.r * Math.PI / 180); this.node.scale.setScalar(this.s);
     const b = this.box; if (!b || (!this.hit && !this.tag)) return this; this.node.updateMatrix(); const v = this.st.v3; const pts = [];
     for (let i = 0; i < 8; i++) { v.set(b[i & 1 ? 3 : 0], b[i & 2 ? 4 : 1], b[i & 4 ? 5 : 2]).applyMatrix4(this.node.matrix); pts.push(this.st.lens.project([v.x, v.y, v.z])); }
     const f = fingerShape(pts, this.pad, this.min); if (this.hit) this.shape.setAttribute('points', f.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' '));
@@ -64,7 +64,15 @@ export class Part {
   unlock(obj) { this.el.setAttribute('data-obj', obj); this.shape.style.pointerEvents = ''; return this; }
   label(t) { if (this.tag) this.tag.textContent = t; return this; }
   hide(v = true) { this.node.visible = !v; this.el.style.display = v ? 'none' : ''; return this; }
-  remove() { this.node.parent?.remove(this.node); this.el.remove(); }
+  remove() { this.node.parent?.remove(this.node); this.el.remove(); this.st.parts.delete(this); }
+}
+
+/** A flat area on something fixed that can be pressed: its corners in metres, and an unseen shape over it. */
+export class Spot {
+  constructor(st, corners, obj = '', { pad = 4, min = 60 } = {}) { this.st = st; this.q = corners; this.pad = pad; this.min = min; this.el = document.createElementNS(NS, 'polygon'); this.el.setAttribute('fill', '#fff'); this.el.setAttribute('opacity', '0.01'); if (obj) this.el.setAttribute('data-obj', obj); st.scene.appendChild(this.el); st.parts.add(this); this.apply(); }
+  apply() { const p = this.q.map(c => this.st.lens.project(c)); this.x = p.reduce((a, c) => a + c.x, 0) / p.length; this.y = p.reduce((a, c) => a + c.y, 0) / p.length; this.el.setAttribute('points', fingerShape(p, this.pad, this.min).map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')); return this; }
+  on(v) { this.el.style.display = v ? '' : 'none'; return this; }
+  remove() { this.el.remove(); this.st.parts.delete(this); }
 }
 
 const pick = ({ x, y }) => ({ x, y });
@@ -85,15 +93,20 @@ export function openReal(task, world, setup) {
   const st = openStage({ title: `${setup.icon} ${task.name}`, sheet: setup.sheet, steps: setup.steps, real: true });
   document.body.classList.add('in-task'); const end = st.close; const v3 = view.eye.clone();
   Object.assign(st, {
-    view, lens: view.lens, table: setup.view.table ?? 0, wall: setup.view.wall ?? 0, v3, front: v3.clone().set(0, 0, 1),
-    part: o => new Part(st, o),
+    view, lens: view.lens, table: setup.view.table ?? 0, wall: setup.view.wall ?? 0, v3, front: v3.clone().set(0, 0, 1), up: v3.clone().set(0, 1, 0),
+    parts: new Set(), part: o => new Part(st, o), press: (corners, obj, o) => new Spot(st, corners, obj, o),
+    /** Another camera position at the same place. */
+    async aim(v, ms) { st.stopGuide(); st.clearZones(); if (v.table != null) st.table = v.table; if (v.wall != null) st.wall = v.wall; const done = st.view.aim(v, ms); for (const p of st.parts) { if (p.p) Object.assign(p, pick(st.lens.project(p.p))); p.apply(); } await done; },
+    /** Goes on at another prop; everything laid out so far is cleared away. False when there is no such prop. */
+    async move(id, v) { if (!id || !world.propLabel) return false; st.stopGuide(); st.clearZones(); for (const p of [...st.parts]) p.remove(); st.view.close(); const nv = world.openTask(id, v); if (!nv) return false; Object.assign(st, { view: nv, lens: nv.lens, table: v.table ?? 0, wall: v.wall ?? 0 }); await nv.ready; return true; },
+    propOf: type => world.propOf?.(type),
     /** Something that just stands there. */
-    put: (geo, at = [0, 0, 0], rot = [0, 0, 0], opt = {}) => view.mesh(typeof geo === 'function' ? draw(geo) : geo, { ...opt, at, rot }),
+    put: (geo, at = [0, 0, 0], rot = [0, 0, 0], opt = {}) => st.view.mesh(typeof geo === 'function' ? draw(geo) : geo, { ...opt, at, rot }),
     /** A resting place: {x, y} for the drag helpers, `seat` for the exact pose. */
-    spot: (at, rot = [0, 0, 0], more = {}) => ({ ...pick(view.lens.project(at)), seat: { at, rx: rot[0], ry: rot[1], rz: rot[2], r: 0, ...more } }),
+    spot: (at, rot = [0, 0, 0], more = {}) => ({ ...pick(st.lens.project(at)), seat: { at, rx: rot[0], ry: rot[1], rz: rot[2], r: 0, ...more } }),
     /** Where a point of the room is on the task picture. */
-    xy: at => pick(view.lens.project(at)),
-    async close() { document.body.classList.remove('in-task'); const back = view.close(); await end(); await back; },
+    xy: at => pick(st.lens.project(at)),
+    async close() { document.body.classList.remove('in-task'); const back = st.view.close(); await end(); await back; },
   });
   return st;
 }

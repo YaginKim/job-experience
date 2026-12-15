@@ -16,8 +16,8 @@ export const LAMP_L = [15, 14.3, 12.6];      // radiance of a batten's diffuser
 export const GLASS = 0.86;
 
 /** Sky seen from the windows: used by the light baker; the GLSL twin is in shaders.js. */
-export function skyRadiance(x, y, z, out) {
-  const s = Math.max(0, x * SUN_DIR[0] + y * SUN_DIR[1] + z * SUN_DIR[2]);
+export function skyRadiance(x, y, z, out, sun = SUN_DIR) {
+  const s = Math.max(0, x * sun[0] + y * sun[1] + z * sun[2]);
   if (y < 0) { out[0] = 0.62; out[1] = 0.5; out[2] = 0.36; return out; }
   const t = Math.min(1, y * 1.7) ** 0.6; const g = s ** 6 * 1.5 + s ** 64 * 5;
   out[0] = 1.75 * (1 - t) + 0.42 * t + g; out[1] = 1.42 * (1 - t) + 0.68 * t + g * 0.72; out[2] = 1.05 * (1 - t) + 1.15 * t + g * 0.4;
@@ -25,14 +25,15 @@ export function skyRadiance(x, y, z, out) {
 }
 
 /** Layout key: a bake belongs to exactly one arrangement of the room. */
-export function layoutKey(place) {
-  const s = JSON.stringify([VERSION, place.width, place.depth, place.floor, place.wall, place.props.map(p => [p.type, +p.x.toFixed(2), +p.z.toFixed(2), p.rot])]);
+export const layoutKey = place => placeKey(place, VERSION);
+export function placeKey(place, version) {
+  const s = JSON.stringify([version, place.width, place.depth, place.floor, place.wall, place.props.map(p => [p.type, +p.x.toFixed(2), +p.z.toFixed(2), p.rot])]);
   let a = 0x811c9dc5; let b = 0x9e3779b9;
   for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 0x01000193); b = Math.imul(b ^ s.charCodeAt(i), 0x85ebca6b); b ^= b >>> 13; }
   return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
 }
 
-function walls(W, D) {
+export function walls(W, D) {
   return [
     { id: 'n', o: [-W / 2, 0, -D / 2], e: [1, 0, 0], n: [0, 0, 1], ry: 0, L: W, open: [] },
     { id: 's', o: [W / 2, 0, D / 2], e: [-1, 0, 0], n: [0, 0, -1], ry: Math.PI, L: W, open: [] },
@@ -42,7 +43,7 @@ function walls(W, D) {
 }
 
 /** Wall sheet with its openings cut out, optionally with real ribs. */
-function wallSheet(g, w, s, ribbed) {
+export function wallSheet(g, w, s, ribbed, H = 3.8) {
   const cuts = new Set([0, w.L]);
   for (const o of w.open) { cuts.add(o.u0); cuts.add(o.u1); }
   const pt = []; // [u, depth]
@@ -225,7 +226,7 @@ export function describe(place, sizeOf = () => [0.8, 0.6]) {
     o: [w.o[0] + w.e[0] * (o.u0 + 0.05) - w.n[0] * 0.055, o.v0 + 0.05, w.o[2] + w.e[2] * (o.u0 + 0.05) - w.n[2] * 0.055],
     e1: w.e.map(v => v * (o.u1 - o.u0 - 0.1)), e2: [0, o.v1 - o.v0 - 0.1, 0], n: w.n, area: (o.u1 - o.u0 - 0.1) * (o.v1 - o.v0 - 0.1),
   });
-  return { W, D, H, charts, shell, flat, statics: st, props, windows, lamps, sw, lines, floorColor: hex(place.floor) };
+  return { W, D, H, charts, shell, flat, statics: st, props, windows, lamps, sw, lines, floorColor: hex(place.floor), light: { sunDir: SUN_DIR, sunE: SUN_E, lampL: LAMP_L, glow: LAMP_L, glass: GLASS } };
 }
 const GLOWT = MAT.GLOW;
 

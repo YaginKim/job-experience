@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, choose, score, shuffle } from './common.js';
 
 const TODAY = { m: 5, d: 15 };
-const STEPS = [
+export const STEPS = [
   '진열장 문 열기',
   `날짜 지난 디저트 버리기 (오늘 ${TODAY.m}월 ${TODAY.d}일)`,
   '새 디저트 놓기 (날짜가 빠른 것은 앞줄)',

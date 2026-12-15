@@ -2,7 +2,7 @@
 import { openStage, sfx, sleep, anim } from '../stage.js';
 import { OUT, score } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   '냉장고 문 열기',
   '하나씩 세어 재고표에 개수 적기',
   '기준보다 모자란 것에 \'주문\' 표시하기',

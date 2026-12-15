@@ -50,16 +50,21 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
     const rt = new THREE.WebGLRenderTarget(640, 640, { type: THREE.HalfFloatType, samples: 4 }); own.add(rt); const m = new THREE.ShaderMaterial({ vertexShader: SH.LENS_VERT, fragmentShader: SH.LENS_FRAG, uniforms: { uPic: { value: rt.texture }, uOn: { value: 1 } }, transparent: true, side: THREE.DoubleSide }); own.add(m);
     const g = new THREE.CircleGeometry(r, 48); own.add(g); const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.layers.set(GLASS); o.renderOrder = 30; parent.add(o); zoom = { rt, mat: m, x: 800, y: 450, half: 60, on: true }; return o;
   }
-  const ticks = new Set();
+  const ticks = new Set(); let move = null; let k = lens.k; // k = half the height of the picture at 1 m
 
   const view = {
     root, lens, eye, quat: pose.quaternion.clone(), dist: Math.hypot(...cfg.look.map((v, i) => v - cfg.eye[i])), mesh, group, sheet, glass, GLASS,
     zoomAt(x, y, half) { Object.assign(zoom, { x, y, half }); }, zoomOn(v) { zoom.on = v; zoom.mat.uniforms.uOn.value = v ? 1 : 0; },
-    fovNow: () => lens.fovFor(camera.aspect), fit(cam) { cam.fov = lens.fovFor(cam.aspect); },
+    fovNow: () => Math.atan(camera.aspect >= 16 / 9 ? k : k * 16 / 9 / camera.aspect) * 360 / Math.PI, fit(cam) { cam.fov = view.fovNow(); },
+    /** Walks on to another close-up of the same place; the lens jumps at once, the camera follows. */
+    aim(next, ms = 700) {
+      const p0 = view.eye.clone(); const q0 = view.quat.clone(); const k0 = k; Object.assign(lens, taskLens(next)); const p1 = toWorld(next.eye); pose.position.copy(p1); pose.lookAt(toWorld(next.look)); const q1 = pose.quaternion.clone(); const d0 = view.dist; const d1 = Math.hypot(...next.look.map((v, i) => v - next.eye[i]));
+      return new Promise((res) => { const t0 = performance.now(); move = () => { const t = Math.min(1, (performance.now() - t0) / ms); const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; view.eye.lerpVectors(p0, p1, e); view.quat.slerpQuaternions(q0, q1, e); k = k0 + (lens.k - k0) * e; view.dist = d0 + (d1 - d0) * e; if (t >= 1) { move = null; res(); } }; });
+    },
     /** is this spot of the room between the camera and the work? Such props step aside for the task. */
     inWay(x, z, r) { const a = cfg.room; if (!a) return false; const p = root.worldToLocal(new THREE.Vector3(x, 0, z)); return p.x > a[0] - r && p.x < a[2] + r && p.z > a[1] - r && p.z < a[3] + r; },
     onTick(fn) { ticks.add(fn); return () => ticks.delete(fn); },
-    tick(dt, t) { for (const f of [...ticks]) f(dt, t); },
+    tick(dt, t) { move?.(); for (const f of [...ticks]) f(dt, t); },
     before() {
       root.updateMatrixWorld(true); const keep = scene.overrideMaterial; scene.overrideMaterial = depthMat; U.uDynTop.value = U.uDynSun.value = null;
       for (const l of [top, sun]) { renderer.setRenderTarget(l.rt); renderer.clear(); renderer.render(scene, l.cam); } scene.overrideMaterial = keep; U.uDynTop.value = top.rt.depthTexture; U.uDynSun.value = sun.rt.depthTexture;

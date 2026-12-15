@@ -15,6 +15,13 @@ export const MAT = {
   WALL: 9,       // ribbed ivory panel (has a lightmap)
   CEIL: 10,      // roof sheet (has a lightmap)
   FLOOR: 11,     // sealed concrete (has a lightmap)
+  PLASTER: 12,   // smooth ivory wall or ceiling (has a lightmap)
+  PLANK: 13,     // pale oak boards and the carpet on them (has a lightmap)
+  TILE: 14,      // small glazed tiles
+  CORD: 15,      // corduroy, pleated paper
+  SHEER: 16,     // curtain cloth the sun shines through
+  CRUST: 17,     // crumbly: baked things, coffee, soil
+  VENEER: 18,    // oiled furniture wood
 };
 
 const lin = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -77,10 +84,10 @@ export class Geo {
     const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     const nl = Math.hypot(...n); n[0] /= nl; n[1] /= nl; n[2] /= nl;
     const a = Math.max(1, Math.min(24, Math.ceil(l1 / max))); const b = Math.max(1, Math.min(24, Math.ceil(l2 / max)));
-    const base = this.count;
+    const base = this.count; const tall = s.t === MAT.VENEER && l2 > l1 && !rect; // grain follows the longer side
     for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++) {
       const f = i / a; const g = j / b;
-      const u = rect ? rect[0] + (rect[2] - rect[0]) * f : l1 * f; const v = rect ? rect[1] + (rect[3] - rect[1]) * g : l2 * g;
+      let u = rect ? rect[0] + (rect[2] - rect[0]) * f : l1 * f; let v = rect ? rect[1] + (rect[3] - rect[1]) * g : l2 * g; if (tall) [u, v] = [v, u];
       this.vert(o[0] + e1[0] * f + e2[0] * g, o[1] + e1[1] * f + e2[1] * g, o[2] + e1[2] * f + e2[2] * g, n[0], n[1], n[2], u, v, s);
     }
     for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) {

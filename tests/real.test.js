@@ -5,17 +5,17 @@ import { readFileSync } from 'node:fs';
 import { normalizeContent } from '../js/core/content.js';
 import { PROP_SIZES } from '../js/world/prop-sizes.js';
 import { footprint, collide, pickTarget } from '../js/world/walk.js';
-import { describe as describeRoom, layoutKey, packCharts } from '../js/world/real/workshop.js';
+import { isReal, describe as describeRoom, layoutKey, packCharts } from '../js/world/real/rooms.js';
 import { readBake, rgb9e5, half, unhalf } from '../js/world/real/baker.js';
 import { probeGrid } from '../js/world/real/tracer.js';
 
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url));
 const jobs = normalizeContent(JSON.parse(read('content/content.json').toString('utf8'))).jobs;
-const real = jobs.filter(j => j.place.look === 'real');
+const real = jobs.filter(j => isReal(j.place.look));
 const sizeOf = t => PROP_SIZES[t];
 
-test('사실적인 화면을 쓰는 직업은 조립 작업장이다', () => {
-  assert.deepEqual(real.map(j => j.id), ['assembly']);
+test('사실적인 화면을 쓰는 직업은 조립 작업장과 카페다', () => {
+  assert.deepEqual(real.map(j => j.id).sort(), ['assembly', 'cafe']);
 });
 
 test('구워 둔 빛 파일이 현재 배치와 맞는다 (다르면 node tools/bake.js)', () => {

@@ -144,7 +144,7 @@ export function dummy(g) {
     foot(g, s * 0.095, 0.012, k);
   }
 }
-function hand(g, x, y, z, s, c, f = 1) { // hanging relaxed, fingers down
+export function hand(g, x, y, z, s, c, f = 1) { // hanging relaxed, fingers down
   g.loft([[x, y - 0.1 * f, z + 0.006, 0.013 * f, 0.034 * f], [x, y - 0.06 * f, z + 0.004, 0.0165 * f, 0.042 * f], [x, y - 0.02, z, 0.0185 * f, 0.034 * f], [x, y + 0.03, z, 0.022 * f, 0.026 * f]], c, { seg: 16 });
   for (let i = 0; i < 4; i++) { const q = z - 0.024 * f + i * 0.0185 * f + 0.004; const l = [0.058, 0.072, 0.076, 0.066][i] * f; g.tube([[x, y - 0.085 * f, q], [x - s * 0.002, y - 0.085 * f - l * 0.5, q + 0.002], [x - s * 0.012, y - 0.085 * f - l, q + 0.002]], 0.0088 * f, c, { seg: 10, steps: 4 }); g.lathe([[0, -0.0088 * f], [0.0062 * f, -0.0062 * f], [0.0088 * f, 0]], x - s * 0.012, y - 0.085 * f - l, q + 0.002, c, { seg: 10, sharp: false }); }
   g.tube([[x - s * 0.004, y - 0.03, z + 0.028 * f], [x - s * 0.012, y - 0.065 * f, z + 0.05 * f], [x - s * 0.018, y - 0.1 * f, z + 0.052 * f]], 0.0105 * f, c, { seg: 10, steps: 4 });

@@ -2,7 +2,7 @@
 import { openStage, Piece, sfx, sleep, anim, lerp, ease } from '../stage.js';
 import { barDefs, backdrop, OUT, rub, score, mug, mugDefs, steelPitcher } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   '컵 1 씻기 (넣기 → 문지르기 → 헹구기 → 건조대)',
   '컵 2 씻기',
   '스팀 피처 씻기 (우유 자국까지 꼼꼼히)',
@@ -51,7 +51,7 @@ export async function run(task) {
     st.step(i);
     // a) 개수대에 넣기
     st.allow('dish');
-    st.hint(`${i === 2 ? '<em>스팀 피처</em>를' : `<em>컵 ${i + 1}</em>을`} <em>개수대</em>에 넣어요`);
+    st.hint(`${i === 2 ? '<em>스팀 피처</em>를' : `<em>컵 ${i + 1}</em>${i ? '를' : '을'}`} <em>개수대</em>에 넣어요`);
     st.zone('sink', SINK.x, SINK.y - 60, 120, 70);
     st.guide('drag', { x: it.p.x, y: it.p.y - 50 }, { x: SINK.x, y: SINK.y - 50 });
     // only this dish moves now

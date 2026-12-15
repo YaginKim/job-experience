@@ -7,7 +7,7 @@ import {
 
 export { judge };
 
-const STEPS = [
+export const STEPS = [
   '빨간 전원 버튼 켜기',
   '예열 기다리기 (바늘이 초록 칸까지)',
   '원두 통 채우고 뚜껑 닫기',

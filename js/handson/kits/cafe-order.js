@@ -3,7 +3,7 @@
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { barDefs, backdrop, OUT, personSvg, setMood, say, ask, place, score } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   '손님 말을 듣고 대답하기',
   '포스기에 주문 입력하기 (HOT / ICE 확인)',
   '결제 버튼 → 카드를 단말기에 꽂기',

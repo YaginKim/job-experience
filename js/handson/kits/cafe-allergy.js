@@ -7,7 +7,7 @@ import {
   steelPitcher, carton, mug, mugDefs,
 } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   '손님 말을 듣고 대답하기',
   '깨끗한 피처 고르기',
   '두유 붓기',

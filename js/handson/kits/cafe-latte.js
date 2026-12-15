@@ -7,7 +7,7 @@ import {
 } from '../stage.js';
 import { buildBar, extractPenalty, OUT } from './bar.js';
 
-const STEPS = [
+export const STEPS = [
   '스팀 피처에 우유 붓기 (코 선까지)',
   '포터필터 빼서 털고 원두 갈아 담기',
   '탬퍼로 꾹 누르기 (탬핑)',

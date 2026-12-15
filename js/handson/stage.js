@@ -369,6 +369,15 @@ const REAL = {
   'fac-conveyor': () => import('./real/conveyor.js'),
   'fac-rush': () => import('./real/rush.js'),
   'fac-cleanup': () => import('./real/cleanup.js'),
+  'espresso-open': () => import('./real/espresso-open.js'),
+  'cafe-order': () => import('./real/cafe-order.js'),
+  'cafe-latte': () => import('./real/cafe-latte.js'),
+  'cafe-pastry': () => import('./real/cafe-pastry.js'),
+  'cafe-table': () => import('./real/cafe-table.js'),
+  'cafe-dishes': () => import('./real/cafe-dishes.js'),
+  'cafe-allergy': () => import('./real/cafe-allergy.js'),
+  'cafe-complaint': () => import('./real/cafe-complaint.js'),
+  'cafe-stock': () => import('./real/cafe-stock.js'),
 };
 export const hasRealKit = id => !!REAL[id];
 

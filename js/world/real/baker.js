@@ -1,5 +1,5 @@
 // Turns the path tracer's samples into one compact file: lightmap + light probes + prop occlusion.
-import { describe, layoutKey, packCharts } from './workshop.js';
+import { describe, layoutKey, packCharts } from './rooms.js';
 import { Tracer, vertexOcclusion, probeGrid, bare } from './tracer.js';
 
 /** Splits the bake into small jobs that can run on any number of threads. */

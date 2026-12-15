@@ -3,7 +3,7 @@
 import { openStage, Piece, sfx, sleep, anim, lerp, ease } from '../stage.js';
 import { barDefs, backdrop, OUT, personSvg, setMood, say, ask, place, score, mug, mugDefs } from './common.js';
 
-const STEPS = [
+export const STEPS = [
   '손님 말을 듣고 대답하기',
   '잘못 나온 음료를 쟁반에 치우기',
   '새 컵에 얼음 담기',

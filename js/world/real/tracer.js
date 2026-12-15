@@ -6,7 +6,7 @@
 //   0  sunlight after at least one bounce (direct sun is drawn live, with a sharp shadow map)
 //   1  skylight through the windows, direct and bounced
 //   2  the ceiling lamps, direct and bounced
-import { SUN_DIR, SUN_E, LAMP_L, GLASS, skyRadiance } from './workshop.js';
+import { skyRadiance } from './workshop.js';
 import { MAT } from './geo.js';
 
 const EPS = 1e-3;
@@ -114,7 +114,7 @@ export const bare = g => (g.parts ? { count: g.count, p: g.p, n: g.n, c: g.c, m:
 
 export class Tracer {
   constructor(room, seed = 1) {
-    this.room = room; const tri = collectTriangles(room);
+    this.room = room; this.light = room.light; const tri = collectTriangles(room);
     this.col = tri.col; this.bvh = new BVH(tri.pos, tri.n); this.s = seed >>> 0 || 1; this.out = new Float64Array(9); this.sky = [0, 0, 0];
     this.wArea = room.windows.reduce((a, w) => a + w.area, 0); this.lArea = room.lamps.reduce((a, l) => a + l.area, 0);
   }
@@ -123,7 +123,7 @@ export class Tracer {
 
   /** Light arriving straight from lamps, sky and (bounces only) sun at a point; adds E/π × weight into out. */
   direct(px, py, pz, nx, ny, nz, wr, wg, wb, sun, out) {
-    const { bvh, room } = this;
+    const { bvh, room } = this; const { sunDir: SUN_DIR, sunE: SUN_E, lampL: LAMP_L, glass: GLASS } = this.light;
     if (sun) {
       const c = nx * SUN_DIR[0] + ny * SUN_DIR[1] + nz * SUN_DIR[2];
       if (c > 0 && !bvh.trace(px, py, pz, SUN_DIR[0], SUN_DIR[1], SUN_DIR[2], 60, true)) { const k = c * GLASS / Math.PI; out[0] += wr * SUN_E[0] * k; out[1] += wg * SUN_E[1] * k; out[2] += wb * SUN_E[2] * k; }
@@ -132,12 +132,12 @@ export class Tracer {
       let q = this.rnd() * this.wArea; let w = room.windows[0]; for (const o of room.windows) { w = o; q -= o.area; if (q <= 0) break; }
       const a = this.rnd(); const b = this.rnd(); let dx = w.o[0] + w.e1[0] * a - px; let dy = w.o[1] + w.e2[1] * b - py; let dz = w.o[2] + w.e1[2] * a - pz;
       const r2 = dx * dx + dy * dy + dz * dz; const r = Math.sqrt(r2); dx /= r; dy /= r; dz /= r; const c = nx * dx + ny * dy + nz * dz; const cw = -(w.n[0] * dx + w.n[2] * dz);
-      if (c > 0 && cw > 0 && !bvh.trace(px, py, pz, dx, dy, dz, r + 0.3, true)) { const s = skyRadiance(dx, dy, dz, this.sky); let k = c * cw * this.wArea * GLASS / (r2 * Math.PI); if (sun && k > 2) k = 2; out[3] += wr * s[0] * k; out[4] += wg * s[1] * k; out[5] += wb * s[2] * k; }
+      if (c > 0 && cw > 0 && !bvh.trace(px, py, pz, dx, dy, dz, r + 0.3, true)) { const s = skyRadiance(dx, dy, dz, this.sky, SUN_DIR); let k = c * cw * this.wArea * GLASS / (r2 * Math.PI); if (sun && k > 2) k = 2; out[3] += wr * s[0] * k; out[4] += wg * s[1] * k; out[5] += wb * s[2] * k; }
     }
     { // one point on one lamp
       const l = room.lamps[Math.min(room.lamps.length - 1, (this.rnd() * room.lamps.length) | 0)]; let dx = l.o[0] + l.e1[0] * this.rnd() - px; let dy = l.o[1] - py; let dz = l.o[2] + l.e2[2] * this.rnd() - pz;
-      const r2 = dx * dx + dy * dy + dz * dz; const r = Math.sqrt(r2); dx /= r; dy /= r; dz /= r; const c = nx * dx + ny * dy + nz * dz;
-      if (c > 0 && dy > 0 && !bvh.trace(px, py, pz, dx, dy, dz, r - 0.01, true)) { let k = c * dy * this.lArea / (r2 * Math.PI); if (sun && k > 1) k = 1; out[6] += wr * LAMP_L[0] * k; out[7] += wg * LAMP_L[1] * k; out[8] += wb * LAMP_L[2] * k; }
+      const r2 = dx * dx + dy * dy + dz * dz; const r = Math.sqrt(r2); dx /= r; dy /= r; dz /= r; const c = nx * dx + ny * dy + nz * dz; const L = l.L || LAMP_L; const face = l.round ? 1 : dy; // a bulb looks the same size from every side
+      if (c > 0 && face > 0 && !bvh.trace(px, py, pz, dx, dy, dz, r - (l.round || 0.01), true)) { let k = c * face * l.area * room.lamps.length / (r2 * Math.PI); const q = k * L[0] / LAMP_L[0]; if (sun && q > 1) k /= q; out[6] += wr * L[0] * k; out[7] += wg * L[1] * k; out[8] += wb * L[2] * k; }
     }
   }
 
@@ -177,7 +177,7 @@ export class Tracer {
 
   /** One light probe: 3 sets × (constant + 3 directions) × rgb = 36 numbers of E/π. */
   probe(px, py, pz, spp, out, at) {
-    const acc = new Float64Array(36); const o = new Float64Array(9); let inside = 0;
+    const { sunDir: SUN_DIR, lampL: LAMP_L, glass: GLASS } = this.light; const acc = new Float64Array(36); const o = new Float64Array(9); let inside = 0;
     const put = (dx, dy, dz, w) => { for (let s = 0; s < 3; s++) for (let k = 0; k < 3; k++) { const v = o[s * 3 + k] * w; const q = s * 12 + k * 4; acc[q] += v; acc[q + 1] += 2 * v * dx; acc[q + 2] += 2 * v * dy; acc[q + 3] += 2 * v * dz; } };
     for (let i = 0; i < spp; i++) {
       const z = 1 - 2 * (i + this.rnd()) / spp; const a = i * 2.399963 + this.rnd() * 0.5; const r = Math.sqrt(1 - z * z); const dx = r * Math.cos(a); const dy = z; const dz = r * Math.sin(a);
@@ -186,10 +186,11 @@ export class Tracer {
       const w = this.room.windows[(this.rnd() * this.room.windows.length) | 0]; const u = this.rnd(); const v = this.rnd();
       {
         let ex = w.o[0] + w.e1[0] * u - px; let ey = w.o[1] + w.e2[1] * v - py; let ez = w.o[2] + w.e1[2] * u - pz; const r2 = Math.max(0.04, ex * ex + ey * ey + ez * ez); const l = Math.sqrt(r2); ex /= l; ey /= l; ez /= l; const cw = -(w.n[0] * ex + w.n[2] * ez);
-        if (cw > 0 && !this.bvh.trace(px, py, pz, ex, ey, ez, l + 0.3, true)) { const s = skyRadiance(ex, ey, ez, this.sky); const k = cw * w.area * this.room.windows.length * GLASS / (r2 * 4 * Math.PI); o.fill(0); o[3] = s[0] * k; o[4] = s[1] * k; o[5] = s[2] * k; put(ex, ey, ez, 1); }
+        if (cw > 0 && !this.bvh.trace(px, py, pz, ex, ey, ez, l + 0.3, true)) { const s = skyRadiance(ex, ey, ez, this.sky, SUN_DIR); const k = cw * w.area * this.room.windows.length * GLASS / (r2 * 4 * Math.PI); o.fill(0); o[3] = s[0] * k; o[4] = s[1] * k; o[5] = s[2] * k; put(ex, ey, ez, 1); }
       }
       const q = this.room.lamps[(this.rnd() * this.room.lamps.length) | 0]; let ex = q.o[0] + q.e1[0] * this.rnd() - px; let ey = q.o[1] - py; let ez = q.o[2] + q.e2[2] * this.rnd() - pz; const r2 = Math.max(0.04, ex * ex + ey * ey + ez * ez); const l = Math.sqrt(r2); ex /= l; ey /= l; ez /= l;
-      if (ey > 0 && !this.bvh.trace(px, py, pz, ex, ey, ez, l - 0.01, true)) { const k = ey * q.area * this.room.lamps.length / (r2 * 4 * Math.PI); o.fill(0); o[6] = LAMP_L[0] * k; o[7] = LAMP_L[1] * k; o[8] = LAMP_L[2] * k; put(ex, ey, ez, 1); }
+      const L = q.L || LAMP_L; const face = q.round ? 1 : ey;
+      if (face > 0 && !this.bvh.trace(px, py, pz, ex, ey, ez, l - (q.round || 0.01), true)) { const k = face * q.area * this.room.lamps.length / (r2 * 4 * Math.PI); o.fill(0); o[6] = L[0] * k; o[7] = L[1] * k; o[8] = L[2] * k; put(ex, ey, ez, 1); }
     }
     for (let k = 0; k < 36; k++) out[at + k] = acc[k] / spp;
     return inside / spp;
