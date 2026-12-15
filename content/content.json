@@ -8,11 +8,11 @@
       "emoji": "🔧",
       "color": "#e0862f",
       "summary": "부품을 챙겨 선풍기를 조립하고, 불량을 검사해 포장·출고까지 해요. 안전이 첫째!",
-      "dayStart": "09:00",
-      "dayEnd": "12:00",
+      "dayStart": "14:00",
+      "dayEnd": "17:00",
       "realMinutes": 8,
       "place": {
-        "width": 14, "depth": 10, "floor": "#9aa0a6", "wall": "#dfe3e6", "floorStyle": "concrete", "wallStyle": "panel",
+        "width": 14, "depth": 10, "floor": "#8d8f8c", "wall": "#efe8d6", "floorStyle": "concrete", "wallStyle": "panel", "look": "real",
         "spawn": { "x": 0, "z": 3.4, "rot": 0 },
         "props": [
           { "id": "p_parts", "type": "partsbin", "x": -5, "z": -4.7, "rot": 0, "label": "부품 선반" },
@@ -24,7 +24,13 @@
           { "id": "p_board", "type": "whiteboard", "x": -3, "z": 4.95, "rot": 180, "label": "작업 지시판" },
           { "id": "p_trash", "type": "trash", "x": -6.6, "z": 4.5, "rot": 0, "label": "분리수거함" },
           { "id": "p_box", "type": "box", "x": -6.4, "z": 0.5, "rot": 0, "label": "자재 상자" },
-          { "id": "p_door", "type": "door", "x": 0.5, "z": 4.95, "rot": 180, "label": "출입문" }
+          { "id": "p_door", "type": "door", "x": 0.5, "z": 4.95, "rot": 180, "label": "출입문" },
+          { "id": "p_table", "type": "table", "x": -3.3, "z": 1.7, "rot": 0, "label": "포장 준비대" },
+          { "id": "p_buckets", "type": "buckets", "x": -6.3, "z": 2.9, "rot": 0, "label": "원료 통" },
+          { "id": "p_cab", "type": "cabinet", "x": 1.4, "z": -4.65, "rot": 0, "label": "서류함" },
+          { "id": "p_box2", "type": "box", "x": 6.4, "z": -4.45, "rot": -90, "label": "포장 상자" },
+          { "id": "p_shelf", "type": "shelf", "x": 6.1, "z": 4.7, "rot": 180, "label": "완제품 선반" },
+          { "id": "p_plant", "type": "plant", "x": 2.3, "z": 4.6, "rot": 0, "label": "화분" }
         ]
       },
       "tasks": [
@@ -54,14 +60,14 @@
         { "id": "t6", "name": "출고 적재", "prop": "p_pallet", "type": "handson", "handson": { "kit": "fac-pallet" }, "minutes": 10, "skill": "체력",
           "desc": "포장된 상자를 팔레트에 차곡차곡 쌓아요. 무거운 상자는 무릎을 굽혀 들어요.",
           "hold": { "seconds": 3, "text": "상자를 팔레트에 쌓는 중..." } },
-        { "id": "t7", "name": "컨베이어 멈춤 대처", "prop": "p_conv", "type": "handson", "handson": { "kit": "fac-conveyor" }, "minutes": 10, "skill": "문제 해결", "appearAt": "10:00", "deadline": "10:40", "announce": "d_conv",
+        { "id": "t7", "name": "컨베이어 멈춤 대처", "prop": "p_conv", "type": "handson", "handson": { "kit": "fac-conveyor" }, "minutes": 10, "skill": "문제 해결", "appearAt": "15:00", "deadline": "15:40", "announce": "d_conv",
           "choice": { "question": "컨베이어 벨트가 갑자기 멈췄어요. 벨트 사이에 상자 모서리가 끼어 있어요.", "options": [
             { "text": "비상정지 버튼을 누른 뒤 상자를 빼고, 반장님께 알린다", "correct": true, "feedback": "기계는 완전히 멈춘 상태에서만 손을 대야 해요. 그리고 원인을 꼭 알려야 해요." },
             { "text": "벨트가 다시 돌아가기 전에 재빨리 손으로 잡아당긴다", "feedback": "기계가 갑자기 움직이면 손이 끼일 수 있어 매우 위험해요." },
             { "text": "내 담당이 아니니 모른 척한다", "feedback": "라인 전체가 멈추면 모두의 일이 늦어져요. 발견한 사람이 알려야 해요." },
             { "text": "발로 차서 빼낸다", "feedback": "기계와 제품이 망가질 수 있고 다칠 수도 있어요." }
           ] } },
-        { "id": "t8", "name": "급한 추가 주문 조립", "prop": "p_bench", "type": "handson", "handson": { "kit": "fac-rush" }, "minutes": 15, "skill": "협업", "appearAt": "11:00", "deadline": "11:45", "announce": "d_rush",
+        { "id": "t8", "name": "급한 추가 주문 조립", "prop": "p_bench", "type": "handson", "handson": { "kit": "fac-rush" }, "minutes": 15, "skill": "협업", "appearAt": "16:00", "deadline": "16:45", "announce": "d_rush",
           "desc": "옆 동료와 역할을 나눠 빠르게 조립해요.",
           "hold": { "seconds": 3.5, "text": "동료와 손발을 맞춰 조립하는 중..." } },
         { "id": "t9", "name": "작업장 정리", "prop": "p_trash", "type": "handson", "handson": { "kit": "fac-cleanup" }, "minutes": 5, "skill": "책임감",
@@ -73,7 +79,7 @@
         { "id": "d_i3", "speaker": "반장님", "text": "노란 느낌표가 떠 있는 곳으로 가서 E키(패드는 업무 버튼)를 누르면 일을 할 수 있어요. 제일 먼저 작업 지시판에서 안전 수칙부터 확인합시다!" },
         { "id": "d_insp", "speaker": "반장님", "text": "잘 봤어요. 불량 하나가 고객에게 가면 회사의 신뢰가 무너진답니다." },
         { "id": "d_conv", "speaker": "반장님", "text": "어이쿠, 컨베이어가 멈췄어요! 빨리 가서 확인해 줄래요? 다치지 않게 조심하고요!" },
-        { "id": "d_rush", "speaker": "반장님", "text": "방금 거래처에서 급한 추가 주문이 들어왔어요. 11시 45분까지 조립을 마쳐야 해요!" },
+        { "id": "d_rush", "speaker": "반장님", "text": "방금 거래처에서 급한 추가 주문이 들어왔어요. 4시 45분까지 조립을 마쳐야 해요!" },
         { "id": "d_o1", "speaker": "반장님", "text": "수고했어요! 오늘 만든 선풍기가 곧 누군가의 집에서 시원한 바람을 내겠죠." },
         { "id": "d_o2", "speaker": "반장님", "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요." }
       ],

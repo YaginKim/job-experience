@@ -6,7 +6,7 @@ const PITCH_MAX = 1.2;
 
 export const isTouch = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
-export function createControls(canvas, camera) {
+export function createControls(canvas, camera, { pitchMax = PITCH_MAX } = {}) {
   const keys = new Set();
   const pad = new Set(); // on-screen buttons held: fwd, back, left, right
   let enabled = true;
@@ -29,7 +29,7 @@ export function createControls(canvas, camera) {
 
   function look(dx, dy) {
     camera.rotation.y -= dx * LOOK;
-    camera.rotation.x = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, camera.rotation.x - dy * LOOK));
+    camera.rotation.x = Math.max(-pitchMax, Math.min(pitchMax, camera.rotation.x - dy * LOOK));
   }
 
   // mouse

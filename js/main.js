@@ -50,13 +50,35 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
 }
 
-export async function play(job, { onExit } = {}) {
+/** The realistic view when the workplace asks for it and the device can draw it; the simple one otherwise. */
+async function openWorld(box, job) {
+  if (job.place.look === 'real') {
+    try {
+      const { createRealWorld, canRunReal } = await import('./world/real/world-real.js');
+      if (canRunReal()) return createRealWorld(box, job);
+    } catch (e) { console.warn('사실적인 화면을 열지 못해 기본 화면으로 열어요', e); box.replaceChildren(); }
+  }
   const { createWorld } = await import('./world/world.js');
+  return createWorld(box, job);
+}
+
+/** Picture quality and camera sway, shown on the pause card when the view has them. */
+function renderViewSettings(world) {
+  const box = $('view-settings'); box.classList.toggle('hidden', !world.settings); if (!world.settings) return;
+  const { quality, sway, level } = world.settings.get();
+  const name = Object.fromEntries(world.settings.levels)[level];
+  box.innerHTML = `<h3>화질${quality === 'auto' ? ` <small>지금은 ${esc(name)}</small>` : ''}</h3><div class="seg">${world.settings.levels.map(([k, n]) => `<button data-q="${k}" class="${k === quality ? 'on' : ''}" aria-pressed="${k === quality}">${n}</button>`).join('')}</div>
+    <h3>보디캠 흔들림</h3><div class="seg">${[[true, '켜기'], [false, '끄기']].map(([v, n]) => `<button data-sway="${v}" class="${v === sway ? 'on' : ''}" aria-pressed="${v === sway}">${n}</button>`).join('')}</div>`;
+  box.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { world.settings.set('quality', b.dataset.q); renderViewSettings(world); }));
+  box.querySelectorAll('[data-sway]').forEach(b => b.addEventListener('click', () => { world.settings.set('sway', b.dataset.sway === 'true'); renderViewSettings(world); }));
+}
+
+export async function play(job, { onExit } = {}) {
   showScreen('game');
   document.activeElement?.blur?.();
   $('pause').classList.add('hidden');
   const game = createGame(job);
-  const world = createWorld($('world'), job);
+  const world = await openWorld($('world'), job);
   const propIds = new Set(job.place.props.map(p => p.id));
   const s = { job, game, world, busy: 0, paused: false, ended: false, raf: 0, last: 0, onExit };
   app.session = s;
@@ -138,14 +160,16 @@ export async function play(job, { onExit } = {}) {
     const tasks = target ? tasksAt(target) : [];
     if (tasks.length) {
       $('prompt-text').textContent = tasks[0].name + (tasks.length > 1 ? ` 외 ${tasks.length - 1}개` : '');
-      $('prompt').classList.remove('hidden');
-    } else $('prompt').classList.add('hidden');
-    $('btn-act').disabled = !tasks.length;
-    $('btn-act').textContent = tasks.length ? tasks[0].name.slice(0, 6) : '업무';
-    s.currentTasks = tasks;
+    }
+    const thing = running ? world.getInteract?.() : null; const extra = thing && (thing.first || !tasks.length) ? thing : null;
+    if (extra) $('prompt-text').textContent = extra.label;
+    $('prompt').classList.toggle('hidden', !tasks.length && !extra);
+    $('btn-act').disabled = !tasks.length && !extra;
+    $('btn-act').textContent = extra ? extra.label : tasks.length ? tasks[0].name.slice(0, 6) : '업무';
+    s.currentTasks = tasks; s.extra = extra;
   }
 
-  function act() { if (s.currentTasks?.length) doTask(s.currentTasks[0]); }
+  function act() { if (s.extra) s.extra.act(); else if (s.currentTasks?.length) doTask(s.currentTasks[0]); }
 
   function checkEnd() { if (!s.ended && !s.busy && isDayOver(game)) endDay(); }
 
@@ -164,7 +188,7 @@ export async function play(job, { onExit } = {}) {
 
   function setPaused(v) {
     if (s.ended) return;
-    s.paused = v; $('pause').classList.toggle('hidden', !v);
+    s.paused = v; $('pause').classList.toggle('hidden', !v); if (v) renderViewSettings(world);
     if (!s.busy) world.controls.setEnabled(!v);
     s.last = performance.now();
   }
@@ -201,6 +225,7 @@ export async function play(job, { onExit } = {}) {
   s.raf = requestAnimationFrame(frame);
   if (!isTouch()) $('click-hint').classList.remove('hidden');
   await busy(() => playLines(job, job.intro));
+  if (world.getInteract && app.session === s) toast('💡 출입문 옆 스위치로 불을 켜고 끌 수 있어요');
   if (app.session !== s) return;
   const first = newlyAppeared(game);
   renderHud();

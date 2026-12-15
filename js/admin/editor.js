@@ -1,6 +1,6 @@
 // Admin editor: jobs, floor plan, tasks, dialogue + voice, job info, GitHub save.
 import { normalizeContent, normalizeJob, validateContent, TASK_TYPES, HANDSON_KITS, TALK_KITS, SEQ_KITS } from '../core/content.js';
-import { PROP_TYPES, PROP_CATEGORIES } from '../world/props.js';
+import { PROP_TYPES, PROP_CATEGORIES, propSize } from '../world/props.js';
 import { FLOOR_STYLES, WALL_STYLES } from '../world/surfaces.js';
 import * as gh from './github.js';
 import * as au from './audio.js';
@@ -167,7 +167,8 @@ function tabPlace(j) {
       ${field('벽 색', input('place.wall', p.wall, { type: 'color' }))}
       ${field('바닥 무늬', styleSelect('place.floorStyle', FLOOR_STYLES, p.floorStyle))}
       ${field('벽 모양', styleSelect('place.wallStyle', WALL_STYLES, p.wallStyle))}
-    </div><p class="hint">무늬는 고른 색을 바탕으로 그려져요. 위쪽 [▶ 미리 플레이]로 바로 확인할 수 있어요.</p></div>
+      ${field('화면 방식', styleSelect('place.look', { '': '기본', real: '사실적 (보호작업장)' }, p.look))}
+    </div>${p.look === 'real' ? '<p class="hint">사실적인 화면은 늦은 오후의 보호작업장 건물로 보여요. 소품을 옮기면 처음 열 때 빛을 다시 계산해서, 잠깐 거칠게 보였다가 또렷해져요. 바닥 무늬와 벽 모양은 기본 화면에서만 쓰여요.</p>' : ''}<p class="hint">무늬는 고른 색을 바탕으로 그려져요. 위쪽 [▶ 미리 플레이]로 바로 확인할 수 있어요.</p></div>
     <div class="panel"><h3>평면도</h3>
       <p class="hint">오른쪽에서 소품을 고른 뒤 평면도를 클릭하면 놓여요. 놓인 소품은 끌어서 옮기고, 클릭해서 이름·방향을 바꿔요. 소품의 굵은 선이 앞면이에요. 노란 소품은 업무가 있는 곳, 파란 원은 시작 위치예요.</p>
       <div class="plan-wrap">
@@ -618,7 +619,7 @@ function setupPlan(j) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const toPx = (x, z) => [pad + (x + P.width / 2) * scale, pad + (z + P.depth / 2) * scale];
   const toWorld = (px, py) => [(px - pad) / scale - P.width / 2, (py - pad) / scale - P.depth / 2];
-  const sizeOf = p => PROP_TYPES[p.type]?.size || [1, 1];
+  const sizeOf = p => propSize(p.type);
   const usedProps = new Set(j.tasks.map(t => t.prop));
 
   function layout() {

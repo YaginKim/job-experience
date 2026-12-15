@@ -2,10 +2,9 @@ import * as THREE from 'three';
 import { buildProp, buildPropAsync, propSize } from './props.js';
 import { createControls } from './controls.js';
 import { floorMaterial, wallMaterial, wallTrim, ceilingMaterial } from './surfaces.js';
+import { footprint, collide, pickTarget } from './walk.js';
 
 const EYE = 1.6;
-const PLAYER_R = 0.3;
-const REACH = 2.3;
 const JUMP_V = 4.2;   // m/s → about 0.7 m high
 const GRAVITY = 12;
 
@@ -17,15 +16,6 @@ function markerTexture() {
   x.fillStyle = '#3d2b00'; x.font = 'bold 84px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 64, 70);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
-}
-
-// rotated footprint (axis-aligned box) of a prop
-function footprint(p) {
-  const [w, d] = propSize(p.type);
-  const r = ((p.rot % 360) + 360) % 360;
-  const swap = (r > 45 && r < 135) || (r > 225 && r < 315);
-  const hw = (swap ? d : w) / 2; const hd = (swap ? w : d) / 2;
-  return { minX: p.x - hw, maxX: p.x + hw, minZ: p.z - hd, maxZ: p.z + hd };
 }
 
 export function createWorld(container, job) {
@@ -126,47 +116,8 @@ export function createWorld(container, job) {
 
   const controls = createControls(renderer.domElement, camera);
 
-  function collide(nx, nz) {
-    nx = Math.max(-W / 2 + PLAYER_R, Math.min(W / 2 - PLAYER_R, nx));
-    nz = Math.max(-D / 2 + PLAYER_R, Math.min(D / 2 - PLAYER_R, nz));
-    for (const c of colliders) {
-      const cx = Math.max(c.minX, Math.min(nx, c.maxX));
-      const cz = Math.max(c.minZ, Math.min(nz, c.maxZ));
-      const dx = nx - cx; const dz = nz - cz;
-      const dist = Math.hypot(dx, dz);
-      if (dist < PLAYER_R) {
-        if (dist > 1e-4) { nx = cx + (dx / dist) * PLAYER_R; nz = cz + (dz / dist) * PLAYER_R; } else {
-          // inside: push out along the shortest axis
-          const pushes = [[c.minX - PLAYER_R, nz], [c.maxX + PLAYER_R, nz], [nx, c.minZ - PLAYER_R], [nx, c.maxZ + PLAYER_R]];
-          pushes.sort((a, b) => Math.hypot(a[0] - nx, a[1] - nz) - Math.hypot(b[0] - nx, b[1] - nz));
-          [nx, nz] = pushes[0];
-        }
-      }
-    }
-    return [nx, nz];
-  }
-
   let activeIds = new Set();
   let target = null;
-
-  function findTarget() {
-    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-    let best = null; let bestScore = Infinity;
-    for (const id of activeIds) {
-      const o = propObjs.get(id); if (!o) continue;
-      const f = footprint(o.prop);
-      const cx = Math.max(f.minX, Math.min(player.x, f.maxX));
-      const cz = Math.max(f.minZ, Math.min(player.z, f.maxZ));
-      const dist = Math.hypot(cx - player.x, cz - player.z);
-      if (dist > REACH) continue;
-      const to = new THREE.Vector3(o.prop.x - player.x, 0, o.prop.z - player.z).normalize();
-      const facing = fwd.dot(to);
-      if (facing < 0.1 && dist > 0.8) continue;
-      const score = dist - facing;
-      if (score < bestScore) { bestScore = score; best = id; }
-    }
-    return best;
-  }
 
   function resize() {
     const w = container.clientWidth; const h = container.clientHeight;
@@ -213,7 +164,7 @@ export function createWorld(container, job) {
     t += dt;
     if (controls.enabled) {
       const mv = controls.movement(dt);
-      const [nx, nz] = collide(player.x + mv.x, player.z + mv.z);
+      const [nx, nz] = collide(player.x + mv.x, player.z + mv.z, W, D, colliders);
       player.x = nx; player.z = nz;
       if (controls.consumeJump() && player.y === 0) player.vy = JUMP_V;
     }
@@ -225,7 +176,7 @@ export function createWorld(container, job) {
     const bob = player.y === 0 ? Math.sin(t * 9) * 0.015 * moving : 0;
     camera.position.set(player.x, EYE + player.y + bob, player.z);
     for (const s of markers.values()) s.position.y = s.userData.baseY + Math.sin(t * 3) * 0.08;
-    target = findTarget();
+    target = pickTarget(job.place.props, activeIds, player.x, player.z, camera.rotation.y);
     if (target) { const p = propObjs.get(target).prop; ring.position.set(p.x, 0.01, p.z); const [w, d] = propSize(p.type); ring.scale.setScalar(Math.max(w, d) / 1.2 + 0.3); ring.visible = true; } else ring.visible = false;
     renderer.render(scene, camera);
   }

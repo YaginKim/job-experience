@@ -1,0 +1,185 @@
+// GLSL for the realistic workshop. Light comes from four places:
+//   lightmap / probes (baked bounces) + live sun with a soft shadow + live reflections + glow.
+
+export const COMMON = /* glsl */`
+uniform vec3 uSunDir, uSunE, uMix, uRoom; uniform float uDay, uLamp, uEnvOn, uTime; uniform vec3 uEye;
+uniform mat4 uShadowM; uniform sampler2D uShadow; uniform vec2 uShadowPx; uniform float uShadowRange;
+uniform sampler2D uNoise, uAtlas; uniform samplerCube uEnv; uniform float uEnvLod; uniform vec3 uEnvPos;
+uniform sampler3D uPR, uPG, uPB;
+const float PI = 3.14159265;
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+vec2 vogel(int i, int n, float a) { float r = sqrt((float(i) + 0.5) / float(n)); float t = float(i) * 2.3999632 + a; return r * vec2(cos(t), sin(t)); }
+
+// Sun disc visibility: blocker search, then a filter as wide as the real penumbra.
+float sunVis(vec3 p, vec3 n) {
+  vec3 s = (uShadowM * vec4(p + n * 0.008, 1.0)).xyz; if (any(lessThan(s.xy, vec2(0.001))) || any(greaterThan(s.xy, vec2(0.999)))) return 0.0;
+  float z = s.z - 0.006 / uShadowRange; float a = ign(gl_FragCoord.xy) * 6.2831; float b = 0.0, c = 0.0;
+  for (int i = 0; i < TAPS / 2; i++) { float d = textureLod(uShadow, s.xy + vogel(i, TAPS / 2, a) * 0.05 * uShadowPx, 0.0).r; if (d < z) { b += d; c += 1.0; } }
+  if (c < 0.5) return 1.0;
+  float w = clamp((z - b / c) * uShadowRange * 0.0062, 2.0 / (float(textureSize(uShadow, 0).x) * uShadowPx.x), 0.06); float v = 0.0;
+  for (int i = 0; i < TAPS; i++) v += step(z, textureLod(uShadow, s.xy + vogel(i, TAPS, a) * w * uShadowPx, 0.0).r);
+  return v / float(TAPS);
+}
+vec3 probeE(vec3 p, vec3 n) {
+  vec3 g = (p - vec3(-uRoom.x * 0.5 + 0.06, 0.06, -uRoom.z * 0.5 + 0.06)) / vec3(uRoom.x - 0.12, uRoom.y - 0.18, uRoom.z - 0.12);
+  vec3 sz = vec3(textureSize(uPR, 0)); g = (clamp(g, 0.0, 1.0) * (sz - 1.0) + 0.5) / sz; vec4 b = vec4(1.0, n);
+  return max(vec3(dot(texture(uPR, g), b), dot(texture(uPG, g), b), dot(texture(uPB, g), b)), vec3(0.0));
+}
+vec3 envSample(vec3 p, vec3 r, float rough) { // the room captured once from the middle, corrected for where we stand
+  vec3 hi = vec3(uRoom.x * 0.5, uRoom.y, uRoom.z * 0.5), lo = vec3(-uRoom.x * 0.5, 0.0, -uRoom.z * 0.5); vec3 q = max((hi - p) / r, (lo - p) / r); float t = min(min(abs(q.x), abs(q.y)), abs(q.z));
+  return textureLod(uEnv, p + r * t - uEnvPos, clamp(sqrt(rough) * 1.1, 0.0, 1.0) * uEnvLod).rgb * uEnvOn;
+}
+vec2 envBRDF(float r, float nv) { vec4 q = r * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04); float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; return vec2(-1.04, 1.04) * a + q.zw; }
+vec3 ggx(vec3 n, vec3 v, vec3 l, float rough, vec3 f0) {
+  vec3 h = normalize(v + l); float a = max(rough * rough, 0.004); float nl = max(dot(n, l), 0.0), nv = max(dot(n, v), 0.001), nh = max(dot(n, h), 0.0), vh = max(dot(v, h), 0.0);
+  float d = nh * nh * (a * a - 1.0) + 1.0; d = a * a / (PI * d * d); float k = a * 0.5; float g = 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)); return (f0 + (1.0 - f0) * pow(1.0 - vh, 5.0)) * min(d, 400.0) * g * nl;
+}
+vec3 bump(vec3 n, vec3 p, float h, float k) { // normal from any height value, via screen derivatives
+  vec3 sx = dFdx(p), sy = dFdy(p); vec3 r1 = cross(sy, n), r2 = cross(n, sx); float d = dot(sx, r1); vec3 g = sign(d) * (dFdx(h) * r1 + dFdy(h) * r2);
+  float fade = 1.0 / (1.0 + 60.0 * length(sx + sy)); return normalize(abs(d) * n - g * k * fade + n * 1e-9);
+}
+vec3 skyCol(vec3 d) {
+  float s = max(dot(d, uSunDir), 0.0); float t = pow(min(1.0, max(d.y, 0.0) * 1.7), 0.6); vec3 c = mix(vec3(1.75, 1.42, 1.05), vec3(0.42, 0.68, 1.15), t) + (pow(s, 6.0) * 1.5 + pow(s, 64.0) * 5.0) * vec3(1.0, 0.72, 0.4);
+  return c;
+}
+`;
+
+export const VERT = /* glsl */`
+attribute vec3 aCol, aMat; attribute float aAo;
+#ifdef LIGHTMAP
+attribute vec2 aLm; varying vec2 vLm; varying vec3 vFlat;
+#endif
+varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+void main() { vP = position; vN = normal; vCol = aCol; vMat = aMat; vUv = uv; vAo = aAo;
+#ifdef LIGHTMAP
+  vLm = aLm;
+#endif
+  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
+`;
+
+export const FRAG = /* glsl */`
+varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+#ifdef LIGHTMAP
+varying vec2 vLm; uniform highp sampler2DArray uLM; uniform vec3 uFlatN;
+uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uReflOn, uReflLod; uniform vec4 uLines[4];
+#endif
+${COMMON}
+void main() {
+  vec3 p = vP, n = normalize(vN), v = normalize(uEye - p); float nvd = dot(n, v);
+  vec3 alb = vCol; float rough = vMat.y, metal = vMat.z, ao = vAo; int t = int(vMat.x + 0.5); vec3 glow = vec3(0.0); float f0 = 0.04;
+  vec2 q = abs(n.y) > 0.6 ? p.xz : (abs(n.x) > abs(n.z) ? p.zy : p.xy); float dist = length(uEye - p);
+  vec4 n1 = texture2D(uNoise, q * 0.37 + 0.13), n2 = texture2D(uNoise, q * 1.9), n3 = texture2D(uNoise, q * 7.3);
+  if (t == 0) { // powder coat: faint orange peel, grime low down, chips on edges
+    n = bump(n, p, n3.r * 0.00025, 1.0); rough = clamp(rough + (n2.g - 0.5) * 0.14, 0.06, 1.0); alb *= 0.93 + 0.12 * n1.g; float low = smoothstep(0.35, 0.0, p.y) * smoothstep(0.35, 0.75, n2.b); alb = mix(alb, vec3(0.10, 0.09, 0.075), low * 0.35);
+    float chip = smoothstep(0.86, 0.95, n2.g * 0.55 + (1.0 - ao) * 0.1 + n3.g * 0.45); alb = mix(alb, vec3(0.20, 0.15, 0.11), chip * 0.5);
+  } else if (t == 1) { // cardboard: flutes, fibres, scuffs
+    float fl = sin((abs(n.y) > 0.6 ? p.x : p.y * 0.0 + (abs(n.x) > abs(n.z) ? p.z : p.x)) * 1250.0) * exp(-dist * 1.3); alb *= 0.90 + 0.10 * n1.b + 0.12 * n3.r + fl * 0.02; n = bump(n, p, n2.g * 0.0012 + n3.r * 0.0002, 1.0); alb = mix(alb, alb * 1.18, n2.a * 0.5); rough = 0.9;
+  } else if (t == 2) { // wood: grain runs along the longer side
+    float w = texture2D(uNoise, vUv * vec2(0.55, 9.0) + n1.bg * 0.06 + floor(vP.xz * 3.0) * 0.17).g; float f = texture2D(uNoise, vUv * vec2(2.5, 42.0)).r; alb *= 0.62 + 0.55 * w + 0.16 * f; n = bump(n, p, f * 0.0006 + w * 0.0006, 1.0); rough = clamp(0.62 + 0.3 * w, 0.0, 1.0);
+  } else if (t == 3) { rough = clamp(rough + (n2.g - 0.5) * 0.22 + n2.a * 0.15, 0.08, 1.0); alb *= 0.86 + 0.2 * n1.g; n = bump(n, p, n3.r * 0.00015 + n2.a * 0.0001, 1.0); }
+  else if (t == 4) { alb *= 0.8 + 0.5 * n2.g; alb = mix(alb, vec3(0.16, 0.15, 0.13), smoothstep(0.5, 0.9, n1.b) * 0.22); n = bump(n, p, n3.r * 0.0006, 1.0); rough = clamp(rough + n2.g * 0.2, 0.0, 1.0); }
+  else if (t == 5) { glow = vec3(15.0, 14.3, 12.6) * uLamp; alb = vec3(0.78); }
+  else if (t == 6) { vec3 a = texture2D(uAtlas, vUv).rgb; alb = a * a * (a * 0.305 + 0.695) * (0.94 + 0.1 * n2.g); if (metal > 0.5) { glow = alb * 0.75; metal = 0.0; } }
+  else if (t == 7) { float w = sin(p.x * 2100.0) * sin((p.y + p.z) * 2100.0) * exp(-dist * 2.0); alb *= 0.85 + 0.3 * n3.r + 0.25 * w; f0 = 0.02; n = bump(n, p, n2.g * 0.002, 1.0); }
+  else if (t == 8) { glow = alb * 1.3; }
+#ifdef LIGHTMAP
+  else if (t == 9) { // ivory panel: joints with screws, scuffs where trolleys pass
+    float u = abs(uFlatN.x) > 0.5 ? p.z + uRoom.z * 0.5 : p.x + uRoom.x * 0.5; float j = abs(fract(u) - 0.5) - 0.5; float fw = fwidth(u); float seam = 1.0 - smoothstep(0.0025, 0.0025 + max(fw, 0.0008), abs(j)); alb *= 1.0 - 0.55 * seam * clamp(0.004 / max(fw, 0.0005), 0.0, 1.0);
+    vec2 sc = vec2((abs(j) - 0.03) , abs(fract(p.y / 0.6) - 0.5) * 0.6); float d = length(sc); if (dist < 5.0) { float s = 1.0 - smoothstep(0.005, 0.0068, d); alb = mix(alb, vec3(0.45, 0.43, 0.38), s * 0.8); ao *= 1.0 - 0.5 * (smoothstep(0.013, 0.006, d) - s); }
+    alb *= 0.975 + 0.035 * n1.b + 0.015 * n2.g; float low = smoothstep(1.0, 0.05, p.y); alb *= 1.0 - low * 0.10 * smoothstep(0.4, 0.8, n1.g * 0.6 + n2.b * 0.4); alb = mix(alb, vec3(0.20, 0.18, 0.15), n2.a * low * 0.30 + smoothstep(0.3, 0.12, p.y) * 0.10 * n2.b);
+    rough = clamp(0.34 + 0.2 * n2.g + low * 0.12, 0.05, 1.0); n = bump(n, p, n2.r * 0.0003 + n1.g * 0.0015, 1.0);
+  } else if (t == 10) { alb *= 0.92 + 0.12 * n1.b; float u = p.x; float fw = fwidth(u); float j = abs(fract(u) - 0.5) - 0.5; alb *= 1.0 - 0.4 * (1.0 - smoothstep(0.003, 0.003 + fw, abs(j))) * clamp(0.005 / max(fw, 0.0005), 0.0, 1.0); rough = 0.5; }
+  else if (t == 11) { // sealed concrete, walked on for years
+    float cl = texture2D(uNoise, q * 0.083 + 0.4).b * 0.6 + n1.b * 0.4; alb *= 0.84 + 0.28 * cl + 0.08 * (n2.g - 0.5) + 0.12 * (n3.r - 0.5);
+    float tr = texture2D(uNoise, vec2(q.x * 0.21 + n1.g * 0.1, q.y * 0.9)).a; alb = mix(alb, alb * 0.72, tr * 0.5 + n2.a * 0.35); rough = clamp(0.17 + 0.30 * smoothstep(0.35, 0.8, cl) + 0.16 * n2.g + n2.a * 0.2 + 0.1 * n3.r, 0.08, 0.9);
+    vec2 g = abs(fract((q + vec2(uRoom.x * 0.5, uRoom.z * 0.5)) / 3.5 + 0.5) - 0.5) * 3.5; vec2 fw = fwidth(q); vec2 e = 1.0 - smoothstep(vec2(0.0025), vec2(0.0025) + fw, g); float jt = max(e.x * min(1.0, 0.005 / fw.x), e.y * min(1.0, 0.005 / fw.y)); alb *= 1.0 - 0.6 * jt;
+    for (int i = 0; i < 4; i++) { vec4 L = uLines[i]; if (L.z <= L.x) continue; vec2 c = (L.xy + L.zw) * 0.5, h = (L.zw - L.xy) * 0.5; vec2 d2 = abs(q - c) - h; float d = abs(length(max(d2, 0.0)) + min(max(d2.x, d2.y), 0.0)); float on = 1.0 - smoothstep(0.029, 0.029 + fwidth(d), d); float worn = smoothstep(0.92, 0.62, n2.g * 0.5 + n3.g * 0.3 + tr * 0.6); vec3 y = vec3(0.80, 0.50, 0.03); alb = mix(alb, y * (0.8 + 0.3 * n1.g), on * worn * 0.92); rough = mix(rough, 0.42, on * worn); }
+    n = bump(n, p, n1.b * 0.004 + n2.g * 0.0005 + n3.r * 0.00008, 1.0);
+  }
+#endif
+  if (dot(n, v) < 0.02) n = normalize(n + v * (0.02 - dot(n, v)));
+  vec3 sunL = vec3(0.0); float nl = dot(normalize(vN), uSunDir); float vis = 0.0; if (nl > 0.0 && uDay > 0.003) vis = sunVis(p, normalize(vN)); float snl = max(dot(n, uSunDir), 0.0);
+  vec3 E;
+#ifdef LIGHTMAP
+  E = texture(uLM, vec3(vLm, 0.0)).rgb * uMix.x + texture(uLM, vec3(vLm, 1.0)).rgb * uMix.y + texture(uLM, vec3(vLm, 2.0)).rgb * uMix.z;
+  vec3 c0 = p + uFlatN * 0.3; vec3 r0 = probeE(c0, n), r1 = probeE(c0, uFlatN); E *= clamp(r0 / max(r1, vec3(1e-4)), 0.55, 1.5) * (t == 9 ? ao : 1.0);
+#else
+  E = probeE(p + n * 0.12, n) * ao;
+#endif
+  vec3 sun = uSunE / PI * vis; vec3 F0 = mix(vec3(f0), alb, metal); vec3 dif = alb * (1.0 - metal);
+  vec3 col = dif * (E + sun * snl) + ggx(n, v, uSunDir, rough, F0) * uSunE * vis * (t == 5 ? 0.0 : 1.0);
+  float nv = clamp(dot(n, v), 0.0, 1.0); vec2 br = envBRDF(rough, nv); vec3 r = reflect(-v, n); vec3 spec;
+  float lum = dot(E, vec3(0.333));
+#ifdef LIGHTMAP
+  if (t == 11 && uReflOn > 0.5) { // what the floor mirrors, blurred by its roughness
+    vec4 c = uReflM * vec4(p.x, 0.0, p.z, 1.0); vec2 uv = c.xy / c.w; vec2 o = (n.xz) * vec2(0.10, 0.22) / (0.35 + dist * 0.12); float bl = rough * rough * 0.30 / (0.6 + 0.10 * dist); float a = ign(gl_FragCoord.xy) * 6.2831; vec3 s = vec3(0.0); float lod = clamp(log2(1.0 + bl * 420.0), 0.0, uReflLod);
+    for (int i = 0; i < REFL; i++) { vec2 k = vogel(i, REFL, a) * bl * vec2(0.45, 1.5); s += textureLod(uRefl, clamp(uv + o + k, 0.002, 0.998), lod).rgb; } spec = s / float(REFL);
+  } else
+#endif
+  { spec = envSample(p, r, rough); float el = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); spec *= clamp(lum * 1.3 / max(el, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); }
+  col += spec * (F0 * br.x + br.y) + glow;
+  gl_FragColor = vec4(min(col, vec3(40.0)), 1.0);
+}
+`;
+
+export const SKY_VERT = /* glsl */`varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position * 50.0, 1.0); gl_Position = p.xyww; }`;
+export const SKY_FRAG = /* glsl */`varying vec3 vD;
+${COMMON}
+float fb(float x, float s) { return texture2D(uNoise, vec2(x * s, s * 0.31)).b * 0.6 + texture2D(uNoise, vec2(x * s * 3.1, s * 0.77)).g * 0.28 + texture2D(uNoise, vec2(x * s * 11.0, s * 0.2)).g * 0.12; }
+void main() {
+  vec3 d = normalize(vD); vec3 c = skyCol(d); float s = max(dot(d, uSunDir), 0.0);
+  if (d.y > 0.0) { vec2 u = d.xz / (d.y + 0.16); float cl = texture2D(uNoise, u * 0.055 + uTime * 0.0004).b * 0.65 + texture2D(uNoise, u * 0.21).g * 0.35; cl = smoothstep(0.54, 0.86, cl) * smoothstep(0.02, 0.2, d.y); c = mix(c, vec3(2.3, 1.9, 1.5) + pow(s, 8.0) * vec3(4.0, 2.6, 1.4), cl * 0.62); }
+  c += smoothstep(0.99985, 0.99996, s) * vec3(900.0, 640.0, 360.0) + pow(s, 900.0) * vec3(22.0, 15.0, 8.0);
+  float az = atan(d.z, d.x); float el = d.y; vec3 haze = skyCol(normalize(vec3(d.x, 0.02, d.z)));
+  float h1 = 0.052 + 0.085 * fb(az, 0.16); float h2 = 0.030 + 0.062 * fb(az + 2.0, 0.29); float tr = 0.012 + 0.030 * fb(az + 5.0, 0.9) + 0.012 * texture2D(uNoise, vec2(az * 9.0, 0.3)).r;
+  float aa = fwidth(el) + 0.0004;
+  c = mix(c, mix(vec3(0.20, 0.23, 0.26), haze, 0.62), smoothstep(h1 + aa, h1 - aa, el)); c = mix(c, mix(vec3(0.15, 0.17, 0.14), haze, 0.36), smoothstep(h2 + aa, h2 - aa, el));
+  vec3 tc = mix(vec3(0.10, 0.11, 0.05), haze, 0.13) * (0.6 + 0.8 * texture2D(uNoise, vec2(az * 7.0, el * 9.0)).g); c = mix(c, tc, smoothstep(tr + aa, tr - aa, el));
+  gl_FragColor = vec4(c * uDay * 0.6, 1.0);
+}`;
+export const OUT_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+${COMMON}
+void main() { vec3 n = normalize(vN); bool leaf = abs(vMat.x - 2.0) < 0.5; if (leaf) { float h = texture2D(uNoise, vP.zy * 0.83 + vP.x * 0.31).r * 0.55 + texture2D(uNoise, vP.xy * 1.9 + vP.z * 0.7).g * 0.45; float e = abs(dot(n, normalize(uEye - vP))); if (h > 0.36 + 0.36 * e) discard; } float nl = max(dot(n, uSunDir), 0.0); if (leaf) nl = nl * 0.28 + 0.14 + 0.35 * pow(max(dot(normalize(vP - uEye), uSunDir), 0.0), 3.0) + 0.06; vec4 a = texture2D(uNoise, vP.xz * 0.11), b = texture2D(uNoise, vP.xz * 0.9 + vP.y); vec3 alb = vCol; if (n.y > 0.9 && vMat.x < 0.5) { alb *= 0.75 + 0.3 * a.b + 0.25 * b.g; }
+  else alb *= 0.9 + 0.2 * b.g; if (abs(vMat.x - 2.0) < 0.5) alb *= 0.55 + 0.9 * texture2D(uNoise, vP.zy * 1.7 + vP.x).g;
+  vec3 c = alb * (uSunE / max(uDay, 1e-3) / PI * nl * 0.92 + vec3(0.62, 0.72, 0.92) * (0.6 + 0.4 * n.y)); vec3 v = normalize(uEye - vP); c += ggx(n, v, uSunDir, 0.5, vec3(0.04)) * uSunE / max(uDay, 1e-3) * 0.6; float d = length(uEye - vP); c = mix(c, skyCol(normalize(vec3(-v.x, 0.03, -v.z))), 1.0 - exp(-d * 0.0042)); gl_FragColor = vec4(c * uDay * 0.6, 1.0); }`;
+export const SKIRT_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+${COMMON}
+void main() { vec3 p = vec3(clamp(vP.x, -uRoom.x * 0.5, uRoom.x * 0.5), 0.3, clamp(vP.z, -uRoom.z * 0.5, uRoom.z * 0.5)); gl_FragColor = vec4(vec3(0.62, 0.58, 0.48) * probeE(p, normalize(-p * vec3(1.0, 0.0, 1.0))), 1.0); }`;
+export const GLASS_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+${COMMON}
+void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.0) n = -n; float f = 0.04 + 0.96 * pow(1.0 - abs(dot(n, v)), 5.0); vec2 q = vP.zy + vP.xy; float dirt = smoothstep(0.45, 0.95, texture2D(uNoise, q * 0.8).g * 0.5 + texture2D(uNoise, q * 3.0).b * 0.5) * 0.6 + texture2D(uNoise, q * vec2(4.0, 0.6)).a * 0.4; float fw = pow(max(dot(-v, uSunDir), 0.0), 6.0);
+  vec3 c = envSample(vP, reflect(-v, n), 0.02) * f * 1.6 + uSunE * dirt * (0.005 + 0.025 * fw); gl_FragColor = vec4(c, clamp(f + dirt * 0.10 + 0.05, 0.0, 1.0)); }`;
+export const DUST_VERT = /* glsl */`attribute float aSeed; varying float vA; uniform float uPx;
+${COMMON.replace(/gl_FragCoord\.xy/g, 'vec2(0.0)').replace(/vec3 bump[\s\S]*?\n}\n/, '')}
+void main() { vec3 p = position; float t = uTime * 0.05; p += vec3(sin(t * 1.3 + aSeed * 40.0), sin(t + aSeed * 71.0) * 0.6, cos(t * 0.9 + aSeed * 23.0)) * 0.35; vec3 s = (uShadowM * vec4(p, 1.0)).xyz; float lit = step(s.z - 0.004, textureLod(uShadow, s.xy, 0.0).r); vec4 m = viewMatrix * vec4(p, 1.0); vec3 d = normalize(p - uEye); float ph = 0.12 + pow(max(dot(d, uSunDir), 0.0), 5.0) * 1.8; float z = -m.z; vA = lit * ph * smoothstep(0.25, 0.8, z) * (0.4 + aSeed) * min(1.0, 2.2 / z); gl_Position = projectionMatrix * m; gl_PointSize = clamp(uPx * (0.0016 + 0.002 * aSeed) / z, 1.0, 7.0); }`;
+export const DUST_FRAG = /* glsl */`varying float vA; uniform vec3 uSunE; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(uSunE * vA * smoothstep(1.0, 0.2, d) * 0.22, 1.0); }`;
+
+// ---------------------------------------------------------------- screen passes
+export const QUAD_VERT = /* glsl */`varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+/** Sunbeams: walks each view ray and asks the shadow map whether the sun reaches that bit of air. */
+export const BEAM_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uDepth; uniform mat4 uInvVP;
+${COMMON}
+void main() { float z = texture2D(uDepth, vUv).r; vec4 w = uInvVP * vec4(vec3(vUv, z) * 2.0 - 1.0, 1.0); vec3 e = w.xyz / w.w; vec3 d = e - uEye; float L = length(d); d /= L; vec3 hi = vec3(uRoom.x * 0.5, uRoom.y, uRoom.z * 0.5), lo = vec3(-uRoom.x * 0.5, 0.0, -uRoom.z * 0.5); vec3 q = max((hi - uEye) / d, (lo - uEye) / d); L = min(L, min(min(q.x, q.y), q.z)); float st = L / float(STEPS); float a = ign(gl_FragCoord.xy); float s = 0.0;
+  for (int i = 0; i < STEPS; i++) { vec3 p = uEye + d * st * (float(i) + a); vec3 c = (uShadowM * vec4(p, 1.0)).xyz; float den = 0.75 + 0.5 * texture2D(uNoise, p.xz * 0.12 + vec2(p.y * 0.2 + uTime * 0.003, uTime * 0.002)).b; s += step(c.z - 0.002, textureLod(uShadow, c.xy, 0.0).r) * den; }
+  float mu = dot(d, uSunDir); float g = 0.62; float ph = (1.0 - g * g) / (4.0 * PI * pow(1.0 + g * g - 2.0 * g * mu, 1.5)); gl_FragColor = vec4(uSunE * s * st * ph * 0.016, 1.0); }`;
+
+export const DOWN_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uSrc; uniform vec2 uPx; uniform float uFirst; vec3 g(vec2 o) { vec3 c = texture2D(uSrc, vUv + o * uPx).rgb; if (uFirst > 0.5) c = min(c, vec3(60.0)) / (1.0 + 0.02 * max(c.r, max(c.g, c.b))); return c; }
+void main() { vec3 c = g(vec2(0.0)) * 0.25; c += (g(vec2(-1.0, -1.0)) + g(vec2(1.0, -1.0)) + g(vec2(-1.0, 1.0)) + g(vec2(1.0, 1.0))) * 0.125; c += (g(vec2(-2.0, 0.0)) + g(vec2(2.0, 0.0)) + g(vec2(0.0, 2.0)) + g(vec2(0.0, -2.0))) * 0.0625; gl_FragColor = vec4(c, 1.0); }`;
+export const UP_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uSrc, uBase; uniform vec2 uPx; uniform float uK; void main() { vec3 c = vec3(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) c += texture2D(uSrc, vUv + vec2(float(x), float(y)) * uPx).rgb * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0); gl_FragColor = vec4(mix(texture2D(uBase, vUv).rgb, c / 16.0, uK), 1.0); }`;
+/** Scene brightness (log average, centre-weighted) → slowly adapting exposure, like a camera. */
+export const ADAPT_FRAG = /* glsl */`uniform sampler2D uSrc, uOld; uniform float uDt, uFresh; void main() { float s = 0.0, w = 0.0; for (int y = 0; y < 12; y++) for (int x = 0; x < 16; x++) { vec2 u = (vec2(float(x), float(y)) + 0.5) / vec2(16.0, 12.0); float k = 0.35 + exp(-dot(u - 0.5, u - 0.5) * 7.0); vec3 c = texture2D(uSrc, u).rgb; s += log(clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.004, 9.0)) * k; w += k; } float l = s / w; float o = texture2D(uOld, vec2(0.5)).r; float sp = l > o ? 2.6 : 1.3; gl_FragColor = vec4(uFresh > 0.5 ? l : mix(o, l, 1.0 - exp(-uDt * sp))); }`;
+export const FINAL_FRAG = /* glsl */`varying vec2 vUv; uniform sampler2D uSrc, uBloom, uBeam, uAdapt; uniform float uTime, uLens, uAspect, uBeamOn, uKey; uniform vec2 uPx;
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+vec3 aces(vec3 c) { c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * c; vec3 a = c * (c + 0.0245786) - 0.000090537, b = c * (0.983729 * c + 0.4329510) + 0.238081; c = a / b; return clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0); }
+vec2 lens(vec2 u, float k) { vec2 c = (u - 0.5) * vec2(uAspect, 1.0); float r = dot(c, c) / (0.25 * (uAspect * uAspect + 1.0)); return (c * (1.0 + k * r) / (1.0 + k)) / vec2(uAspect, 1.0) + 0.5; }
+void main() { float k = 0.085 * uLens; vec2 u = lens(vUv, k); vec2 ur = lens(vUv, k * 1.018), ub = lens(vUv, k * 0.982);
+  vec3 c = vec3(texture2D(uSrc, ur).r, texture2D(uSrc, u).g, texture2D(uSrc, ub).b); vec3 s0 = texture2D(uSrc, u + vec2(uPx.x, 0.0) * 1.5).rgb, s1 = texture2D(uSrc, u - vec2(uPx.x, 0.0) * 1.5).rgb, s2 = texture2D(uSrc, u + vec2(0.0, uPx.y) * 1.5).rgb, s3 = texture2D(uSrc, u - vec2(0.0, uPx.y) * 1.5).rgb; vec3 bl = (s0 + s1 + s2 + s3) * 0.25; c = min(c, max(max(s0, s1), max(s2, s3)) * 1.35 + 0.02); // no lone sparkling pixels
+  vec3 sh = c - bl; c += clamp(sh, -0.25 * bl, 0.25 * bl) * 0.35;
+  if (uBeamOn > 0.5) { vec3 b = vec3(0.0); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) b += texture2D(uBeam, u + vec2(float(x), float(y)) * uPx * 2.2).rgb; c += b / 9.0; }
+  c = mix(c, texture2D(uBloom, u).rgb, 0.055); float l = texture2D(uAdapt, vec2(0.5)).r; float ex = uKey * exp(-l * 0.72); c *= ex;
+  vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0); c *= mix(1.0, 1.0 / pow(1.0 + dot(q, q) * 0.55, 2.0), 0.35 + 0.45 * uLens); c = aces(c * 1.25);
+  c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); float g = ign(gl_FragCoord.xy + fract(uTime * 7.13) * vec2(173.0, 91.0)) + ign(gl_FragCoord.yx + fract(uTime * 5.7) * 211.0) - 1.0; c += g * (0.012 + 0.018 * uLens * (1.0 - dot(c, vec3(0.333)))); gl_FragColor = vec4(c, 1.0); }`;
+/** Task markers and the floor ring are drawn at a steady brightness whatever the exposure. */
+export const MARK_VERT = /* glsl */`varying vec2 vUv; uniform float uBill; uniform sampler2D uAdapt; uniform float uKey; varying float vK; void main() { vUv = uv; vK = exp(textureLod(uAdapt, vec2(0.5), 0.0).r * 0.72) / uKey; vec4 m = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec2 s = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz)); if (uBill > 0.5) m.xy += position.xy * s; else m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; }`;
+export const MARK_FRAG = /* glsl */`varying vec2 vUv; varying float vK; uniform sampler2D uMap; uniform float uUseMap; uniform vec4 uTint; void main() { vec4 c = uUseMap > 0.5 ? texture2D(uMap, vUv) : uTint; c.rgb = pow(c.rgb, vec3(2.2)); gl_FragColor = vec4(c.rgb * vK * 0.85, c.a); }`;

@@ -313,3 +313,11 @@ body.touch .prompt { bottom: 250px; font-size: 15px; }
   #handson .hs-hint { padding: 8px 14px; bottom: 8px; font-size: 15px; }
   #handson .hs-title { display: none; }
 }
+
+/* 사실적인 화면의 화질 설정 (멈춤 카드) */
+.view-settings { display: grid; gap: 8px; margin: 0 0 14px; text-align: left; }
+.view-settings h3 { margin: 6px 0 0; font-size: 14px; }
+.view-settings small { font-weight: 500; color: var(--muted); }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #f1ece1; }
+.seg button { flex: 1; padding: 9px 4px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(40, 30, 10, .18); }
