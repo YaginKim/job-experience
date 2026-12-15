@@ -19,7 +19,13 @@ createServer(async (req, res) => {
       file = idx;
     }
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const head = { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''); // seeking in music needs this, as on GitHub Pages
+    if (range && +range[1] < body.length) {
+      const from = +range[1]; const to = Math.min(body.length - 1, range[2] ? +range[2] : body.length - 1);
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${from}-${to}/${body.length}` }); res.end(body.subarray(from, to + 1)); return;
+    }
+    res.writeHead(200, head);
     res.end(body);
   } catch {
     res.writeHead(404).end('not found');

@@ -2,6 +2,8 @@
 // with an order sheet pinned top-left and a hint panel at the bottom. Each scene lives in
 // ./kits/<id>.js and exports `run(stage)`, which resolves with { quality, lines } when done.
 
+import { envBus } from '../core/volume.js';
+
 export const W = 1600;
 export const H = 900;
 export const NS = 'http://www.w3.org/2000/svg';
@@ -52,7 +54,7 @@ function beep(freq, ms, type = 'sine', vol = 0.12, slide = 0) {
   o.type = type; o.frequency.setValueAtTime(freq, a.currentTime);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), a.currentTime + ms / 1000);
   g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + ms / 1000);
-  o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + ms / 1000 + 0.02);
+  o.connect(g).connect(envBus(a)); o.start(); o.stop(a.currentTime + ms / 1000 + 0.02);
 }
 function noise(vol = 0.06, freq = 900) {
   const a = ctx(); if (!a) return { stop() {} };
@@ -61,7 +63,7 @@ function noise(vol = 0.06, freq = 900) {
   const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
   const g = a.createGain(); g.gain.value = vol;
-  src.connect(f).connect(g).connect(a.destination); src.start();
+  src.connect(f).connect(g).connect(envBus(a)); src.start();
   return { stop() { try { g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.15); src.stop(a.currentTime + 0.2); } catch { /* already stopped */ } } };
 }
 export const sfx = {

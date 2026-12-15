@@ -1,6 +1,20 @@
 {
   "version": 1,
   "title": "오늘 하루, 직업 체험",
+  "music": {
+    "tracks": [
+      { "id": "carousel-chords", "name": "Carousel Chords", "by": "letsrwk", "file": "audio/bgm/carousel-chords.mp3" },
+      { "id": "dream-time", "name": "꿈 꾸는 시간", "by": "Tamsoo52", "file": "audio/bgm/dream-time.mp3" },
+      { "id": "confused-crush", "name": "Confused Crush", "by": "letsrwk", "file": "audio/bgm/confused-crush.mp3" },
+      { "id": "half-time-pocket", "name": "Half-Time Pocket", "by": "letsrwk", "file": "audio/bgm/half-time-pocket.mp3" },
+      { "id": "no-umbrella", "name": "아 우산 안 가지고 왔네", "by": "Tamsoo52", "file": "audio/bgm/no-umbrella.mp3" },
+      { "id": "messssss", "name": "MESSSSS", "by": "Tamsoo52", "file": "audio/bgm/messssss.mp3" },
+      { "id": "haircut-time", "name": "Haircut Time", "by": "Tamsoo52", "file": "audio/bgm/haircut-time.mp3" },
+      { "id": "end-credits-piano", "name": "End Credits Piano", "by": "letsrwk", "file": "audio/bgm/end-credits-piano.mp3" }
+    ],
+    "select": ["carousel-chords"],
+    "report": ["end-credits-piano"]
+  },
   "jobs": [
     {
       "id": "assembly",
@@ -85,6 +99,7 @@
       ],
       "intro": ["d_i1", "d_i2", "d_i3"],
       "outro": ["d_o1", "d_o2"],
+      "bgm": ["dream-time"],
       "competencies": ["안전 의식", "꼼꼼함", "체력", "협업", "문제 해결"],
       "info": {
         "does": "설계도와 작업 지시에 따라 부품을 조립하고, 검사·포장해 제품을 완성해요. 전자제품, 자동차, 가구 등 다양한 분야가 있어요.",
@@ -172,6 +187,7 @@
       ],
       "intro": ["d_i1", "d_i2", "d_i3"],
       "outro": ["d_o1", "d_o2"],
+      "bgm": ["confused-crush", "half-time-pocket"],
       "competencies": ["친절함", "소통", "위생 관리", "손재주", "체력"],
       "info": {
         "does": "커피와 음료를 만들고 손님을 맞이해요. 매장 위생, 재고 관리, 디저트 진열까지 맡아요.",
@@ -258,6 +274,7 @@
       ],
       "intro": ["d_i1", "d_i2", "d_i3"],
       "outro": ["d_o1", "d_o2"],
+      "bgm": ["no-umbrella"],
       "competencies": ["정보 탐색", "꼼꼼함", "소통", "봉사 정신"],
       "info": {
         "does": "책과 자료를 모으고 정리해서, 이용자가 필요한 정보를 찾도록 도와요. 독서 행사와 프로그램도 기획해요.",
@@ -347,6 +364,7 @@
       ],
       "intro": ["d_i1", "d_i2", "d_i3"],
       "outro": ["d_o1", "d_o2"],
+      "bgm": ["messssss"],
       "competencies": ["꼼꼼함", "의사소통", "개인정보 보호", "책임감"],
       "info": {
         "does": "학교의 문서, 예산, 시설, 민원 업무를 처리해서 선생님과 학생이 교육 활동에 집중할 수 있게 도와요.",
@@ -435,6 +453,7 @@
       ],
       "intro": ["d_i1", "d_i2", "d_i3"],
       "outro": ["d_o1", "d_o2"],
+      "bgm": ["haircut-time"],
       "competencies": ["위생 관리", "체력", "협동심", "안전 의식", "친절함"],
       "info": {
         "does": "식재료를 손질하고 조리를 도우며, 배식과 세척, 급식실 위생 관리를 맡아요.",

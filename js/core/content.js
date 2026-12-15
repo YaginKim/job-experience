@@ -121,18 +121,37 @@ export function normalizeJob(j) {
     dialogue: (j.dialogue || []).map((d, i) => ({ id: d.id || `d${i + 1}`, speaker: d.speaker || '', text: d.text || '', audio: d.audio || '' })),
     intro: j.intro || [],
     outro: j.outro || [],
+    bgm: (j.bgm || []).map(String),
     competencies: j.competencies || [],
     info: { does: '', path: '', related: '', ...(j.info || {}) },
     reflection: j.reflection && j.reflection.length ? j.reflection : [...DEFAULT_REFLECTION],
   };
 }
 
+// Background music: the list of files, and which of them each screen plays (a workplace keeps its own in job.bgm).
+export const BGM_SCREENS = { select: '첫 화면', report: '결과 화면' };
+
+function normalizeMusic(m) {
+  const tracks = (m?.tracks || []).filter(t => t?.id && t.file).map(t => ({ id: String(t.id), name: t.name || '이름 없는 음원', by: t.by || '', file: t.file }));
+  const known = new Set(tracks.map(t => t.id));
+  return { tracks, select: (m?.select || []).filter(id => known.has(id)), report: (m?.report || []).filter(id => known.has(id)) };
+}
+
 export function normalizeContent(c) {
+  const music = normalizeMusic(c?.music);
+  const known = new Set(music.tracks.map(t => t.id));
   return {
     version: c?.version || 1,
     title: c?.title || '오늘 하루, 직업 체험',
-    jobs: (c?.jobs || []).map(normalizeJob),
+    music,
+    jobs: (c?.jobs || []).map(j => { const job = normalizeJob(j); job.bgm = job.bgm.filter(id => known.has(id)); return job; }),
   };
+}
+
+/** The tracks a place plays, in the order they were picked. place: 'select', 'report' or a job. */
+export function bgmTracks(content, place) {
+  const ids = typeof place === 'string' ? content?.music?.[place] : place?.bgm;
+  return (ids || []).map(id => content?.music?.tracks.find(t => t.id === id)).filter(Boolean);
 }
 
 function dupes(ids) {

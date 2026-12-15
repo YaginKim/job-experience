@@ -120,8 +120,8 @@ async function putFile(path, base64, message) {
 export async function saveAll({ content, uploads = [], onStep = () => {} }) {
   let i = 0;
   for (const u of uploads) {
-    i += 1; onStep(`음성 파일 올리는 중 (${i}/${uploads.length})`);
-    await putFile(u.path, await blobToBase64(u.blob), `음성 추가: ${u.path}`);
+    i += 1; onStep(`소리 파일 올리는 중 (${i}/${uploads.length})`);
+    await putFile(u.path, await blobToBase64(u.blob), `소리 파일 추가: ${u.path}`);
   }
   onStep('게임 내용 저장 중');
   const json = `${JSON.stringify(content, null, 2)}\n`;

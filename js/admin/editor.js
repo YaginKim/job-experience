@@ -4,6 +4,7 @@ import { PROP_TYPES, PROP_CATEGORIES, propSize } from '../world/props.js';
 import { FLOOR_STYLES, WALL_STYLES } from '../world/surfaces.js';
 import * as gh from './github.js';
 import * as au from './audio.js';
+import { renderMusic, stopTrack, playTrack, seekTrack, MUSIC_PLACES } from './music.js';
 import { pendingAudio, audioSrc } from '../ui/dialogue.js';
 import { app, play, showScreen, backToSelect } from '../main.js';
 import { logoutAdmin } from './auth.js';
@@ -36,9 +37,13 @@ async function loadInitial() {
   if (draft && confirm('저장하지 않은 수정 내용이 이 기기에 남아 있어요. 이어서 할까요?\n(취소를 누르면 마지막으로 저장된 내용을 불러와요)')) {
     let lost = 0;
     for (const j of draft.jobs || []) for (const d of j.dialogue || []) if (String(d.audio).startsWith('pending:')) { d.audio = ''; lost += 1; }
+    if (!draft.music) { // a draft from before the BGM list existed must not wipe it
+      draft.music = clone(app.content.music); for (const j of draft.jobs || []) j.bgm ||= clone(app.content.jobs.find(x => x.id === j.id)?.bgm || []);
+    }
+    const kept = draft.music.tracks.filter(t => !String(t.file).startsWith('pending:')); lost += draft.music.tracks.length - kept.length; draft.music.tracks = kept;
     S.content = normalizeContent(draft);
     S.dirty = true;
-    if (lost) S.status = `저장 전에 창을 닫아서 새 녹음 ${lost}개가 사라졌어요. 다시 녹음해 주세요.`;
+    if (lost) S.status = `저장 전에 창을 닫아서 새 녹음·음원 ${lost}개가 사라졌어요. 다시 넣어 주세요.`;
   } else {
     if (draft) clearDraft();
     S.content = await loadLatest();
@@ -84,7 +89,7 @@ const field = (label, html, wide = false) => `<label class="field ${wide ? 'wide
 
 // ------------------------------------------------------------ render
 function render() {
-  const r = root();
+  const r = root(); if (S.view !== 'music') stopTrack();
   const j = job();
   const { owner, repo } = gh.getRepo();
   const v = validateContent(S.content);
@@ -96,20 +101,21 @@ function render() {
       ${S.content.jobs.map(x => `<button class="job-item ${S.view === 'job' && x.id === S.jobId ? 'active' : ''}" data-act="pick-job" data-id="${esc(x.id)}"><span>${esc(x.emoji)}</span><span>${esc(x.name)}</span>${x.hidden ? '<span class="hid">숨김</span>' : ''}</button>`).join('')}
       <button class="btn small" data-act="add-job">+ 새 직업·장소 추가</button>
       <div class="spacer"></div>
+      <button class="btn small ${S.view === 'music' ? 'primary' : ''}" data-act="view-music">🎵 음원 · BGM</button>
       <button class="btn small ${S.view === 'settings' ? 'primary' : ''}" data-act="view-settings">⚙ GitHub · 장치 설정</button>
       <button class="btn small" data-act="to-students">학생 화면 보기</button>
       <button class="btn small ghost" style="color:#cfd5e1" data-act="logout">로그아웃</button>
     </aside>
     <main class="admin-main">
       <div class="admin-bar">
-        <h1>${S.view === 'settings' ? '⚙ 설정' : j ? `${esc(j.emoji)} ${esc(j.name)}` : '직업 없음'}</h1>
+        <h1>${S.view === 'settings' ? '⚙ 설정' : S.view === 'music' ? '🎵 음원 · BGM' : j ? `${esc(j.emoji)} ${esc(j.name)}` : '직업 없음'}</h1>
         <span class="status" id="ad-status">${esc(S.status || (S.dirty ? '저장 안 됨' : '최신 상태'))}</span>
         ${S.view === 'job' && j ? '<button class="btn small" data-act="preview">▶ 미리 플레이</button>' : ''}
         <button class="btn small primary" data-act="save" ${S.saving ? 'disabled' : ''}>💾 저장하기 (모두에게 반영)</button>
       </div>
       ${v.errors.length ? `<ul class="warnings errors">${v.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
       ${v.warnings.length ? `<details class="warnings"><summary>확인해 볼 점 ${v.warnings.length}개</summary><ul>${v.warnings.map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>` : ''}
-      ${S.view === 'settings' ? renderSettings() : j ? renderJob(j) : '<div class="panel">왼쪽에서 직업을 추가해 주세요.</div>'}
+      ${S.view === 'settings' ? renderSettings() : S.view === 'music' ? renderMusic(S.content) : j ? renderJob(j) : '<div class="panel">왼쪽에서 직업을 추가해 주세요.</div>'}
     </main>
   </div>`;
   bind();
@@ -362,6 +368,7 @@ function bind() {
   r.onclick = onClick;
   r.oninput = e => {
     const el = e.target;
+    if (el.id === 'mu-seek') { seekTrack(+el.value); return; }
     if (!el.dataset.path || el.dataset.actChange) return;
     if (el.type === 'radio' || el.type === 'checkbox' || el.type === 'file') return;
     const target = el.hasAttribute('data-root') ? S.content : job();
@@ -377,6 +384,7 @@ function bind() {
     const act = el.dataset.actChange;
     if (act === 'rename-id') return renameJobId(el);
     if (act === 'correct') { const t = job().tasks[+el.dataset.i]; t.choice.options.forEach((o, k) => { o.correct = k === +el.dataset.k; }); markDirty(); return; }
+    if (act === 'music-add') return addTracks([...el.files]);
     if (act === 'upload') return uploadAudio(+el.dataset.i, el.files[0]);
     if (el.dataset.path && el.type === 'checkbox') { setPath(job(), el.dataset.path, el.checked); markDirty(); render(); return; }
     if (el.dataset.path && el.tagName === 'SELECT' && el.dataset.rerender === undefined) { setPath(job(), el.dataset.path, el.value); markDirty(); return; }
@@ -400,11 +408,12 @@ async function onClick(e) {
     case 'pick-job': await stopRecording(true); S.view = 'job'; S.jobId = b.dataset.id; S.selProp = null; S.tool = null; render(); break;
     case 'tab': await stopRecording(true); S.tab = b.dataset.tab; render(); break;
     case 'view-settings': await stopRecording(true); S.view = 'settings'; render(); break;
+    case 'view-music': await stopRecording(true); S.view = 'music'; render(); break;
     case 'add-job': addJob(); break;
-    case 'to-students': await stopRecording(true); backToSelect(); break;
+    case 'to-students': await stopRecording(true); stopTrack(); backToSelect(); break;
     case 'logout':
       if (S.dirty && !confirm('저장하지 않은 수정 내용이 있어요. 수정 내용은 이 기기에 임시로 남아 있어요. 로그아웃할까요?')) return;
-      await stopRecording(true); logoutAdmin(); backToSelect(); break;
+      await stopRecording(true); stopTrack(); logoutAdmin(); backToSelect(); break;
     case 'preview': await stopRecording(true); previewJob(); break;
     case 'save': await stopRecording(); save(); break;
     // basic
@@ -465,6 +474,23 @@ async function onClick(e) {
     case 'audio-clear': j.dialogue[i].audio = ''; markDirty(); render(); break;
     case 'dev-refresh': fillDevices({ ask: true }); break;
     case 'dev-test': au.testSpeaker(); break;
+    // music
+    case 'music-play': {
+      const t = S.content.music.tracks[i];
+      try { await playTrack(t, () => root()); } catch { alert('음원을 재생하지 못했어요. 방금 저장했다면 1~2분 뒤 다시 시도해 주세요.'); }
+      break;
+    }
+    case 'music-use': {
+      const list = MUSIC_PLACES(S.content).find(p => p.id === b.dataset.place).list; const id = S.content.music.tracks[i].id; const k = list.indexOf(id);
+      if (k < 0) list.push(id); else list.splice(k, 1);
+      markDirty(); render(); root().querySelector(`[data-act="music-use"][data-i="${i}"][data-place="${CSS.escape(b.dataset.place)}"]`)?.focus({ preventScroll: true }); break;
+    }
+    case 'music-del': {
+      const t = S.content.music.tracks[i]; const used = MUSIC_PLACES(S.content).filter(p => p.list.includes(t.id));
+      if (!confirm(`"${t.name}"을(를) 목록에서 뺄까요?${used.length ? `\n(${used.map(p => p.name).join(', ')}에서도 빠져요)` : ''}`)) return;
+      for (const p of used) p.list.splice(p.list.indexOf(t.id), 1);
+      stopTrack(); S.content.music.tracks.splice(i, 1); markDirty(); render(); break;
+    }
     // settings
     case 'gh-save': {
       const repo = root().querySelector('#gh-repo').value.trim(); const token = root().querySelector('#gh-token').value.trim();
@@ -564,6 +590,18 @@ async function stopRecording(cancel = false) {
   setPending(idx, blob, gh.extFromMime(blob.type));
 }
 
+function addTracks(files) {
+  const m = S.content.music; let big = 0;
+  for (const file of files) {
+    if (file.size > 20 * 1024 * 1024) { big += 1; continue; }
+    const ts = Date.now(); const id = uniqueId('m', new Set(m.tracks.map(t => t.id))); const key = `bgm/${id}/${ts}`;
+    pendingAudio.set(key, URL.createObjectURL(file)); S.uploads.set(key, { blob: file, ext: gh.extFromMime(file.type, file.name), ts });
+    m.tracks.push({ id, name: file.name.replace(/\.[^.]+$/, '').trim() || '새 음원', by: '', file: `pending:${key}` });
+  }
+  if (big) alert(`20MB보다 작은 파일만 올릴 수 있어요. (${big}개 제외)`);
+  if (big < files.length) { markDirty(); render(); }
+}
+
 function uploadAudio(lineIdx, file) {
   if (!file) return;
   if (file.size > 20 * 1024 * 1024) { alert('20MB보다 작은 파일만 올릴 수 있어요.'); return; }
@@ -585,6 +623,15 @@ async function save() {
     uploads.push({ path, blob: u.blob, key });
     line.audio = path;
   }
+  const lost = new Set();
+  for (const t of out.music.tracks) {
+    if (!t.file.startsWith('pending:')) continue;
+    const key = t.file.slice(8); const u = S.uploads.get(key);
+    if (!u) { lost.add(t.id); continue; }
+    t.file = gh.audioPath('bgm', t.id, u.ext, u.ts);
+    uploads.push({ path: t.file, blob: u.blob, key });
+  }
+  out.music.tracks = out.music.tracks.filter(t => !lost.has(t.id));
   S.saving = true; render();
   try {
     await gh.saveAll({ content: out, uploads, onStep: t => setStatus(`${t}…`) });
@@ -605,7 +652,8 @@ async function save() {
 
 async function previewJob() {
   const j = normalizeJob(clone(job()));
-  await play(j, { onExit: () => { showScreen('admin'); render(); } });
+  stopTrack();
+  await play(j, { content: normalizeContent(clone(S.content)), onExit: () => { showScreen('admin'); render(); } });
 }
 
 // ------------------------------------------------------------ floor plan

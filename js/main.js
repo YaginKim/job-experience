@@ -1,11 +1,13 @@
-import { normalizeContent } from './core/content.js';
+import { normalizeContent, bgmTracks } from './core/content.js';
+import { getVolume, setVolume } from './core/volume.js';
 import { formatKoreanClock, parseHM } from './core/time.js';
 import {
   createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
 } from './core/state.js';
-import { playLines, cancelDialogue } from './ui/dialogue.js';
+import { playLines, cancelDialogue, audioSrc } from './ui/dialogue.js';
+import { playBgm } from './ui/bgm.js';
 import { runTask } from './ui/minigames.js';
-import { hasRealKit } from './handson/stage.js';
+import { hasRealKit, sfx } from './handson/stage.js';
 import { renderReport } from './ui/report.js';
 import { isTouch } from './world/controls.js';
 import { isAdmin, setupAdminLogin } from './admin/auth.js';
@@ -15,10 +17,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 export const app = { content: null, session: null };
 
-export function showScreen(name) {
+const bgm = (kind, content, place) => playBgm(kind, bgmTracks(content, place).map(t => ({ id: t.id, src: audioSrc(t.file) })).filter(t => t.src), kind === 'job' ? place.id : kind);
+
+export function showScreen(name, content = app.content) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
   document.body.classList.toggle('in-game', name === 'game');
   document.body.classList.toggle('in-admin', name === 'admin');
+  if (name === 'select' || name === 'report') bgm(name, content, name); else if (name === 'admin') playBgm('');
 }
 
 export async function loadPublishedContent() {
@@ -74,8 +79,24 @@ function renderViewSettings(world) {
   box.querySelectorAll('[data-sway]').forEach(b => b.addEventListener('click', () => { world.settings.set('sway', b.dataset.sway === 'true'); renderViewSettings(world); }));
 }
 
-export async function play(job, { onExit } = {}) {
-  showScreen('game');
+/** BGM and environment volume on the pause card. The number follows the finger. */
+function renderSoundSettings() {
+  const box = $('sound-settings'); let heard = 0;
+  const row = (kind, name, note) => `<div class="vol"><label for="vol-${kind}">${name}${note ? ` <small>${note}</small>` : ''}</label><output for="vol-${kind}" id="vol-${kind}-now"></output><input type="range" id="vol-${kind}" min="0" max="100" step="1" value="${getVolume(kind)}" /></div>`;
+  box.innerHTML = `<h3>소리 크기</h3>${row('bgm', 'BGM')}${row('env', '환경음', '발소리·기계 소리·효과음')}`;
+  for (const kind of ['bgm', 'env']) {
+    const input = $(`vol-${kind}`);
+    const show = () => { const v = getVolume(kind); $(`vol-${kind}-now`).textContent = v ? `${v}%` : '0% (꺼짐)'; input.style.setProperty('--v', `${v}%`); input.setAttribute('aria-valuetext', `${v}%`); };
+    input.addEventListener('input', () => {
+      setVolume(kind, input.value); show();
+      if (kind === 'env' && performance.now() - heard > 160) { heard = performance.now(); sfx.tap(); } // so the new size can be heard
+    });
+    show();
+  }
+}
+
+export async function play(job, { onExit, content = app.content } = {}) {
+  showScreen('game'); bgm('job', content, job);
   document.activeElement?.blur?.();
   $('pause').classList.add('hidden');
   const game = createGame(job);
@@ -185,18 +206,18 @@ export async function play(job, { onExit } = {}) {
     const sum = summarize(game);
     cleanup();
     renderReport($('screen-report'), job, sum, { onAgain: () => exit() });
-    showScreen('report');
+    showScreen('report', content);
   }
 
   function setPaused(v) {
     if (s.ended) return;
-    s.paused = v; $('pause').classList.toggle('hidden', !v); if (v) renderViewSettings(world);
+    s.paused = v; $('pause').classList.toggle('hidden', !v); if (v) { renderSoundSettings(); renderViewSettings(world); } else document.activeElement?.blur?.();
     if (!s.busy) world.controls.setEnabled(!v);
     s.last = performance.now();
   }
 
   const onKey = e => {
-    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range') return;
     if (e.code === 'KeyE' && !e.repeat && !s.busy && !s.paused) { e.preventDefault(); act(); }
     if (e.code === 'Escape' && !s.busy) setPaused(!s.paused);
   };
@@ -248,7 +269,7 @@ async function boot() {
     $('job-grid').innerHTML = '<p class="loading">게임 내용을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
     return;
   }
-  renderSelect();
+  renderSelect(); showScreen('select');
   if (isAdmin() && location.hash === '#admin') {
     const { openAdmin } = await import('./admin/editor.js');
     openAdmin();

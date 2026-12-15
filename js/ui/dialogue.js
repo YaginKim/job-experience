@@ -1,4 +1,6 @@
 // Shows dialogue lines one by one. Plays a line's recording when it has one; otherwise text only.
+import { duckFor } from './bgm.js';
+
 const box = () => document.getElementById('dialogue');
 const SINK_KEY = 'je.sinkId';
 
@@ -23,8 +25,8 @@ export async function makeAudio(src, sinkId = getSinkId()) {
   return a;
 }
 
-let current = null;
-export function stopDialogueAudio() { if (current) { current.pause(); current = null; } }
+let current = null; let voiceTurn = 0;
+export function stopDialogueAudio() { voiceTurn += 1; if (current) { current.pause(); current = null; } }
 
 function typeText(el, text) {
   let i = 0; let timer = null;
@@ -51,7 +53,8 @@ function showLine(line) {
 
     stopDialogueAudio();
     const src = audioSrc(line.audio);
-    if (src) makeAudio(src).then(a => { current = a; a.play().catch(() => {}); });
+    const turn = voiceTurn;
+    if (src) makeAudio(src).then(a => { if (turn !== voiceTurn) return; current = a; duckFor(a); a.play().catch(() => {}); });
 
     const advance = () => {
       if (!typer.done) { typer.finish(); return; }

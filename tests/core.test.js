@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHM, formatHM } from '../js/core/time.js';
-import { validateContent, normalizeJob } from '../js/core/content.js';
+import { validateContent, normalizeJob, normalizeContent, bgmTracks } from '../js/core/content.js';
+import { DEFAULT_VOLUME, bgmGain } from '../js/core/volume.js';
 import {
   createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
 } from '../js/core/state.js';
@@ -103,7 +104,6 @@ test('normalizeJob fills defaults', () => {
 
 test('shipped content.json is valid and every task is reachable', async () => {
   const { readFile } = await import('node:fs/promises');
-  const { normalizeContent } = await import('../js/core/content.js');
   const raw = JSON.parse(await readFile(new URL('../content/content.json', import.meta.url), 'utf8'));
   const c = normalizeContent(raw);
   const r = validateContent(c);
@@ -118,6 +118,32 @@ test('shipped content.json is valid and every task is reachable', async () => {
     const day = parseHM(j.dayEnd) - parseHM(j.dayStart);
     assert.ok(total < day * 0.75, `${j.id}: tasks take ${total} of ${day} minutes`);
   }
+});
+
+test('BGM: a place plays its picked tracks in order, unknown ones drop out', () => {
+  const c = normalizeContent({ music: { tracks: [{ id: 'a', name: 'A', file: 'a.mp3' }, { id: 'b', file: 'b.mp3' }, { id: 'no-file' }], select: ['b', 'gone', 'a'] }, jobs: [{ id: 'x', bgm: ['a', 'no-file'] }, { id: 'y' }] });
+  assert.deepEqual(bgmTracks(c, 'select').map(t => t.id), ['b', 'a']);
+  assert.deepEqual(bgmTracks(c, 'report'), []);
+  assert.deepEqual(bgmTracks(c, c.jobs[0]).map(t => t.id), ['a']);
+  assert.deepEqual(bgmTracks(c, c.jobs[1]), []);
+  assert.deepEqual(bgmTracks(normalizeContent({}), 'select'), []); // content saved before BGM existed
+});
+
+test('BGM volume: half in a workplace by default, full on the first and result screens', () => {
+  assert.deepEqual(DEFAULT_VOLUME, { bgm: 50, env: 100 });
+  assert.equal(bgmGain('job', 50), 0.5);
+  assert.equal(bgmGain('job', 100), 1);
+  assert.equal(bgmGain('select', 50), 1);
+  assert.equal(bgmGain('report', 100), 1);
+  assert.equal(bgmGain('report', 0), 0);
+  assert.equal(bgmGain('select', 25), 0.5);
+});
+
+test('every shipped BGM file exists and every screen has music', async () => {
+  const { readFile } = await import('node:fs/promises'); const { existsSync } = await import('node:fs');
+  const c = normalizeContent(JSON.parse(await readFile(new URL('../content/content.json', import.meta.url), 'utf8')));
+  for (const t of c.music.tracks) assert.ok(existsSync(new URL(`../${t.file}`, import.meta.url)), t.file);
+  for (const p of ['select', 'report', ...c.jobs]) assert.ok(bgmTracks(c, p).length, p.id || p);
 });
 
 test('every 3D model a prop uses is in assets/models', async () => {

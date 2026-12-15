@@ -327,3 +327,36 @@ body.in-task .hud { visibility: hidden; }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #f1ece1; }
 .seg button { flex: 1; padding: 9px 4px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(40, 30, 10, .18); }
+
+/* ---------- 소리 ---------- */
+.vol { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; font-size: 14px; font-weight: 600; }
+.vol output { font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.vol input { grid-column: 1 / -1; }
+.vol input, .mu-seek { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: none; cursor: pointer; touch-action: none; }
+.vol input::-webkit-slider-runnable-track, .mu-seek::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--v, 0%), #e4ddcf var(--v, 0%)); }
+.vol input::-moz-range-track, .mu-seek::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--v, 0%), #e4ddcf var(--v, 0%)); }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid #fff; background: var(--accent); box-shadow: 0 1px 5px rgba(30, 24, 10, .4); }
+.vol input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #fff; background: var(--accent); box-shadow: 0 1px 5px rgba(30, 24, 10, .4); }
+.vol input:focus-visible, .mu-seek:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+.mu-places { display: grid; gap: 0; margin: 0; }
+.mu-places > div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid #eceef1; font-size: 14.5px; line-height: 1.5; }
+.mu-places > div:first-child { border-top: 0; }
+.mu-places dt { font-weight: 700; }
+.mu-places dd { margin: 0; }
+.mu-places .none { color: var(--muted); }
+.mu-head { display: grid; grid-template-columns: auto minmax(140px, 2fr) minmax(100px, 1fr) auto; gap: 8px; align-items: end; }
+.mu-head .btn { height: 40px; min-width: 84px; }
+.mu-now { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mu-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -5px; border-radius: 50%; background: var(--accent); }
+.mu-seek::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); }
+.mu-use { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+.mu-use > span { font-size: 13.5px; font-weight: 600; color: var(--ink-2); margin-right: 4px; }
+.mu-use button { padding: 8px 12px; border-radius: 99px; border: 1px solid #d8dbe2; background: #fff; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.mu-use button.on { background: #eaf1ff; border-color: var(--accent); color: #1f55b8; }
+.mu-use button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) { .mu-places > div { grid-template-columns: 1fr; gap: 2px; } .mu-head { grid-template-columns: 1fr 1fr; } }
+.mu-head .field { min-width: 0; }
+.mu-head .field input { width: 100%; min-width: 0; }
+/* 멈춤 화면의 버튼을 대사 상자가 가리지 않게 */
+body:has(#pause:not(.hidden)) #dialogue { visibility: hidden; }
