@@ -3,17 +3,61 @@
   "title": "오늘 하루, 직업 체험",
   "music": {
     "tracks": [
-      { "id": "carousel-chords", "name": "Carousel Chords", "by": "letsrwk", "file": "audio/bgm/carousel-chords.mp3" },
-      { "id": "dream-time", "name": "꿈 꾸는 시간", "by": "Tamsoo52", "file": "audio/bgm/dream-time.mp3" },
-      { "id": "confused-crush", "name": "Confused Crush", "by": "letsrwk", "file": "audio/bgm/confused-crush.mp3" },
-      { "id": "half-time-pocket", "name": "Half-Time Pocket", "by": "letsrwk", "file": "audio/bgm/half-time-pocket.mp3" },
-      { "id": "no-umbrella", "name": "아 우산 안 가지고 왔네", "by": "Tamsoo52", "file": "audio/bgm/no-umbrella.mp3" },
-      { "id": "messssss", "name": "MESSSSS", "by": "Tamsoo52", "file": "audio/bgm/messssss.mp3" },
-      { "id": "haircut-time", "name": "Haircut Time", "by": "Tamsoo52", "file": "audio/bgm/haircut-time.mp3" },
-      { "id": "end-credits-piano", "name": "End Credits Piano", "by": "letsrwk", "file": "audio/bgm/end-credits-piano.mp3" }
+      {
+        "id": "carousel-chords",
+        "name": "remeber this member",
+        "by": "letsrwk",
+        "file": "audio/bgm/carousel-chords.mp3"
+      },
+      {
+        "id": "dream-time",
+        "name": "꿈 꾸는 시간",
+        "by": "Tamsoo52",
+        "file": "audio/bgm/dream-time.mp3"
+      },
+      {
+        "id": "confused-crush",
+        "name": "i forgot what should i...",
+        "by": "letsrwk",
+        "file": "audio/bgm/confused-crush.mp3"
+      },
+      {
+        "id": "half-time-pocket",
+        "name": "Uijeongbu campanella freestyle",
+        "by": "letsrwk",
+        "file": "audio/bgm/half-time-pocket.mp3"
+      },
+      {
+        "id": "no-umbrella",
+        "name": "아 우산 안 가지고 왔네",
+        "by": "Tamsoo52",
+        "file": "audio/bgm/no-umbrella.mp3"
+      },
+      {
+        "id": "messssss",
+        "name": "MESSSSS",
+        "by": "Tamsoo52",
+        "file": "audio/bgm/messssss.mp3"
+      },
+      {
+        "id": "haircut-time",
+        "name": "Lunch Time Trashcan",
+        "by": "Tamsoo52",
+        "file": "audio/bgm/haircut-time.mp3"
+      },
+      {
+        "id": "end-credits-piano",
+        "name": "Even credit rolls",
+        "by": "letsrwk",
+        "file": "audio/bgm/end-credits-piano.mp3"
+      }
     ],
-    "select": ["carousel-chords"],
-    "report": ["end-credits-piano"]
+    "select": [
+      "carousel-chords"
+    ],
+    "report": [
+      "end-credits-piano"
+    ]
   },
   "jobs": [
     {
@@ -22,85 +66,554 @@
       "emoji": "🔧",
       "color": "#e0862f",
       "summary": "부품을 챙겨 선풍기를 조립하고, 불량을 검사해 포장·출고까지 해요. 안전이 첫째!",
+      "role": "조립 작업장",
       "dayStart": "14:00",
       "dayEnd": "17:00",
       "realMinutes": 8,
+      "hidden": false,
       "place": {
-        "width": 14, "depth": 10, "floor": "#8d8f8c", "wall": "#efe8d6", "floorStyle": "concrete", "wallStyle": "panel", "look": "real",
-        "spawn": { "x": 0, "z": 3.4, "rot": 0 },
+        "width": 14,
+        "depth": 10,
+        "floor": "#8d8f8c",
+        "wall": "#efe8d6",
+        "floorStyle": "concrete",
+        "wallStyle": "panel",
+        "look": "real",
+        "spawn": {
+          "x": 0,
+          "z": 3.4,
+          "rot": 0
+        },
         "props": [
-          { "id": "p_parts", "type": "partsbin", "x": -5, "z": -4.7, "rot": 0, "label": "부품 선반" },
-          { "id": "p_bench", "type": "workbench", "x": -1.5, "z": -4.55, "rot": 0, "label": "조립 작업대" },
-          { "id": "p_conv", "type": "conveyor", "x": 0.5, "z": -0.5, "rot": 0, "label": "컨베이어" },
-          { "id": "p_insp", "type": "inspection", "x": 3.5, "z": -4.6, "rot": 0, "label": "검사대" },
-          { "id": "p_pack", "type": "packing", "x": 6.55, "z": 1.5, "rot": -90, "label": "포장대" },
-          { "id": "p_pallet", "type": "pallet", "x": 4, "z": 4.45, "rot": 180, "label": "출고 팔레트" },
-          { "id": "p_board", "type": "whiteboard", "x": -3, "z": 4.95, "rot": 180, "label": "작업 지시판" },
-          { "id": "p_trash", "type": "trash", "x": -6.6, "z": 4.5, "rot": 0, "label": "분리수거함" },
-          { "id": "p_box", "type": "box", "x": -6.4, "z": 0.5, "rot": 0, "label": "자재 상자" },
-          { "id": "p_door", "type": "door", "x": 0.5, "z": 4.95, "rot": 180, "label": "출입문" },
-          { "id": "p_table", "type": "table", "x": -3.3, "z": 1.7, "rot": 0, "label": "포장 준비대" },
-          { "id": "p_buckets", "type": "buckets", "x": -6.3, "z": 2.9, "rot": 0, "label": "원료 통" },
-          { "id": "p_cab", "type": "cabinet", "x": 1.4, "z": -4.65, "rot": 0, "label": "서류함" },
-          { "id": "p_box2", "type": "box", "x": 6.4, "z": -4.45, "rot": -90, "label": "포장 상자" },
-          { "id": "p_shelf", "type": "shelf", "x": 6.1, "z": 4.7, "rot": 180, "label": "완제품 선반" },
-          { "id": "p_plant", "type": "plant", "x": 2.3, "z": 4.6, "rot": 0, "label": "화분" }
+          {
+            "id": "p_parts",
+            "type": "partsbin",
+            "x": -5,
+            "z": -4.7,
+            "rot": 0,
+            "label": "부품 선반"
+          },
+          {
+            "id": "p_bench",
+            "type": "workbench",
+            "x": -1.5,
+            "z": -4.55,
+            "rot": 0,
+            "label": "조립 작업대"
+          },
+          {
+            "id": "p_conv",
+            "type": "conveyor",
+            "x": 0.5,
+            "z": -0.5,
+            "rot": 0,
+            "label": "컨베이어"
+          },
+          {
+            "id": "p_insp",
+            "type": "inspection",
+            "x": 3.5,
+            "z": -4.6,
+            "rot": 0,
+            "label": "검사대"
+          },
+          {
+            "id": "p_pack",
+            "type": "packing",
+            "x": 6.55,
+            "z": 1.5,
+            "rot": -90,
+            "label": "포장대"
+          },
+          {
+            "id": "p_pallet",
+            "type": "pallet",
+            "x": 4,
+            "z": 4.45,
+            "rot": 180,
+            "label": "출고 팔레트"
+          },
+          {
+            "id": "p_board",
+            "type": "whiteboard",
+            "x": -3,
+            "z": 4.95,
+            "rot": 180,
+            "label": "작업 지시판"
+          },
+          {
+            "id": "p_trash",
+            "type": "trash",
+            "x": -6.6,
+            "z": 4.5,
+            "rot": 0,
+            "label": "분리수거함"
+          },
+          {
+            "id": "p_box",
+            "type": "box",
+            "x": -6.4,
+            "z": 0.5,
+            "rot": 0,
+            "label": "자재 상자"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 0.5,
+            "z": 4.95,
+            "rot": 180,
+            "label": "출입문"
+          },
+          {
+            "id": "p_table",
+            "type": "table",
+            "x": -3.3,
+            "z": 1.7,
+            "rot": 0,
+            "label": "포장 준비대"
+          },
+          {
+            "id": "p_buckets",
+            "type": "buckets",
+            "x": -6.3,
+            "z": 2.9,
+            "rot": 0,
+            "label": "원료 통"
+          },
+          {
+            "id": "p_cab",
+            "type": "cabinet",
+            "x": 1.4,
+            "z": -4.65,
+            "rot": 0,
+            "label": "서류함"
+          },
+          {
+            "id": "p_box2",
+            "type": "box",
+            "x": 6.4,
+            "z": -4.45,
+            "rot": -90,
+            "label": "포장 상자"
+          },
+          {
+            "id": "p_shelf",
+            "type": "shelf",
+            "x": 6.1,
+            "z": 4.7,
+            "rot": 180,
+            "label": "완제품 선반"
+          },
+          {
+            "id": "p_plant",
+            "type": "plant",
+            "x": 2.3,
+            "z": 4.6,
+            "rot": 0,
+            "label": "화분"
+          }
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "작업 전 안전 점검", "prop": "p_board", "type": "handson", "handson": { "kit": "fac-safety" }, "minutes": 5, "skill": "안전 의식",
+        {
+          "id": "t1",
+          "name": "작업 전 안전 점검",
           "desc": "작업 지시판에 오늘의 안전 수칙이 붙어 있어요.",
-          "choice": { "question": "작업을 시작하기 전에 가장 먼저 확인해야 할 것은 무엇일까요?", "options": [
-            { "text": "안전화·장갑·보안경 같은 보호구를 제대로 착용했는지 확인한다", "correct": true, "feedback": "조립 현장에서는 부품이 튀거나 손이 끼일 수 있어요. 보호구 착용은 모든 작업의 시작이에요." },
-            { "text": "빨리 끝내기 위해 바로 조립을 시작한다", "feedback": "서두르다 다치면 일도 멈춰요. 안전 점검이 결국 가장 빠른 길이에요." },
-            { "text": "작업하면서 들을 음악부터 고른다", "feedback": "기계 소리나 동료의 경고를 못 들을 수 있어 위험해요." },
-            { "text": "오늘 점심 메뉴를 확인한다", "feedback": "점심도 중요하지만, 먼저 안전을 확인해야 해요." }
-          ] } },
-        { "id": "t2", "name": "부품 챙기기", "prop": "p_parts", "type": "handson", "handson": { "kit": "fac-parts" }, "minutes": 10, "skill": "꼼꼼함",
+          "prop": "p_board",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "안전 의식",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "작업을 시작하기 전에 가장 먼저 확인해야 할 것은 무엇일까요?",
+            "options": [
+              {
+                "text": "안전화·장갑·보안경 같은 보호구를 제대로 착용했는지 확인한다",
+                "correct": true,
+                "feedback": "조립 현장에서는 부품이 튀거나 손이 끼일 수 있어요. 보호구 착용은 모든 작업의 시작이에요."
+              },
+              {
+                "text": "빨리 끝내기 위해 바로 조립을 시작한다",
+                "correct": false,
+                "feedback": "서두르다 다치면 일도 멈춰요. 안전 점검이 결국 가장 빠른 길이에요."
+              },
+              {
+                "text": "작업하면서 들을 음악부터 고른다",
+                "correct": false,
+                "feedback": "기계 소리나 동료의 경고를 못 들을 수 있어 위험해요."
+              },
+              {
+                "text": "오늘 점심 메뉴를 확인한다",
+                "correct": false,
+                "feedback": "점심도 중요하지만, 먼저 안전을 확인해야 해요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-safety"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "부품 챙기기",
           "desc": "작업지시서에 적힌 부품을 수량대로 바구니에 담아요.",
-          "hold": { "seconds": 2.5, "text": "작업지시서를 보며 부품을 담는 중..." } },
-        { "id": "t3", "name": "선풍기 조립", "prop": "p_bench", "type": "handson", "handson": { "kit": "fac-assemble" }, "minutes": 25, "skill": "정확성",
+          "prop": "p_parts",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업지시서를 보며 부품을 담는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-parts"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "선풍기 조립",
           "desc": "설계도를 보며 선풍기를 조립해요.",
-          "sequence": { "prompt": "선풍기를 올바른 순서로 조립해 보세요.", "steps": ["받침대 세우기", "기둥 끼우기", "모터 몸체 결합하기", "날개 끼우기", "안전망 덮개 닫기"] } },
-        { "id": "t4", "name": "불량 검사", "prop": "p_insp", "type": "handson", "handson": { "kit": "fac-inspect" }, "minutes": 15, "skill": "꼼꼼함", "after": "d_insp",
-          "choice": { "question": "검사하다가 나사 하나가 덜 조여진 제품을 발견했어요. 라인이 밀려서 반장님은 바빠 보여요. 어떻게 할까요?", "options": [
-            { "text": "불량 표시를 붙여 따로 빼 두고, 반장님께 보고한다", "correct": true, "feedback": "불량품을 표시해 분리하고 보고하는 것이 품질 관리의 기본이에요. 같은 문제가 또 생기는지도 확인할 수 있어요." },
-            { "text": "작은 나사 하나니까 그냥 통과시킨다", "feedback": "작은 불량도 고객에게는 큰 사고가 될 수 있어요." },
-            { "text": "아무도 모르게 버린다", "feedback": "원인을 찾을 기회가 사라지고, 재고 숫자도 맞지 않게 돼요." },
-            { "text": "직접 분해해서 고치고 기록은 남기지 않는다", "feedback": "고치는 마음은 좋지만, 기록이 없으면 같은 불량이 반복돼도 알 수 없어요." }
-          ] } },
-        { "id": "t5", "name": "제품 포장", "prop": "p_pack", "type": "handson", "handson": { "kit": "fac-pack" }, "minutes": 15, "skill": "정확성",
-          "sequence": { "prompt": "완성된 선풍기를 포장해요. 순서대로 눌러 보세요.", "steps": ["상자 접기", "제품 넣기", "완충재 채우기", "설명서 넣기", "테이프로 봉하기", "라벨 붙이기"] } },
-        { "id": "t6", "name": "출고 적재", "prop": "p_pallet", "type": "handson", "handson": { "kit": "fac-pallet" }, "minutes": 10, "skill": "체력",
+          "prop": "p_bench",
+          "type": "handson",
+          "minutes": 25,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "선풍기를 올바른 순서로 조립해 보세요.",
+            "steps": [
+              "받침대 세우기",
+              "기둥 끼우기",
+              "모터 몸체 결합하기",
+              "날개 끼우기",
+              "안전망 덮개 닫기"
+            ]
+          },
+          "handson": {
+            "kit": "fac-assemble"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "불량 검사",
+          "desc": "",
+          "prop": "p_insp",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "d_insp",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "검사하다가 나사 하나가 덜 조여진 제품을 발견했어요. 라인이 밀려서 반장님은 바빠 보여요. 어떻게 할까요?",
+            "options": [
+              {
+                "text": "불량 표시를 붙여 따로 빼 두고, 반장님께 보고한다",
+                "correct": true,
+                "feedback": "불량품을 표시해 분리하고 보고하는 것이 품질 관리의 기본이에요. 같은 문제가 또 생기는지도 확인할 수 있어요."
+              },
+              {
+                "text": "작은 나사 하나니까 그냥 통과시킨다",
+                "correct": false,
+                "feedback": "작은 불량도 고객에게는 큰 사고가 될 수 있어요."
+              },
+              {
+                "text": "아무도 모르게 버린다",
+                "correct": false,
+                "feedback": "원인을 찾을 기회가 사라지고, 재고 숫자도 맞지 않게 돼요."
+              },
+              {
+                "text": "직접 분해해서 고치고 기록은 남기지 않는다",
+                "correct": false,
+                "feedback": "고치는 마음은 좋지만, 기록이 없으면 같은 불량이 반복돼도 알 수 없어요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-inspect"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "제품 포장",
+          "desc": "",
+          "prop": "p_pack",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "완성된 선풍기를 포장해요. 순서대로 눌러 보세요.",
+            "steps": [
+              "상자 접기",
+              "제품 넣기",
+              "완충재 채우기",
+              "설명서 넣기",
+              "테이프로 봉하기",
+              "라벨 붙이기"
+            ]
+          },
+          "handson": {
+            "kit": "fac-pack"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "출고 적재",
           "desc": "포장된 상자를 팔레트에 차곡차곡 쌓아요. 무거운 상자는 무릎을 굽혀 들어요.",
-          "hold": { "seconds": 3, "text": "상자를 팔레트에 쌓는 중..." } },
-        { "id": "t7", "name": "컨베이어 멈춤 대처", "prop": "p_conv", "type": "handson", "handson": { "kit": "fac-conveyor" }, "minutes": 10, "skill": "문제 해결", "appearAt": "15:00", "deadline": "15:40", "announce": "d_conv",
-          "choice": { "question": "컨베이어 벨트가 갑자기 멈췄어요. 벨트 사이에 상자 모서리가 끼어 있어요.", "options": [
-            { "text": "비상정지 버튼을 누른 뒤 상자를 빼고, 반장님께 알린다", "correct": true, "feedback": "기계는 완전히 멈춘 상태에서만 손을 대야 해요. 그리고 원인을 꼭 알려야 해요." },
-            { "text": "벨트가 다시 돌아가기 전에 재빨리 손으로 잡아당긴다", "feedback": "기계가 갑자기 움직이면 손이 끼일 수 있어 매우 위험해요." },
-            { "text": "내 담당이 아니니 모른 척한다", "feedback": "라인 전체가 멈추면 모두의 일이 늦어져요. 발견한 사람이 알려야 해요." },
-            { "text": "발로 차서 빼낸다", "feedback": "기계와 제품이 망가질 수 있고 다칠 수도 있어요." }
-          ] } },
-        { "id": "t8", "name": "급한 추가 주문 조립", "prop": "p_bench", "type": "handson", "handson": { "kit": "fac-rush" }, "minutes": 15, "skill": "협업", "appearAt": "16:00", "deadline": "16:45", "announce": "d_rush",
+          "prop": "p_pallet",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 3,
+            "text": "상자를 팔레트에 쌓는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-pallet"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "컨베이어 멈춤 대처",
+          "desc": "",
+          "prop": "p_conv",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "문제 해결",
+          "appearAt": "15:00",
+          "deadline": "15:40",
+          "announce": "d_conv",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "컨베이어 벨트가 갑자기 멈췄어요. 벨트 사이에 상자 모서리가 끼어 있어요.",
+            "options": [
+              {
+                "text": "비상정지 버튼을 누른 뒤 상자를 빼고, 반장님께 알린다",
+                "correct": true,
+                "feedback": "기계는 완전히 멈춘 상태에서만 손을 대야 해요. 그리고 원인을 꼭 알려야 해요."
+              },
+              {
+                "text": "벨트가 다시 돌아가기 전에 재빨리 손으로 잡아당긴다",
+                "correct": false,
+                "feedback": "기계가 갑자기 움직이면 손이 끼일 수 있어 매우 위험해요."
+              },
+              {
+                "text": "내 담당이 아니니 모른 척한다",
+                "correct": false,
+                "feedback": "라인 전체가 멈추면 모두의 일이 늦어져요. 발견한 사람이 알려야 해요."
+              },
+              {
+                "text": "발로 차서 빼낸다",
+                "correct": false,
+                "feedback": "기계와 제품이 망가질 수 있고 다칠 수도 있어요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-conveyor"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "급한 추가 주문 조립",
           "desc": "옆 동료와 역할을 나눠 빠르게 조립해요.",
-          "hold": { "seconds": 3.5, "text": "동료와 손발을 맞춰 조립하는 중..." } },
-        { "id": "t9", "name": "작업장 정리", "prop": "p_trash", "type": "handson", "handson": { "kit": "fac-cleanup" }, "minutes": 5, "skill": "책임감",
-          "hold": { "seconds": 2, "text": "자투리 자재를 분리수거하는 중..." } }
+          "prop": "p_bench",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "협업",
+          "appearAt": "16:00",
+          "deadline": "16:45",
+          "announce": "d_rush",
+          "after": "",
+          "hold": {
+            "seconds": 3.5,
+            "text": "동료와 손발을 맞춰 조립하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-rush"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "작업장 정리",
+          "desc": "",
+          "prop": "p_trash",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "책임감",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2,
+            "text": "자투리 자재를 분리수거하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "fac-cleanup"
+          }
+        }
       ],
       "dialogue": [
-        { "id": "d_i1", "speaker": "반장님", "text": "어서 와요! 오늘 하루 우리 조립 라인에서 함께 일하게 됐네요." },
-        { "id": "d_i2", "speaker": "반장님", "text": "오늘 목표는 선풍기를 조립해서 검사하고, 포장해서 출고하는 거예요. 할 일은 오른쪽 위 메모에 있어요." },
-        { "id": "d_i3", "speaker": "반장님", "text": "노란 느낌표가 떠 있는 곳으로 가서 E키(패드는 업무 버튼)를 누르면 일을 할 수 있어요. 제일 먼저 작업 지시판에서 안전 수칙부터 확인합시다!" },
-        { "id": "d_insp", "speaker": "반장님", "text": "잘 봤어요. 불량 하나가 고객에게 가면 회사의 신뢰가 무너진답니다." },
-        { "id": "d_conv", "speaker": "반장님", "text": "어이쿠, 컨베이어가 멈췄어요! 빨리 가서 확인해 줄래요? 다치지 않게 조심하고요!" },
-        { "id": "d_rush", "speaker": "반장님", "text": "방금 거래처에서 급한 추가 주문이 들어왔어요. 4시 45분까지 조립을 마쳐야 해요!" },
-        { "id": "d_o1", "speaker": "반장님", "text": "수고했어요! 오늘 만든 선풍기가 곧 누군가의 집에서 시원한 바람을 내겠죠." },
-        { "id": "d_o2", "speaker": "반장님", "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요." }
+        {
+          "id": "d_i1",
+          "speaker": "반장님",
+          "text": "어서 와요! 오늘 하루 우리 조립 라인에서 함께 일하게 됐네요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "반장님",
+          "text": "오늘 목표는 선풍기를 조립해서 검사하고, 포장해서 출고하는 거예요. 할 일은 오른쪽 위 메모에 있어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "반장님",
+          "text": "노란 느낌표가 떠 있는 곳으로 가서 E키(패드는 업무 버튼)를 누르면 일을 할 수 있어요. 제일 먼저 작업 지시판에서 안전 수칙부터 확인합시다!",
+          "audio": ""
+        },
+        {
+          "id": "d_insp",
+          "speaker": "반장님",
+          "text": "잘 봤어요. 불량 하나가 고객에게 가면 회사의 신뢰가 무너진답니다.",
+          "audio": ""
+        },
+        {
+          "id": "d_conv",
+          "speaker": "반장님",
+          "text": "어이쿠, 컨베이어가 멈췄어요! 빨리 가서 확인해 줄래요? 다치지 않게 조심하고요!",
+          "audio": ""
+        },
+        {
+          "id": "d_rush",
+          "speaker": "반장님",
+          "text": "방금 거래처에서 급한 추가 주문이 들어왔어요. 4시 45분까지 조립을 마쳐야 해요!",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "반장님",
+          "text": "수고했어요! 오늘 만든 선풍기가 곧 누군가의 집에서 시원한 바람을 내겠죠.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "반장님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
       ],
-      "intro": ["d_i1", "d_i2", "d_i3"],
-      "outro": ["d_o1", "d_o2"],
-      "bgm": ["dream-time"],
-      "competencies": ["안전 의식", "꼼꼼함", "체력", "협업", "문제 해결"],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "dream-time"
+      ],
+      "competencies": [
+        "안전 의식",
+        "꼼꼼함",
+        "체력",
+        "협업",
+        "문제 해결"
+      ],
       "info": {
         "does": "설계도와 작업 지시에 따라 부품을 조립하고, 검사·포장해 제품을 완성해요. 전자제품, 자동차, 가구 등 다양한 분야가 있어요.",
         "path": "특성화고·마이스터고의 기계·전기·전자 계열이나 직업훈련 과정을 거쳐 일할 수 있어요. 전자기기기능사, 생산자동화산업기사 같은 자격증이 도움이 돼요.",
@@ -117,78 +630,516 @@
       "emoji": "☕",
       "color": "#8a5a3b",
       "summary": "바리스타가 되어 가게 문을 열고, 주문을 받고, 음료를 만들어요. 까다로운 손님도 와요!",
+      "role": "카페",
       "dayStart": "14:00",
       "dayEnd": "17:00",
       "realMinutes": 8,
+      "hidden": false,
       "place": {
-        "width": 12, "depth": 10, "floor": "#d8cab2", "wall": "#f4ecdd", "floorStyle": "wood", "wallStyle": "paint", "look": "cafe",
-        "spawn": { "x": 2.2, "z": 3.6, "rot": 42 },
+        "width": 12,
+        "depth": 10,
+        "floor": "#d8cab2",
+        "wall": "#f4ecdd",
+        "floorStyle": "wood",
+        "wallStyle": "paint",
+        "look": "cafe",
+        "spawn": {
+          "x": 2.2,
+          "z": 3.6,
+          "rot": 42
+        },
         "props": [
-          { "id": "p_counter", "type": "cafecounter", "x": -1.2, "z": -2.2, "rot": 180, "label": "주문 카운터" },
-          { "id": "p_espresso", "type": "espresso", "x": -1.5, "z": -4.6, "rot": 0, "label": "커피 머신" },
-          { "id": "p_fridge", "type": "fridge", "x": 1.5, "z": -4.6, "rot": 0, "label": "냉장고" },
-          { "id": "p_sink", "type": "sink", "x": 3.5, "z": -4.65, "rot": 0, "label": "개수대" },
-          { "id": "p_pastry", "type": "pastry", "x": 0.5, "z": -2.2, "rot": 180, "label": "디저트 진열장" },
-          { "id": "p_t1", "type": "cafetable", "x": -4.15, "z": 2.9, "rot": 0, "label": "1번 테이블" },
-          { "id": "p_t2", "type": "cafetable", "x": -0.8, "z": 2.9, "rot": 0, "label": "2번 테이블" },
-          { "id": "p_t3", "type": "cafetable", "x": 4.2, "z": 3, "rot": 270, "label": "3번 테이블" },
-          { "id": "p_trash", "type": "trash", "x": 4.5, "z": -4.7, "rot": 0, "label": "분리수거함" },
-          { "id": "p_plant", "type": "plant", "x": -5.4, "z": 4.5, "rot": 0, "label": "화분" },
-          { "id": "p_door", "type": "door", "x": 1.5, "z": 4.95, "rot": 180, "label": "입구" },
-          { "id": "p_menu", "type": "whiteboard", "x": -1.5, "z": -4.95, "rot": 0, "label": "메뉴판" }
+          {
+            "id": "p_counter",
+            "type": "cafecounter",
+            "x": -1.2,
+            "z": -2.2,
+            "rot": 180,
+            "label": "주문 카운터"
+          },
+          {
+            "id": "p_espresso",
+            "type": "espresso",
+            "x": -1.5,
+            "z": -4.6,
+            "rot": 0,
+            "label": "커피 머신"
+          },
+          {
+            "id": "p_fridge",
+            "type": "fridge",
+            "x": 1.5,
+            "z": -4.6,
+            "rot": 0,
+            "label": "냉장고"
+          },
+          {
+            "id": "p_sink",
+            "type": "sink",
+            "x": 3.5,
+            "z": -4.65,
+            "rot": 0,
+            "label": "개수대"
+          },
+          {
+            "id": "p_pastry",
+            "type": "pastry",
+            "x": 0.5,
+            "z": -2.2,
+            "rot": 180,
+            "label": "디저트 진열장"
+          },
+          {
+            "id": "p_t1",
+            "type": "cafetable",
+            "x": -4.15,
+            "z": 2.9,
+            "rot": 0,
+            "label": "1번 테이블"
+          },
+          {
+            "id": "p_t2",
+            "type": "cafetable",
+            "x": -0.8,
+            "z": 2.9,
+            "rot": 0,
+            "label": "2번 테이블"
+          },
+          {
+            "id": "p_t3",
+            "type": "cafetable",
+            "x": 4.2,
+            "z": 3,
+            "rot": 270,
+            "label": "3번 테이블"
+          },
+          {
+            "id": "p_trash",
+            "type": "trash",
+            "x": 4.5,
+            "z": -4.7,
+            "rot": 0,
+            "label": "분리수거함"
+          },
+          {
+            "id": "p_plant",
+            "type": "plant",
+            "x": -5.4,
+            "z": 4.5,
+            "rot": 0,
+            "label": "화분"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 1.5,
+            "z": 4.95,
+            "rot": 180,
+            "label": "입구"
+          },
+          {
+            "id": "p_menu",
+            "type": "whiteboard",
+            "x": -1.5,
+            "z": -4.95,
+            "rot": 0,
+            "label": "메뉴판"
+          }
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "커피 머신 오픈 준비", "prop": "p_espresso", "type": "handson", "minutes": 15, "skill": "꼼꼼함",
-          "desc": "가게 문을 열기 전, 커피 머신을 준비해요.", "handson": { "kit": "espresso-open" },
-          "sequence": { "prompt": "오픈 준비를 순서대로 해 보세요.", "steps": ["머신 전원 켜고 예열하기", "원두 통 채우기", "분쇄도 확인하기", "테스트 샷 추출하기", "맛 확인하기"] } },
-        { "id": "t2", "name": "첫 손님 주문 받기", "prop": "p_counter", "type": "handson", "handson": { "kit": "cafe-order" }, "minutes": 10, "skill": "소통",
-          "choice": { "question": "손님이 \"단 거 별로 안 좋아하는데, 뭐가 좋을까요?\" 하고 물어요.", "options": [
-            { "text": "덜 단 메뉴를 두세 가지 설명하고, 손님이 고를 수 있게 돕는다", "correct": true, "feedback": "손님의 취향을 듣고 선택지를 주면 만족도가 높아져요. 메뉴를 잘 아는 것도 실력이에요." },
-            { "text": "\"다 달아요\"라고 대답한다", "feedback": "손님은 도움을 원했어요. 시럽을 빼는 방법 같은 대안을 알려 줄 수 있어요." },
-            { "text": "가장 비싼 메뉴를 추천한다", "feedback": "손님의 요구보다 매출을 앞세우면 신뢰를 잃어요." },
-            { "text": "말없이 메뉴판을 가리킨다", "feedback": "작은 대화 하나가 단골을 만들어요." }
-          ] } },
-        { "id": "t3", "name": "카페라테 만들기", "prop": "p_espresso", "type": "handson", "minutes": 15, "skill": "정확성",
-          "desc": "주문받은 따뜻한 카페라테 1잔을 만들어요.", "handson": { "kit": "cafe-latte" },
-          "sequence": { "prompt": "주문받은 카페라테를 만들어요.", "steps": ["컵 준비하기", "에스프레소 추출하기", "우유 스팀하기", "우유 붓기", "뚜껑 닫고 내 드리기"] } },
-        { "id": "t4", "name": "디저트 진열", "prop": "p_pastry", "type": "handson", "handson": { "kit": "cafe-pastry" }, "minutes": 10, "skill": "꼼꼼함",
+        {
+          "id": "t1",
+          "name": "커피 머신 오픈 준비",
+          "desc": "가게 문을 열기 전, 커피 머신을 준비해요.",
+          "prop": "p_espresso",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "오픈 준비를 순서대로 해 보세요.",
+            "steps": [
+              "머신 전원 켜고 예열하기",
+              "원두 통 채우기",
+              "분쇄도 확인하기",
+              "테스트 샷 추출하기",
+              "맛 확인하기"
+            ]
+          },
+          "handson": {
+            "kit": "espresso-open"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "첫 손님 주문 받기",
+          "desc": "",
+          "prop": "p_counter",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "소통",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "손님이 \"단 거 별로 안 좋아하는데, 뭐가 좋을까요?\" 하고 물어요.",
+            "options": [
+              {
+                "text": "덜 단 메뉴를 두세 가지 설명하고, 손님이 고를 수 있게 돕는다",
+                "correct": true,
+                "feedback": "손님의 취향을 듣고 선택지를 주면 만족도가 높아져요. 메뉴를 잘 아는 것도 실력이에요."
+              },
+              {
+                "text": "\"다 달아요\"라고 대답한다",
+                "correct": false,
+                "feedback": "손님은 도움을 원했어요. 시럽을 빼는 방법 같은 대안을 알려 줄 수 있어요."
+              },
+              {
+                "text": "가장 비싼 메뉴를 추천한다",
+                "correct": false,
+                "feedback": "손님의 요구보다 매출을 앞세우면 신뢰를 잃어요."
+              },
+              {
+                "text": "말없이 메뉴판을 가리킨다",
+                "correct": false,
+                "feedback": "작은 대화 하나가 단골을 만들어요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-order"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "카페라테 만들기",
+          "desc": "주문받은 따뜻한 카페라테 1잔을 만들어요.",
+          "prop": "p_espresso",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "주문받은 카페라테를 만들어요.",
+            "steps": [
+              "컵 준비하기",
+              "에스프레소 추출하기",
+              "우유 스팀하기",
+              "우유 붓기",
+              "뚜껑 닫고 내 드리기"
+            ]
+          },
+          "handson": {
+            "kit": "cafe-latte"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "디저트 진열",
           "desc": "유통기한을 확인하고 먼저 들어온 것을 앞쪽에 놓아요.",
-          "hold": { "seconds": 2.5, "text": "유통기한을 확인하며 진열하는 중..." } },
-        { "id": "t5", "name": "2번 테이블 정리", "prop": "p_t2", "type": "handson", "handson": { "kit": "cafe-table" }, "minutes": 10, "skill": "책임감",
-          "hold": { "seconds": 2.5, "text": "테이블을 닦고 의자를 정리하는 중..." } },
-        { "id": "t6", "name": "설거지", "prop": "p_sink", "type": "handson", "handson": { "kit": "cafe-dishes" }, "minutes": 15, "skill": "체력",
-          "hold": { "seconds": 3, "text": "컵과 스팀 피처를 씻는 중..." } },
-        { "id": "t7", "name": "알레르기 손님 응대", "prop": "p_counter", "type": "handson", "handson": { "kit": "cafe-allergy" }, "minutes": 10, "skill": "안전 의식", "appearAt": "15:00", "deadline": "15:40", "announce": "d_allergy",
-          "choice": { "question": "손님이 \"저 우유 알레르기가 있는데, 라테 대신 마실 수 있는 게 있을까요?\" 하고 물어요.", "options": [
-            { "text": "우유가 들어가지 않는 음료를 안내하고, 깨끗한 도구로 만들겠다고 말한다", "correct": true, "feedback": "알레르기는 건강, 때로는 생명과 관련돼요. 재료뿐 아니라 도구에 남은 우유(교차 오염)까지 신경 써야 해요." },
-            { "text": "\"조금은 괜찮을 거예요\" 하며 라테를 권한다", "feedback": "아주 적은 양으로도 심한 반응이 올 수 있어요. 절대 안 돼요." },
-            { "text": "두유를 넣되, 우유를 쓰던 스팀 피처를 그대로 쓴다", "feedback": "피처에 남은 우유 때문에 알레르기 반응이 생길 수 있어요." },
-            { "text": "\"잘 모르겠어요\" 하고 넘긴다", "feedback": "모르면 매니저에게 확인해서라도 정확히 안내해야 해요." }
-          ] } },
-        { "id": "t8", "name": "주문 실수 항의 응대", "prop": "p_t3", "type": "handson", "handson": { "kit": "cafe-complaint" }, "minutes": 10, "skill": "소통", "appearAt": "16:00", "deadline": "16:40", "announce": "d_complaint",
-          "choice": { "question": "3번 테이블 손님이 \"아이스로 시켰는데 따뜻한 게 나왔어요!\" 하며 화가 났어요.", "options": [
-            { "text": "불편을 드려 죄송하다고 사과하고, 바로 새로 만들어 드린다", "correct": true, "feedback": "누구 실수인지 따지기보다, 먼저 공감하고 빠르게 해결하는 게 좋아요." },
-            { "text": "손님이 따뜻한 걸 시켰다고 말한다", "feedback": "설령 사실이어도 다투면 상황이 더 나빠져요." },
-            { "text": "따뜻한 음료에 얼음을 넣어 준다", "feedback": "맛도 품질도 떨어져요. 새로 만들어 드리는 게 맞아요." },
-            { "text": "못 들은 척한다", "feedback": "작은 불만도 무시하면 큰 불만이 돼요." }
-          ] } },
-        { "id": "t9", "name": "재고 확인", "prop": "p_fridge", "type": "handson", "handson": { "kit": "cafe-stock" }, "minutes": 5, "skill": "꼼꼼함",
-          "hold": { "seconds": 2, "text": "우유와 시럽 재고를 확인하는 중..." } }
+          "prop": "p_pastry",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "유통기한을 확인하며 진열하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-pastry"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "2번 테이블 정리",
+          "desc": "",
+          "prop": "p_t2",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "책임감",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "테이블을 닦고 의자를 정리하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-table"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "설거지",
+          "desc": "",
+          "prop": "p_sink",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 3,
+            "text": "컵과 스팀 피처를 씻는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-dishes"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "알레르기 손님 응대",
+          "desc": "",
+          "prop": "p_counter",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "안전 의식",
+          "appearAt": "15:00",
+          "deadline": "15:40",
+          "announce": "d_allergy",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "손님이 \"저 우유 알레르기가 있는데, 라테 대신 마실 수 있는 게 있을까요?\" 하고 물어요.",
+            "options": [
+              {
+                "text": "우유가 들어가지 않는 음료를 안내하고, 깨끗한 도구로 만들겠다고 말한다",
+                "correct": true,
+                "feedback": "알레르기는 건강, 때로는 생명과 관련돼요. 재료뿐 아니라 도구에 남은 우유(교차 오염)까지 신경 써야 해요."
+              },
+              {
+                "text": "\"조금은 괜찮을 거예요\" 하며 라테를 권한다",
+                "correct": false,
+                "feedback": "아주 적은 양으로도 심한 반응이 올 수 있어요. 절대 안 돼요."
+              },
+              {
+                "text": "두유를 넣되, 우유를 쓰던 스팀 피처를 그대로 쓴다",
+                "correct": false,
+                "feedback": "피처에 남은 우유 때문에 알레르기 반응이 생길 수 있어요."
+              },
+              {
+                "text": "\"잘 모르겠어요\" 하고 넘긴다",
+                "correct": false,
+                "feedback": "모르면 매니저에게 확인해서라도 정확히 안내해야 해요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-allergy"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "주문 실수 항의 응대",
+          "desc": "",
+          "prop": "p_t3",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "소통",
+          "appearAt": "16:00",
+          "deadline": "16:40",
+          "announce": "d_complaint",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "3번 테이블 손님이 \"아이스로 시켰는데 따뜻한 게 나왔어요!\" 하며 화가 났어요.",
+            "options": [
+              {
+                "text": "불편을 드려 죄송하다고 사과하고, 바로 새로 만들어 드린다",
+                "correct": true,
+                "feedback": "누구 실수인지 따지기보다, 먼저 공감하고 빠르게 해결하는 게 좋아요."
+              },
+              {
+                "text": "손님이 따뜻한 걸 시켰다고 말한다",
+                "correct": false,
+                "feedback": "설령 사실이어도 다투면 상황이 더 나빠져요."
+              },
+              {
+                "text": "따뜻한 음료에 얼음을 넣어 준다",
+                "correct": false,
+                "feedback": "맛도 품질도 떨어져요. 새로 만들어 드리는 게 맞아요."
+              },
+              {
+                "text": "못 들은 척한다",
+                "correct": false,
+                "feedback": "작은 불만도 무시하면 큰 불만이 돼요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-complaint"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "재고 확인",
+          "desc": "",
+          "prop": "p_fridge",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2,
+            "text": "우유와 시럽 재고를 확인하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "cafe-stock"
+          }
+        }
       ],
       "dialogue": [
-        { "id": "d_i1", "speaker": "매니저", "text": "안녕하세요! 오늘 포딩 카페에서 바리스타로 함께할 분이죠? 반가워요." },
-        { "id": "d_i2", "speaker": "매니저", "text": "포딩 카페는 수업이 끝나는 2시에 문을 열어요. 커피 머신 준비부터 해 볼까요?" },
-        { "id": "d_i3", "speaker": "매니저", "text": "할 일은 오른쪽 위 메모에 있어요. 노란 느낌표가 있는 곳에서 E키(패드는 업무 버튼)를 누르면 돼요." },
-        { "id": "d_allergy", "speaker": "매니저", "text": "카운터에 손님이 오셨는데, 알레르기 때문에 걱정하시는 것 같아요. 가서 도와드릴래요?" },
-        { "id": "d_complaint", "speaker": "매니저", "text": "3번 테이블에서 음료가 잘못 나왔다고 하세요. 침착하게 응대해 봐요." },
-        { "id": "d_o1", "speaker": "매니저", "text": "오늘 정말 바빴죠? 커피 한 잔에도 많은 정성이 들어간다는 걸 느꼈을 거예요." },
-        { "id": "d_o2", "speaker": "매니저", "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요." }
+        {
+          "id": "d_i1",
+          "speaker": "매니저",
+          "text": "안녕하세요! 오늘 포딩 카페에서 바리스타로 함께할 분이죠? 반가워요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "매니저",
+          "text": "포딩 카페는 수업이 끝나는 2시에 문을 열어요. 커피 머신 준비부터 해 볼까요?",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "매니저",
+          "text": "할 일은 오른쪽 위 메모에 있어요. 노란 느낌표가 있는 곳에서 E키(패드는 업무 버튼)를 누르면 돼요.",
+          "audio": ""
+        },
+        {
+          "id": "d_allergy",
+          "speaker": "매니저",
+          "text": "카운터에 손님이 오셨는데, 알레르기 때문에 걱정하시는 것 같아요. 가서 도와드릴래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_complaint",
+          "speaker": "매니저",
+          "text": "3번 테이블에서 음료가 잘못 나왔다고 하세요. 침착하게 응대해 봐요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "매니저",
+          "text": "오늘 정말 바빴죠? 커피 한 잔에도 많은 정성이 들어간다는 걸 느꼈을 거예요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "매니저",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
       ],
-      "intro": ["d_i1", "d_i2", "d_i3"],
-      "outro": ["d_o1", "d_o2"],
-      "bgm": ["confused-crush", "half-time-pocket"],
-      "competencies": ["친절함", "소통", "위생 관리", "손재주", "체력"],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "confused-crush",
+        "half-time-pocket"
+      ],
+      "competencies": [
+        "친절함",
+        "소통",
+        "위생 관리",
+        "손재주",
+        "체력"
+      ],
       "info": {
         "does": "커피와 음료를 만들고 손님을 맞이해요. 매장 위생, 재고 관리, 디저트 진열까지 맡아요.",
         "path": "커피·외식조리 관련 학과나 학원에서 배울 수 있고, 바리스타 자격증이 도움이 돼요. 경험을 쌓아 매장 관리자가 되거나 창업하기도 해요.",
@@ -205,77 +1156,514 @@
       "emoji": "📚",
       "color": "#2f5d8a",
       "summary": "사서가 되어 책을 정리하고, 이용자가 원하는 정보를 찾도록 도와요.",
+      "role": "도서관",
       "dayStart": "09:00",
       "dayEnd": "12:00",
       "realMinutes": 8,
+      "hidden": false,
       "place": {
-        "width": 14, "depth": 10, "floor": "#a7896b", "wall": "#f1ece2", "floorStyle": "wood", "wallStyle": "wainscot",
-        "spawn": { "x": -3.5, "z": 1.0, "rot": 180 },
+        "width": 14,
+        "depth": 10,
+        "floor": "#a7896b",
+        "wall": "#f1ece2",
+        "floorStyle": "wood",
+        "wallStyle": "wainscot",
+        "look": "",
+        "spawn": {
+          "x": -3.5,
+          "z": 1,
+          "rot": 180
+        },
         "props": [
-          { "id": "p_desk", "type": "loandesk", "x": -3.5, "z": 2.5, "rot": 0, "label": "대출 데스크" },
-          { "id": "p_return", "type": "returnbox", "x": -6.4, "z": 3.8, "rot": 90, "label": "반납함" },
-          { "id": "p_shelf1", "type": "bookshelf", "x": -4.2, "z": -4.75, "rot": 0, "label": "서가 (000~300)" },
-          { "id": "p_shelf2", "type": "bookshelf", "x": -1.6, "z": -4.75, "rot": 0, "label": "서가 (400~600)" },
-          { "id": "p_shelf3", "type": "bookshelf", "x": 1, "z": -4.75, "rot": 0, "label": "서가 (700~900)" },
-          { "id": "p_shelf4", "type": "bookshelf", "x": 6.75, "z": -2.2, "rot": -90, "label": "어린이 서가" },
-          { "id": "p_cart", "type": "bookcart", "x": -6.5, "z": -0.5, "rot": 90, "label": "북트럭" },
-          { "id": "p_read", "type": "readingtable", "x": 2.5, "z": 0.3, "rot": 0, "label": "열람 테이블" },
-          { "id": "p_pc", "type": "computer", "x": 6.65, "z": 2.4, "rot": -90, "label": "자료 검색 PC" },
-          { "id": "p_board", "type": "whiteboard", "x": 3, "z": 4.95, "rot": 180, "label": "행사 게시판" },
-          { "id": "p_plant", "type": "plant", "x": 6.4, "z": 4.4, "rot": 0, "label": "화분" },
-          { "id": "p_door", "type": "door", "x": -1, "z": 4.95, "rot": 180, "label": "출입문" }
+          {
+            "id": "p_desk",
+            "type": "loandesk",
+            "x": -3.5,
+            "z": 2.5,
+            "rot": 0,
+            "label": "대출 데스크"
+          },
+          {
+            "id": "p_return",
+            "type": "returnbox",
+            "x": -6.4,
+            "z": 3.8,
+            "rot": 90,
+            "label": "반납함"
+          },
+          {
+            "id": "p_shelf1",
+            "type": "bookshelf",
+            "x": -4.2,
+            "z": -4.75,
+            "rot": 0,
+            "label": "서가 (000~300)"
+          },
+          {
+            "id": "p_shelf2",
+            "type": "bookshelf",
+            "x": -1.6,
+            "z": -4.75,
+            "rot": 0,
+            "label": "서가 (400~600)"
+          },
+          {
+            "id": "p_shelf3",
+            "type": "bookshelf",
+            "x": 1,
+            "z": -4.75,
+            "rot": 0,
+            "label": "서가 (700~900)"
+          },
+          {
+            "id": "p_shelf4",
+            "type": "bookshelf",
+            "x": 6.75,
+            "z": -2.2,
+            "rot": -90,
+            "label": "어린이 서가"
+          },
+          {
+            "id": "p_cart",
+            "type": "bookcart",
+            "x": -6.5,
+            "z": -0.5,
+            "rot": 90,
+            "label": "북트럭"
+          },
+          {
+            "id": "p_read",
+            "type": "readingtable",
+            "x": 2.5,
+            "z": 0.3,
+            "rot": 0,
+            "label": "열람 테이블"
+          },
+          {
+            "id": "p_pc",
+            "type": "computer",
+            "x": 6.65,
+            "z": 2.4,
+            "rot": -90,
+            "label": "자료 검색 PC"
+          },
+          {
+            "id": "p_board",
+            "type": "whiteboard",
+            "x": 3,
+            "z": 4.95,
+            "rot": 180,
+            "label": "행사 게시판"
+          },
+          {
+            "id": "p_plant",
+            "type": "plant",
+            "x": 6.4,
+            "z": 4.4,
+            "rot": 0,
+            "label": "화분"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": -1,
+            "z": 4.95,
+            "rot": 180,
+            "label": "출입문"
+          }
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "반납 도서 처리", "prop": "p_return", "type": "handson", "handson": { "kit": "lib-return" }, "minutes": 10, "skill": "꼼꼼함",
+        {
+          "id": "t1",
+          "name": "반납 도서 처리",
           "desc": "반납함의 책을 꺼내 바코드를 찍고 훼손된 곳이 없는지 살펴요.",
-          "hold": { "seconds": 2.5, "text": "반납된 책을 처리하는 중..." } },
-        { "id": "t2", "name": "대출 창구 응대", "prop": "p_desk", "type": "handson", "handson": { "kit": "lib-loan" }, "minutes": 10, "skill": "소통",
-          "choice": { "question": "학생이 \"연체 중이라 대출이 안 된대요. 오늘 꼭 빌려야 하는데요...\" 하고 부탁해요.", "options": [
-            { "text": "대출 정지 규칙을 친절히 설명하고, 열람실에서 읽거나 예약하는 방법을 안내한다", "correct": true, "feedback": "규칙은 지키되, 이용자가 원하는 것을 얻을 다른 방법을 찾아 주는 것이 사서의 역할이에요." },
-            { "text": "이번만 몰래 빌려준다", "feedback": "한 명에게만 예외를 두면 다른 이용자에게 불공평해요." },
-            { "text": "\"규칙이라 안 돼요\" 하고 딱 잘라 말한다", "feedback": "규칙은 맞지만, 대안을 알려 주면 이용자가 덜 실망해요." },
-            { "text": "연체 기록을 지워 준다", "feedback": "기록을 함부로 바꾸는 것은 업무 규칙 위반이에요." }
-          ] } },
-        { "id": "t3", "name": "청구기호 순서로 책 꽂기", "prop": "p_shelf2", "type": "handson", "handson": { "kit": "lib-shelve" }, "minutes": 20, "skill": "정확성",
-          "sequence": { "prompt": "청구기호가 작은 수부터 큰 수 순서로 꽂아요.", "steps": ["411 재미있는 수학", "470 식물의 세계", "512 우리 몸의 비밀", "595 집에서 하는 과학 요리", "641 맛있는 요리책"] } },
-        { "id": "t4", "name": "북트럭 분류", "prop": "p_cart", "type": "handson", "handson": { "kit": "lib-cart" }, "minutes": 15, "skill": "정확성",
+          "prop": "p_return",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "반납된 책을 처리하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-return"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "대출 창구 응대",
+          "desc": "",
+          "prop": "p_desk",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "소통",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "학생이 \"연체 중이라 대출이 안 된대요. 오늘 꼭 빌려야 하는데요...\" 하고 부탁해요.",
+            "options": [
+              {
+                "text": "대출 정지 규칙을 친절히 설명하고, 열람실에서 읽거나 예약하는 방법을 안내한다",
+                "correct": true,
+                "feedback": "규칙은 지키되, 이용자가 원하는 것을 얻을 다른 방법을 찾아 주는 것이 사서의 역할이에요."
+              },
+              {
+                "text": "이번만 몰래 빌려준다",
+                "correct": false,
+                "feedback": "한 명에게만 예외를 두면 다른 이용자에게 불공평해요."
+              },
+              {
+                "text": "\"규칙이라 안 돼요\" 하고 딱 잘라 말한다",
+                "correct": false,
+                "feedback": "규칙은 맞지만, 대안을 알려 주면 이용자가 덜 실망해요."
+              },
+              {
+                "text": "연체 기록을 지워 준다",
+                "correct": false,
+                "feedback": "기록을 함부로 바꾸는 것은 업무 규칙 위반이에요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-loan"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "청구기호 순서로 책 꽂기",
+          "desc": "",
+          "prop": "p_shelf2",
+          "type": "handson",
+          "minutes": 20,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "청구기호가 작은 수부터 큰 수 순서로 꽂아요.",
+            "steps": [
+              "411 재미있는 수학",
+              "470 식물의 세계",
+              "512 우리 몸의 비밀",
+              "595 집에서 하는 과학 요리",
+              "641 맛있는 요리책"
+            ]
+          },
+          "handson": {
+            "kit": "lib-shelve"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "북트럭 분류",
           "desc": "한국십진분류법(KDC)은 책을 주제에 따라 000부터 900까지 나눠요.",
-          "sequence": { "prompt": "분류 번호 순서대로 북트럭을 정리해요.", "steps": ["000 총류", "100 철학", "300 사회과학", "500 기술과학", "800 문학"] } },
-        { "id": "t5", "name": "자료 찾기 도와드리기", "prop": "p_pc", "type": "handson", "handson": { "kit": "lib-search" }, "minutes": 10, "skill": "정보 탐색",
-          "choice": { "question": "어르신이 \"손주한테 읽어 줄 공룡 책을 찾고 있어요\" 하세요.", "options": [
-            { "text": "검색 PC로 함께 찾아보고, 청구기호를 적어 서가까지 안내한다", "correct": true, "feedback": "정보를 찾는 방법을 함께 보여 드리면 다음에는 스스로 찾으실 수도 있어요." },
-            { "text": "\"어린이 서가 쪽이에요\" 하고 손가락으로만 가리킨다", "feedback": "책이 많아서 혼자 찾기 어려우실 수 있어요." },
-            { "text": "인터넷 서점에서 사시라고 한다", "feedback": "도서관에는 누구나 무료로 볼 수 있는 책이 있어요." },
-            { "text": "바로 안 보이면 \"없어요\" 하고 말한다", "feedback": "검색해 보면 다른 도서관에서 빌려 오는 상호대차도 가능할 수 있어요." }
-          ] } },
-        { "id": "t6", "name": "열람실 정리", "prop": "p_read", "type": "handson", "handson": { "kit": "lib-reading" }, "minutes": 10, "skill": "책임감",
-          "hold": { "seconds": 2.5, "text": "두고 간 책을 모으고 자리를 정리하는 중..." } },
-        { "id": "t7", "name": "시끄러운 열람실", "prop": "p_read", "type": "handson", "handson": { "kit": "lib-noise" }, "minutes": 10, "skill": "소통", "appearAt": "10:00", "deadline": "10:40", "announce": "d_noise",
-          "choice": { "question": "열람실에서 학생들이 큰 소리로 이야기해서 다른 이용자들이 불편해해요.", "options": [
-            { "text": "조용히 다가가 다른 이용자 상황을 설명하고, 함께 이야기할 수 있는 그룹 스터디룸을 안내한다", "correct": true, "feedback": "부드럽게 이유를 설명하고 대안을 주면 서로 기분 상하지 않아요." },
-            { "text": "멀리서 \"조용히 해!\" 하고 소리친다", "feedback": "그 소리가 오히려 다른 이용자를 더 방해해요." },
-            { "text": "당장 나가라고 한다", "feedback": "먼저 안내하고 협조를 구하는 것이 순서예요." },
-            { "text": "그냥 둔다", "feedback": "모두가 편하게 이용하도록 돕는 것도 사서의 일이에요." }
-          ] } },
-        { "id": "t8", "name": "독서 행사 포스터 게시", "prop": "p_board", "type": "handson", "handson": { "kit": "lib-poster" }, "minutes": 10, "skill": "꼼꼼함", "appearAt": "10:30", "deadline": "11:30", "announce": "d_poster",
-          "hold": { "seconds": 2.5, "text": "포스터를 반듯하게 붙이는 중..." } },
-        { "id": "t9", "name": "어린이 서가 정리", "prop": "p_shelf4", "type": "handson", "handson": { "kit": "lib-kids" }, "minutes": 10, "skill": "체력",
-          "hold": { "seconds": 3, "text": "흐트러진 그림책을 바로 세우는 중..." } }
+          "prop": "p_cart",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "분류 번호 순서대로 북트럭을 정리해요.",
+            "steps": [
+              "000 총류",
+              "100 철학",
+              "300 사회과학",
+              "500 기술과학",
+              "800 문학"
+            ]
+          },
+          "handson": {
+            "kit": "lib-cart"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "자료 찾기 도와드리기",
+          "desc": "",
+          "prop": "p_pc",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정보 탐색",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "어르신이 \"손주한테 읽어 줄 공룡 책을 찾고 있어요\" 하세요.",
+            "options": [
+              {
+                "text": "검색 PC로 함께 찾아보고, 청구기호를 적어 서가까지 안내한다",
+                "correct": true,
+                "feedback": "정보를 찾는 방법을 함께 보여 드리면 다음에는 스스로 찾으실 수도 있어요."
+              },
+              {
+                "text": "\"어린이 서가 쪽이에요\" 하고 손가락으로만 가리킨다",
+                "correct": false,
+                "feedback": "책이 많아서 혼자 찾기 어려우실 수 있어요."
+              },
+              {
+                "text": "인터넷 서점에서 사시라고 한다",
+                "correct": false,
+                "feedback": "도서관에는 누구나 무료로 볼 수 있는 책이 있어요."
+              },
+              {
+                "text": "바로 안 보이면 \"없어요\" 하고 말한다",
+                "correct": false,
+                "feedback": "검색해 보면 다른 도서관에서 빌려 오는 상호대차도 가능할 수 있어요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-search"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "열람실 정리",
+          "desc": "",
+          "prop": "p_read",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "책임감",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "두고 간 책을 모으고 자리를 정리하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-reading"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "시끄러운 열람실",
+          "desc": "",
+          "prop": "p_read",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "소통",
+          "appearAt": "10:00",
+          "deadline": "10:40",
+          "announce": "d_noise",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "열람실에서 학생들이 큰 소리로 이야기해서 다른 이용자들이 불편해해요.",
+            "options": [
+              {
+                "text": "조용히 다가가 다른 이용자 상황을 설명하고, 함께 이야기할 수 있는 그룹 스터디룸을 안내한다",
+                "correct": true,
+                "feedback": "부드럽게 이유를 설명하고 대안을 주면 서로 기분 상하지 않아요."
+              },
+              {
+                "text": "멀리서 \"조용히 해!\" 하고 소리친다",
+                "correct": false,
+                "feedback": "그 소리가 오히려 다른 이용자를 더 방해해요."
+              },
+              {
+                "text": "당장 나가라고 한다",
+                "correct": false,
+                "feedback": "먼저 안내하고 협조를 구하는 것이 순서예요."
+              },
+              {
+                "text": "그냥 둔다",
+                "correct": false,
+                "feedback": "모두가 편하게 이용하도록 돕는 것도 사서의 일이에요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-noise"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "독서 행사 포스터 게시",
+          "desc": "",
+          "prop": "p_board",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "10:30",
+          "deadline": "11:30",
+          "announce": "d_poster",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "포스터를 반듯하게 붙이는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-poster"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "어린이 서가 정리",
+          "desc": "",
+          "prop": "p_shelf4",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 3,
+            "text": "흐트러진 그림책을 바로 세우는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "lib-kids"
+          }
+        }
       ],
       "dialogue": [
-        { "id": "d_i1", "speaker": "선임 사서", "text": "반가워요, 오늘 사서 체험을 하러 왔군요!" },
-        { "id": "d_i2", "speaker": "선임 사서", "text": "도서관은 책을 빌려주는 곳이면서, 사람들이 필요한 정보를 찾도록 돕는 곳이에요." },
-        { "id": "d_i3", "speaker": "선임 사서", "text": "먼저 반납함에 쌓인 책부터 처리해 볼까요? 할 일은 오른쪽 위 메모에 있고, 노란 느낌표가 있는 곳에서 E키(패드는 업무 버튼)를 누르면 돼요." },
-        { "id": "d_noise", "speaker": "선임 사서", "text": "열람실이 좀 시끄럽네요. 다른 이용자분들이 불편해하세요. 가서 부드럽게 말씀드려 볼래요?" },
-        { "id": "d_poster", "speaker": "선임 사서", "text": "다음 주 독서 행사 포스터가 도착했어요! 11시 30분까지 게시판에 붙여 주세요." },
-        { "id": "d_o1", "speaker": "선임 사서", "text": "수고했어요! 책 한 권이 제자리에 있어야 누군가 그 책을 찾을 수 있답니다." },
-        { "id": "d_o2", "speaker": "선임 사서", "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요." }
+        {
+          "id": "d_i1",
+          "speaker": "선임 사서",
+          "text": "반가워요, 오늘 사서 체험을 하러 왔군요!",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "선임 사서",
+          "text": "도서관은 책을 빌려주는 곳이면서, 사람들이 필요한 정보를 찾도록 돕는 곳이에요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "선임 사서",
+          "text": "먼저 반납함에 쌓인 책부터 처리해 볼까요? 할 일은 오른쪽 위 메모에 있고, 노란 느낌표가 있는 곳에서 E키(패드는 업무 버튼)를 누르면 돼요.",
+          "audio": ""
+        },
+        {
+          "id": "d_noise",
+          "speaker": "선임 사서",
+          "text": "열람실이 좀 시끄럽네요. 다른 이용자분들이 불편해하세요. 가서 부드럽게 말씀드려 볼래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_poster",
+          "speaker": "선임 사서",
+          "text": "다음 주 독서 행사 포스터가 도착했어요! 11시 30분까지 게시판에 붙여 주세요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "선임 사서",
+          "text": "수고했어요! 책 한 권이 제자리에 있어야 누군가 그 책을 찾을 수 있답니다.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "선임 사서",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
       ],
-      "intro": ["d_i1", "d_i2", "d_i3"],
-      "outro": ["d_o1", "d_o2"],
-      "bgm": ["no-umbrella"],
-      "competencies": ["정보 탐색", "꼼꼼함", "소통", "봉사 정신"],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "no-umbrella"
+      ],
+      "competencies": [
+        "정보 탐색",
+        "꼼꼼함",
+        "소통",
+        "봉사 정신"
+      ],
       "info": {
         "does": "책과 자료를 모으고 정리해서, 이용자가 필요한 정보를 찾도록 도와요. 독서 행사와 프로그램도 기획해요.",
         "path": "문헌정보학과를 졸업하거나 사서교육원을 거쳐 사서 자격증(준사서, 2급·1급 정사서)을 받아요. 학교 도서관의 사서교사는 교원 자격도 필요해요.",
@@ -292,80 +1680,527 @@
       "emoji": "🏫",
       "color": "#3f7d4e",
       "summary": "학교 행정실에서 복사, 전화, 방문객 안내, 서류 정리를 맡아요. 개인정보는 소중하게!",
+      "role": "학교 행정도우미",
       "dayStart": "08:30",
       "dayEnd": "11:30",
       "realMinutes": 8,
+      "hidden": false,
       "place": {
-        "width": 12, "depth": 10, "floor": "#b7b1a4", "wall": "#eef0ea", "floorStyle": "tile", "wallStyle": "paint",
-        "spawn": { "x": 1, "z": 0.6, "rot": 0 },
+        "width": 12,
+        "depth": 10,
+        "floor": "#b7b1a4",
+        "wall": "#eef0ea",
+        "floorStyle": "tile",
+        "wallStyle": "paint",
+        "look": "",
+        "spawn": {
+          "x": 1,
+          "z": 0.6,
+          "rot": 0
+        },
         "props": [
-          { "id": "p_visitor", "type": "visitordesk", "x": -1, "z": 2.6, "rot": 0, "label": "민원 창구" },
-          { "id": "p_copier", "type": "copier", "x": 4.6, "z": -4.6, "rot": 0, "label": "복사기" },
-          { "id": "p_mail", "type": "mailbox", "x": -4, "z": -4.75, "rot": 0, "label": "우편물 분류함" },
-          { "id": "p_phone", "type": "phone", "x": -5.6, "z": -0.5, "rot": 90, "label": "전화 책상" },
-          { "id": "p_desk", "type": "desk", "x": 1.5, "z": -2, "rot": 0, "label": "행정 업무 책상" },
-          { "id": "p_cab", "type": "cabinet", "x": 5.65, "z": 0, "rot": -90, "label": "서류 캐비닛" },
-          { "id": "p_cab2", "type": "cabinet", "x": 5.65, "z": 0.65, "rot": -90, "label": "서류 캐비닛" },
-          { "id": "p_board", "type": "whiteboard", "x": -1, "z": -4.95, "rot": 0, "label": "교무 게시판" },
-          { "id": "p_box", "type": "box", "x": 2.2, "z": -4.4, "rot": 0, "label": "택배 상자" },
-          { "id": "p_plant", "type": "plant", "x": -5.5, "z": 4.5, "rot": 0, "label": "화분" },
-          { "id": "p_door", "type": "door", "x": 3, "z": 4.95, "rot": 180, "label": "출입문" }
+          {
+            "id": "p_visitor",
+            "type": "visitordesk",
+            "x": -1,
+            "z": 2.6,
+            "rot": 0,
+            "label": "민원 창구"
+          },
+          {
+            "id": "p_copier",
+            "type": "copier",
+            "x": 4.6,
+            "z": -4.6,
+            "rot": 0,
+            "label": "복사기"
+          },
+          {
+            "id": "p_mail",
+            "type": "mailbox",
+            "x": -4,
+            "z": -4.75,
+            "rot": 0,
+            "label": "우편물 분류함"
+          },
+          {
+            "id": "p_phone",
+            "type": "phone",
+            "x": -5.6,
+            "z": -0.5,
+            "rot": 90,
+            "label": "전화 책상"
+          },
+          {
+            "id": "p_desk",
+            "type": "desk",
+            "x": 1.5,
+            "z": -2,
+            "rot": 0,
+            "label": "행정 업무 책상"
+          },
+          {
+            "id": "p_cab",
+            "type": "cabinet",
+            "x": 5.65,
+            "z": 0,
+            "rot": -90,
+            "label": "서류 캐비닛"
+          },
+          {
+            "id": "p_cab2",
+            "type": "cabinet",
+            "x": 5.65,
+            "z": 0.65,
+            "rot": -90,
+            "label": "서류 캐비닛"
+          },
+          {
+            "id": "p_board",
+            "type": "whiteboard",
+            "x": -1,
+            "z": -4.95,
+            "rot": 0,
+            "label": "교무 게시판"
+          },
+          {
+            "id": "p_box",
+            "type": "box",
+            "x": 2.2,
+            "z": -4.4,
+            "rot": 0,
+            "label": "택배 상자"
+          },
+          {
+            "id": "p_plant",
+            "type": "plant",
+            "x": -5.5,
+            "z": 4.5,
+            "rot": 0,
+            "label": "화분"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 3,
+            "z": 4.95,
+            "rot": 180,
+            "label": "출입문"
+          }
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "가정통신문 복사", "prop": "p_copier", "type": "handson", "handson": { "kit": "off-copy" }, "minutes": 15, "skill": "정확성",
+        {
+          "id": "t1",
+          "name": "가정통신문 복사",
           "desc": "2학년 3반(28명)에 나눠 줄 가정통신문을 복사해요.",
-          "sequence": { "prompt": "복사기를 올바른 순서로 사용해 보세요.", "steps": ["원본을 유리판에 올리기", "용지 크기와 양면 설정 확인", "매수 28장 입력", "시작 버튼 누르기", "복사본 수량 확인하기"] } },
-        { "id": "t2", "name": "우편물 분류", "prop": "p_mail", "type": "handson", "handson": { "kit": "off-mail" }, "minutes": 10, "skill": "꼼꼼함",
-          "hold": { "seconds": 2.5, "text": "받는 사람을 확인하며 칸에 넣는 중..." } },
-        { "id": "t3", "name": "학부모 전화 응대", "prop": "p_phone", "type": "handson", "handson": { "kit": "off-phone" }, "minutes": 10, "skill": "소통",
-          "choice": { "question": "학부모님이 전화로 \"담임 선생님과 통화하고 싶어요\" 하세요. 선생님은 지금 수업 중이에요.", "options": [
-            { "text": "수업 중이라고 알리고, 성함·연락처·용건을 메모해 선생님께 전하겠다고 한다", "correct": true, "feedback": "정확한 메모와 전달은 행정 업무의 기본이에요. 용건과 연락처를 꼭 다시 확인해요." },
-            { "text": "수업 중인 교실로 바로 전화를 돌린다", "feedback": "수업이 방해돼요. 급한 일인지 먼저 확인해요." },
-            { "text": "\"나중에 다시 하세요\" 하고 끊는다", "feedback": "학부모님은 다시 연락하기 어려울 수 있어요." },
-            { "text": "선생님의 개인 휴대폰 번호를 알려 준다", "feedback": "개인정보예요. 허락 없이 알려 주면 안 돼요." }
-          ] } },
-        { "id": "t4", "name": "방문객 안내", "prop": "p_visitor", "type": "handson", "handson": { "kit": "off-visitor" }, "minutes": 10, "skill": "안전 의식",
-          "choice": { "question": "처음 보는 어른이 \"3학년 교실에 물건 전해 주러 왔어요\" 하며 바로 올라가려고 해요.", "options": [
-            { "text": "방문 목적과 신분을 확인하고, 방문증을 작성한 뒤 안내한다", "correct": true, "feedback": "학생 안전을 위해 학교는 방문객을 꼭 확인해요. 친절하지만 분명하게!" },
-            { "text": "바쁘니까 그냥 들여보낸다", "feedback": "확인되지 않은 사람이 교실에 가면 학생 안전이 위험할 수 있어요." },
-            { "text": "\"3층이에요\" 하고 위치만 알려 준다", "feedback": "방문 기록이 남지 않아 문제가 생겨도 확인할 수 없어요." },
-            { "text": "무조건 돌려보낸다", "feedback": "정당한 방문일 수 있어요. 확인 절차를 거치면 돼요." }
-          ] } },
-        { "id": "t5", "name": "서류 날짜순 정리", "prop": "p_cab", "type": "handson", "handson": { "kit": "off-file" }, "minutes": 15, "skill": "정확성",
-          "sequence": { "prompt": "날짜가 빠른 서류부터 차례로 철해요.", "steps": ["3월 2일 입학식 계획", "4월 15일 현장체험학습 안내", "5월 8일 어버이날 행사", "6월 3일 학부모 상담 주간", "7월 18일 여름방학 안내"] } },
-        { "id": "t6", "name": "개인정보 서류 처리", "prop": "p_desk", "type": "handson", "handson": { "kit": "off-privacy" }, "minutes": 10, "skill": "책임감",
-          "choice": { "question": "책상 위에 학생 연락처가 적힌 명단이 펼쳐져 있어요. 이제 다 쓴 서류예요.", "options": [
-            { "text": "문서 파쇄기로 파쇄하거나, 보관해야 하면 잠금 캐비닛에 넣는다", "correct": true, "feedback": "개인정보는 쓰고 나서도 안전하게 처리해야 해요. 개인정보 보호는 법으로 정해진 의무예요." },
-            { "text": "이면지로 다시 쓴다", "feedback": "뒷면의 개인정보가 다른 사람에게 보일 수 있어요." },
-            { "text": "쓰레기통에 그냥 버린다", "feedback": "누군가 주워서 볼 수 있어요." },
-            { "text": "나중에 쓸지 모르니 게시판에 붙여 둔다", "feedback": "모든 사람이 볼 수 있는 곳에 개인정보를 두면 안 돼요." }
-          ] } },
-        { "id": "t7", "name": "과학실 택배 확인", "prop": "p_box", "type": "handson", "handson": { "kit": "off-parcel" }, "minutes": 10, "skill": "책임감", "appearAt": "09:30", "deadline": "10:30", "announce": "d_parcel",
-          "hold": { "seconds": 2.5, "text": "물품 목록과 수량을 확인하는 중..." } },
-        { "id": "t8", "name": "아픈 학생 도와주기", "prop": "p_visitor", "type": "handson", "handson": { "kit": "off-sick" }, "minutes": 10, "skill": "문제 해결", "appearAt": "10:15", "deadline": "10:50", "announce": "d_sick",
-          "choice": { "question": "한 학생이 행정실에 와서 \"머리가 너무 아파요\" 해요.", "options": [
-            { "text": "보건실로 안내하고(필요하면 함께 가고), 담임 선생님께 알린다", "correct": true, "feedback": "아픈 학생은 보건 선생님이 돌봐야 해요. 담임 선생님께 알리는 것도 잊지 말아요." },
-            { "text": "가지고 있던 두통약을 준다", "feedback": "학생에게 함부로 약을 주면 안 돼요. 보건실로 안내해요." },
-            { "text": "조금만 참으라고 한다", "feedback": "증상이 심할 수도 있어요. 전문가에게 보내야 해요." },
-            { "text": "집에 가라고 한다", "feedback": "조퇴는 담임 선생님과 보호자의 확인이 필요해요." }
-          ] } },
-        { "id": "t9", "name": "공지 게시", "prop": "p_board", "type": "handson", "handson": { "kit": "off-notice" }, "minutes": 5, "skill": "꼼꼼함",
-          "hold": { "seconds": 2, "text": "급식 메뉴표와 행사 공지를 붙이는 중..." } }
+          "prop": "p_copier",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "복사기를 올바른 순서로 사용해 보세요.",
+            "steps": [
+              "원본을 유리판에 올리기",
+              "용지 크기와 양면 설정 확인",
+              "매수 28장 입력",
+              "시작 버튼 누르기",
+              "복사본 수량 확인하기"
+            ]
+          },
+          "handson": {
+            "kit": "off-copy"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "우편물 분류",
+          "desc": "",
+          "prop": "p_mail",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "받는 사람을 확인하며 칸에 넣는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-mail"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "학부모 전화 응대",
+          "desc": "",
+          "prop": "p_phone",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "소통",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "학부모님이 전화로 \"담임 선생님과 통화하고 싶어요\" 하세요. 선생님은 지금 수업 중이에요.",
+            "options": [
+              {
+                "text": "수업 중이라고 알리고, 성함·연락처·용건을 메모해 선생님께 전하겠다고 한다",
+                "correct": true,
+                "feedback": "정확한 메모와 전달은 행정 업무의 기본이에요. 용건과 연락처를 꼭 다시 확인해요."
+              },
+              {
+                "text": "수업 중인 교실로 바로 전화를 돌린다",
+                "correct": false,
+                "feedback": "수업이 방해돼요. 급한 일인지 먼저 확인해요."
+              },
+              {
+                "text": "\"나중에 다시 하세요\" 하고 끊는다",
+                "correct": false,
+                "feedback": "학부모님은 다시 연락하기 어려울 수 있어요."
+              },
+              {
+                "text": "선생님의 개인 휴대폰 번호를 알려 준다",
+                "correct": false,
+                "feedback": "개인정보예요. 허락 없이 알려 주면 안 돼요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-phone"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "방문객 안내",
+          "desc": "",
+          "prop": "p_visitor",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "안전 의식",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "처음 보는 어른이 \"3학년 교실에 물건 전해 주러 왔어요\" 하며 바로 올라가려고 해요.",
+            "options": [
+              {
+                "text": "방문 목적과 신분을 확인하고, 방문증을 작성한 뒤 안내한다",
+                "correct": true,
+                "feedback": "학생 안전을 위해 학교는 방문객을 꼭 확인해요. 친절하지만 분명하게!"
+              },
+              {
+                "text": "바쁘니까 그냥 들여보낸다",
+                "correct": false,
+                "feedback": "확인되지 않은 사람이 교실에 가면 학생 안전이 위험할 수 있어요."
+              },
+              {
+                "text": "\"3층이에요\" 하고 위치만 알려 준다",
+                "correct": false,
+                "feedback": "방문 기록이 남지 않아 문제가 생겨도 확인할 수 없어요."
+              },
+              {
+                "text": "무조건 돌려보낸다",
+                "correct": false,
+                "feedback": "정당한 방문일 수 있어요. 확인 절차를 거치면 돼요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-visitor"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "서류 날짜순 정리",
+          "desc": "",
+          "prop": "p_cab",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "날짜가 빠른 서류부터 차례로 철해요.",
+            "steps": [
+              "3월 2일 입학식 계획",
+              "4월 15일 현장체험학습 안내",
+              "5월 8일 어버이날 행사",
+              "6월 3일 학부모 상담 주간",
+              "7월 18일 여름방학 안내"
+            ]
+          },
+          "handson": {
+            "kit": "off-file"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "개인정보 서류 처리",
+          "desc": "",
+          "prop": "p_desk",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "책임감",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "책상 위에 학생 연락처가 적힌 명단이 펼쳐져 있어요. 이제 다 쓴 서류예요.",
+            "options": [
+              {
+                "text": "문서 파쇄기로 파쇄하거나, 보관해야 하면 잠금 캐비닛에 넣는다",
+                "correct": true,
+                "feedback": "개인정보는 쓰고 나서도 안전하게 처리해야 해요. 개인정보 보호는 법으로 정해진 의무예요."
+              },
+              {
+                "text": "이면지로 다시 쓴다",
+                "correct": false,
+                "feedback": "뒷면의 개인정보가 다른 사람에게 보일 수 있어요."
+              },
+              {
+                "text": "쓰레기통에 그냥 버린다",
+                "correct": false,
+                "feedback": "누군가 주워서 볼 수 있어요."
+              },
+              {
+                "text": "나중에 쓸지 모르니 게시판에 붙여 둔다",
+                "correct": false,
+                "feedback": "모든 사람이 볼 수 있는 곳에 개인정보를 두면 안 돼요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-privacy"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "과학실 택배 확인",
+          "desc": "",
+          "prop": "p_box",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "책임감",
+          "appearAt": "09:30",
+          "deadline": "10:30",
+          "announce": "d_parcel",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "물품 목록과 수량을 확인하는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-parcel"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "아픈 학생 도와주기",
+          "desc": "",
+          "prop": "p_visitor",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "문제 해결",
+          "appearAt": "10:15",
+          "deadline": "10:50",
+          "announce": "d_sick",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "한 학생이 행정실에 와서 \"머리가 너무 아파요\" 해요.",
+            "options": [
+              {
+                "text": "보건실로 안내하고(필요하면 함께 가고), 담임 선생님께 알린다",
+                "correct": true,
+                "feedback": "아픈 학생은 보건 선생님이 돌봐야 해요. 담임 선생님께 알리는 것도 잊지 말아요."
+              },
+              {
+                "text": "가지고 있던 두통약을 준다",
+                "correct": false,
+                "feedback": "학생에게 함부로 약을 주면 안 돼요. 보건실로 안내해요."
+              },
+              {
+                "text": "조금만 참으라고 한다",
+                "correct": false,
+                "feedback": "증상이 심할 수도 있어요. 전문가에게 보내야 해요."
+              },
+              {
+                "text": "집에 가라고 한다",
+                "correct": false,
+                "feedback": "조퇴는 담임 선생님과 보호자의 확인이 필요해요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-sick"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "공지 게시",
+          "desc": "",
+          "prop": "p_board",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2,
+            "text": "급식 메뉴표와 행사 공지를 붙이는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-notice"
+          }
+        }
       ],
       "dialogue": [
-        { "id": "d_i1", "speaker": "행정실장님", "text": "어서 와요. 오늘 하루 행정실 일을 도와주기로 했죠?" },
-        { "id": "d_i2", "speaker": "행정실장님", "text": "행정실은 학교가 잘 돌아가도록 뒤에서 받쳐 주는 곳이에요. 서류, 전화, 방문객까지 모두 여기를 거쳐요." },
-        { "id": "d_i3", "speaker": "행정실장님", "text": "학생과 학부모님의 개인정보도 많이 다루니까 꼭 조심해 줘요. 할 일은 오른쪽 위 메모에 있어요." },
-        { "id": "d_parcel", "speaker": "행정실장님", "text": "과학실에서 기다리던 택배가 왔어요! 10시 30분 실험 수업 전에 확인해 줘야 해요." },
-        { "id": "d_sick", "speaker": "행정실장님", "text": "창구에 학생이 왔어요. 몸이 안 좋아 보이네요. 빨리 가 봐요!" },
-        { "id": "d_o1", "speaker": "행정실장님", "text": "덕분에 오늘 행정실이 잘 돌아갔어요. 보이지 않는 곳의 일이 학교를 움직인답니다." },
-        { "id": "d_o2", "speaker": "행정실장님", "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요." }
+        {
+          "id": "d_i1",
+          "speaker": "행정실장님",
+          "text": "어서 와요. 오늘 하루 행정실 일을 도와주기로 했죠?",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "행정실장님",
+          "text": "행정실은 학교가 잘 돌아가도록 뒤에서 받쳐 주는 곳이에요. 서류, 전화, 방문객까지 모두 여기를 거쳐요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "행정실장님",
+          "text": "학생과 학부모님의 개인정보도 많이 다루니까 꼭 조심해 줘요. 할 일은 오른쪽 위 메모에 있어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_parcel",
+          "speaker": "행정실장님",
+          "text": "과학실에서 기다리던 택배가 왔어요! 10시 30분 실험 수업 전에 확인해 줘야 해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_sick",
+          "speaker": "행정실장님",
+          "text": "창구에 학생이 왔어요. 몸이 안 좋아 보이네요. 빨리 가 봐요!",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "행정실장님",
+          "text": "덕분에 오늘 행정실이 잘 돌아갔어요. 보이지 않는 곳의 일이 학교를 움직인답니다.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "행정실장님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
       ],
-      "intro": ["d_i1", "d_i2", "d_i3"],
-      "outro": ["d_o1", "d_o2"],
-      "bgm": ["messssss"],
-      "competencies": ["꼼꼼함", "의사소통", "개인정보 보호", "책임감"],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "messssss"
+      ],
+      "competencies": [
+        "꼼꼼함",
+        "의사소통",
+        "개인정보 보호",
+        "책임감"
+      ],
       "info": {
         "does": "학교의 문서, 예산, 시설, 민원 업무를 처리해서 선생님과 학생이 교육 활동에 집중할 수 있게 도와요.",
         "path": "교육행정직 공무원 시험이나 교육공무직 채용으로 일할 수 있어요. 컴퓨터활용능력, 워드프로세서 자격증이 도움이 돼요.",
@@ -382,79 +2217,532 @@
       "emoji": "🍱",
       "color": "#d35400",
       "summary": "600명의 점심을 준비해요. 위생 준비, 식재료 검수, 배식, 식판 세척까지!",
+      "role": "급식실 도우미",
       "dayStart": "10:00",
       "dayEnd": "13:00",
       "realMinutes": 8,
+      "hidden": false,
       "place": {
-        "width": 14, "depth": 10, "floor": "#c9d1d6", "wall": "#f4f6f7", "floorStyle": "ceramic", "wallStyle": "tile",
-        "spawn": { "x": -4.2, "z": -0.6, "rot": 40 },
+        "width": 14,
+        "depth": 10,
+        "floor": "#c9d1d6",
+        "wall": "#f4f6f7",
+        "floorStyle": "ceramic",
+        "wallStyle": "tile",
+        "look": "",
+        "spawn": {
+          "x": -4.2,
+          "z": -0.6,
+          "rot": 40
+        },
         "props": [
-          { "id": "p_wash", "type": "handwash", "x": -6.75, "z": -2.8, "rot": 90, "label": "손 씻는 곳" },
-          { "id": "p_prep", "type": "preptable", "x": -2.2, "z": -4.6, "rot": 0, "label": "식재료 검수대" },
-          { "id": "p_fridge", "type": "fridge", "x": -5, "z": -4.65, "rot": 0, "label": "냉장 창고" },
-          { "id": "p_stove", "type": "stove", "x": 0.8, "z": -4.6, "rot": 0, "label": "조리대 (국솥)" },
-          { "id": "p_sink", "type": "sink", "x": 3.5, "z": -4.65, "rot": 0, "label": "세척 개수대" },
-          { "id": "p_serve", "type": "servingline", "x": 0, "z": 0.3, "rot": 0, "label": "배식대" },
-          { "id": "p_tray", "type": "trayrack", "x": 5, "z": 4.65, "rot": 180, "label": "식판 수거대" },
-          { "id": "p_dish", "type": "dishwasher", "x": 6.55, "z": 0.8, "rot": -90, "label": "식기 세척기" },
-          { "id": "p_trash", "type": "trash", "x": 6.6, "z": 3, "rot": 0, "label": "잔반통" },
-          { "id": "p_table", "type": "table", "x": -3.5, "z": 3.6, "rot": 0, "label": "학생 식탁" },
-          { "id": "p_table2", "type": "table", "x": -0.8, "z": 3.6, "rot": 0, "label": "학생 식탁" },
-          { "id": "p_menu", "type": "whiteboard", "x": -6.95, "z": 1.5, "rot": 90, "label": "오늘의 식단표" },
-          { "id": "p_door", "type": "door", "x": 2, "z": 4.95, "rot": 180, "label": "출입문" }
+          {
+            "id": "p_wash",
+            "type": "handwash",
+            "x": -6.75,
+            "z": -2.8,
+            "rot": 90,
+            "label": "손 씻는 곳"
+          },
+          {
+            "id": "p_prep",
+            "type": "preptable",
+            "x": -2.2,
+            "z": -4.6,
+            "rot": 0,
+            "label": "식재료 검수대"
+          },
+          {
+            "id": "p_fridge",
+            "type": "fridge",
+            "x": -5,
+            "z": -4.65,
+            "rot": 0,
+            "label": "냉장 창고"
+          },
+          {
+            "id": "p_stove",
+            "type": "stove",
+            "x": 0.8,
+            "z": -4.6,
+            "rot": 0,
+            "label": "조리대 (국솥)"
+          },
+          {
+            "id": "p_sink",
+            "type": "sink",
+            "x": 3.5,
+            "z": -4.65,
+            "rot": 0,
+            "label": "세척 개수대"
+          },
+          {
+            "id": "p_serve",
+            "type": "servingline",
+            "x": 0,
+            "z": 0.3,
+            "rot": 0,
+            "label": "배식대"
+          },
+          {
+            "id": "p_tray",
+            "type": "trayrack",
+            "x": 5,
+            "z": 4.65,
+            "rot": 180,
+            "label": "식판 수거대"
+          },
+          {
+            "id": "p_dish",
+            "type": "dishwasher",
+            "x": 6.55,
+            "z": 0.8,
+            "rot": -90,
+            "label": "식기 세척기"
+          },
+          {
+            "id": "p_trash",
+            "type": "trash",
+            "x": 6.6,
+            "z": 3,
+            "rot": 0,
+            "label": "잔반통"
+          },
+          {
+            "id": "p_table",
+            "type": "table",
+            "x": -3.5,
+            "z": 3.6,
+            "rot": 0,
+            "label": "학생 식탁"
+          },
+          {
+            "id": "p_table2",
+            "type": "table",
+            "x": -0.8,
+            "z": 3.6,
+            "rot": 0,
+            "label": "학생 식탁"
+          },
+          {
+            "id": "p_menu",
+            "type": "whiteboard",
+            "x": -6.95,
+            "z": 1.5,
+            "rot": 90,
+            "label": "오늘의 식단표"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 2,
+            "z": 4.95,
+            "rot": 180,
+            "label": "출입문"
+          }
         ]
       },
       "tasks": [
-        { "id": "t1", "name": "위생 준비", "prop": "p_wash", "type": "handson", "handson": { "kit": "meal-hygiene" }, "minutes": 10, "skill": "위생 관리",
+        {
+          "id": "t1",
+          "name": "위생 준비",
           "desc": "급식실에 들어가기 전, 몸을 깨끗하게 준비해요.",
-          "sequence": { "prompt": "위생 준비를 올바른 순서로 해 보세요.", "steps": ["위생복과 위생모 착용", "비누로 30초 이상 손 씻기", "손 소독하기", "위생 장갑 끼기"] } },
-        { "id": "t2", "name": "식재료 검수", "prop": "p_prep", "type": "handson", "handson": { "kit": "meal-inspect" }, "minutes": 15, "skill": "위생 관리",
-          "choice": { "question": "배송된 돼지고기의 온도를 재 보니 12℃예요. (냉장 식품 기준: 5℃ 이하)", "options": [
-            { "text": "받지 않고(반품) 영양사 선생님께 보고한다", "correct": true, "feedback": "기준 온도를 넘은 냉장 식품은 세균이 빠르게 늘어날 수 있어요. 검수는 식중독을 막는 첫 관문이에요." },
-            { "text": "빨리 냉장고에 넣으면 괜찮다", "feedback": "이미 상했을 수 있어요. 기준을 넘으면 받지 않아요." },
-            { "text": "어차피 익힐 거니까 그냥 쓴다", "feedback": "익혀도 없어지지 않는 독소도 있어요." },
-            { "text": "절반만 쓴다", "feedback": "양의 문제가 아니라 안전의 문제예요." }
-          ] } },
-        { "id": "t3", "name": "채소 손질", "prop": "p_prep", "type": "handson", "handson": { "kit": "meal-veg" }, "minutes": 15, "skill": "손재주",
-          "hold": { "seconds": 3, "text": "채소를 깨끗이 씻고 다듬는 중..." } },
-        { "id": "t4", "name": "국 끓이기 보조", "prop": "p_stove", "type": "handson", "handson": { "kit": "meal-soup" }, "minutes": 15, "skill": "체력",
+          "prop": "p_wash",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "위생 관리",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "위생 준비를 올바른 순서로 해 보세요.",
+            "steps": [
+              "위생복과 위생모 착용",
+              "비누로 30초 이상 손 씻기",
+              "손 소독하기",
+              "위생 장갑 끼기"
+            ]
+          },
+          "handson": {
+            "kit": "meal-hygiene"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "식재료 검수",
+          "desc": "",
+          "prop": "p_prep",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "위생 관리",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "배송된 돼지고기의 온도를 재 보니 12℃예요. (냉장 식품 기준: 5℃ 이하)",
+            "options": [
+              {
+                "text": "받지 않고(반품) 영양사 선생님께 보고한다",
+                "correct": true,
+                "feedback": "기준 온도를 넘은 냉장 식품은 세균이 빠르게 늘어날 수 있어요. 검수는 식중독을 막는 첫 관문이에요."
+              },
+              {
+                "text": "빨리 냉장고에 넣으면 괜찮다",
+                "correct": false,
+                "feedback": "이미 상했을 수 있어요. 기준을 넘으면 받지 않아요."
+              },
+              {
+                "text": "어차피 익힐 거니까 그냥 쓴다",
+                "correct": false,
+                "feedback": "익혀도 없어지지 않는 독소도 있어요."
+              },
+              {
+                "text": "절반만 쓴다",
+                "correct": false,
+                "feedback": "양의 문제가 아니라 안전의 문제예요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "meal-inspect"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "채소 손질",
+          "desc": "",
+          "prop": "p_prep",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "손재주",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 3,
+            "text": "채소를 깨끗이 씻고 다듬는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "meal-veg"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "국 끓이기 보조",
           "desc": "아주 큰 국솥이에요. 화상에 조심해요!",
-          "hold": { "seconds": 3.5, "text": "큰 주걱으로 국이 눌어붙지 않게 젓는 중..." } },
-        { "id": "t5", "name": "배식대 준비", "prop": "p_serve", "type": "handson", "handson": { "kit": "meal-serveprep" }, "minutes": 10, "skill": "정확성",
-          "sequence": { "prompt": "배식대를 순서대로 준비해요.", "steps": ["배식대 소독하기", "보온·보냉 켜기", "음식 통 채우기", "배식 도구 놓기"] } },
-        { "id": "t6", "name": "알레르기 학생 확인", "prop": "p_serve", "type": "handson", "handson": { "kit": "meal-allergy" }, "minutes": 10, "skill": "안전 의식", "appearAt": "11:30", "deadline": "12:10", "announce": "d_allergy",
-          "choice": { "question": "오늘 반찬에 땅콩 소스가 들어가요. 땅콩 알레르기가 있는 학생이 2명 있어요.", "options": [
-            { "text": "알레르기 명단을 확인하고, 해당 학생의 대체 반찬을 따로 준비해 둔다", "correct": true, "feedback": "급식실은 알레르기 정보를 미리 확인하고 대체 식단을 준비해요. 학생의 생명과 관련된 일이에요." },
-            { "text": "소스를 조금만 뿌린다", "feedback": "아주 적은 양으로도 위험한 반응이 생길 수 있어요." },
-            { "text": "학생이 알아서 피하게 둔다", "feedback": "어린 학생은 성분을 모를 수 있어요. 어른이 먼저 확인해야 해요." },
-            { "text": "신경 쓰지 않는다", "feedback": "알레르기는 생명과 관련될 수 있어요." }
-          ] } },
-        { "id": "t7", "name": "배식하기", "prop": "p_serve", "type": "handson", "handson": { "kit": "meal-serve" }, "minutes": 15, "skill": "친절함", "appearAt": "12:00", "deadline": "12:40", "announce": "d_lunch",
-          "choice": { "question": "한 학생이 \"저 브로콜리 싫어요, 빼 주세요\" 해요.", "options": [
-            { "text": "조금만 담아 주며 \"한 번 먹어 볼래?\" 하고 웃으며 권한다", "correct": true, "feedback": "강요하지 않으면서 골고루 먹도록 격려하는 게 좋아요." },
-            { "text": "몸에 좋다며 일부러 많이 담는다", "feedback": "억지로 주면 더 싫어하게 되고 음식물 쓰레기도 늘어요." },
-            { "text": "아무 말 없이 다 빼 준다", "feedback": "학생의 말을 들어준 건 좋지만, 영양 균형도 함께 생각해요." },
-            { "text": "못 들은 척한다", "feedback": "학생과 짧게라도 대화하면 급식 시간이 더 따뜻해져요." }
-          ] } },
-        { "id": "t8", "name": "쏟아진 우유 치우기", "prop": "p_table", "type": "handson", "handson": { "kit": "meal-milk" }, "minutes": 5, "skill": "안전 의식", "appearAt": "12:20", "deadline": "12:50", "announce": "d_milk",
-          "hold": { "seconds": 2, "text": "미끄럼 주의 표지판을 세우고 바닥을 닦는 중..." } },
-        { "id": "t9", "name": "식판 세척", "prop": "p_dish", "type": "handson", "handson": { "kit": "meal-dish" }, "minutes": 15, "skill": "체력", "appearAt": "12:30",
-          "sequence": { "prompt": "식판을 순서대로 세척해요.", "steps": ["잔반 비우기", "애벌 세척하기", "세척기에 넣기", "소독·건조 확인하기"] } }
+          "prop": "p_stove",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 3.5,
+            "text": "큰 주걱으로 국이 눌어붙지 않게 젓는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "meal-soup"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "배식대 준비",
+          "desc": "",
+          "prop": "p_serve",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "배식대를 순서대로 준비해요.",
+            "steps": [
+              "배식대 소독하기",
+              "보온·보냉 켜기",
+              "음식 통 채우기",
+              "배식 도구 놓기"
+            ]
+          },
+          "handson": {
+            "kit": "meal-serveprep"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "알레르기 학생 확인",
+          "desc": "",
+          "prop": "p_serve",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "안전 의식",
+          "appearAt": "11:30",
+          "deadline": "12:10",
+          "announce": "d_allergy",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "오늘 반찬에 땅콩 소스가 들어가요. 땅콩 알레르기가 있는 학생이 2명 있어요.",
+            "options": [
+              {
+                "text": "알레르기 명단을 확인하고, 해당 학생의 대체 반찬을 따로 준비해 둔다",
+                "correct": true,
+                "feedback": "급식실은 알레르기 정보를 미리 확인하고 대체 식단을 준비해요. 학생의 생명과 관련된 일이에요."
+              },
+              {
+                "text": "소스를 조금만 뿌린다",
+                "correct": false,
+                "feedback": "아주 적은 양으로도 위험한 반응이 생길 수 있어요."
+              },
+              {
+                "text": "학생이 알아서 피하게 둔다",
+                "correct": false,
+                "feedback": "어린 학생은 성분을 모를 수 있어요. 어른이 먼저 확인해야 해요."
+              },
+              {
+                "text": "신경 쓰지 않는다",
+                "correct": false,
+                "feedback": "알레르기는 생명과 관련될 수 있어요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "meal-allergy"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "배식하기",
+          "desc": "",
+          "prop": "p_serve",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "친절함",
+          "appearAt": "12:00",
+          "deadline": "12:40",
+          "announce": "d_lunch",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "한 학생이 \"저 브로콜리 싫어요, 빼 주세요\" 해요.",
+            "options": [
+              {
+                "text": "조금만 담아 주며 \"한 번 먹어 볼래?\" 하고 웃으며 권한다",
+                "correct": true,
+                "feedback": "강요하지 않으면서 골고루 먹도록 격려하는 게 좋아요."
+              },
+              {
+                "text": "몸에 좋다며 일부러 많이 담는다",
+                "correct": false,
+                "feedback": "억지로 주면 더 싫어하게 되고 음식물 쓰레기도 늘어요."
+              },
+              {
+                "text": "아무 말 없이 다 빼 준다",
+                "correct": false,
+                "feedback": "학생의 말을 들어준 건 좋지만, 영양 균형도 함께 생각해요."
+              },
+              {
+                "text": "못 들은 척한다",
+                "correct": false,
+                "feedback": "학생과 짧게라도 대화하면 급식 시간이 더 따뜻해져요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "meal-serve"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "쏟아진 우유 치우기",
+          "desc": "",
+          "prop": "p_table",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "안전 의식",
+          "appearAt": "12:20",
+          "deadline": "12:50",
+          "announce": "d_milk",
+          "after": "",
+          "hold": {
+            "seconds": 2,
+            "text": "미끄럼 주의 표지판을 세우고 바닥을 닦는 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "meal-milk"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "식판 세척",
+          "desc": "",
+          "prop": "p_dish",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "체력",
+          "appearAt": "12:30",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "식판을 순서대로 세척해요.",
+            "steps": [
+              "잔반 비우기",
+              "애벌 세척하기",
+              "세척기에 넣기",
+              "소독·건조 확인하기"
+            ]
+          },
+          "handson": {
+            "kit": "meal-dish"
+          }
+        }
       ],
       "dialogue": [
-        { "id": "d_i1", "speaker": "조리실무사님", "text": "반가워요! 오늘 급식실을 도와줄 친구구나." },
-        { "id": "d_i2", "speaker": "조리실무사님", "text": "우리 학교 학생 600명이 12시에 점심을 먹어요. 그 전에 모든 준비를 끝내야 해요." },
-        { "id": "d_i3", "speaker": "조리실무사님", "text": "급식실의 첫 번째 규칙은 위생! 손 씻는 곳부터 가 볼까요? 할 일은 오른쪽 위 메모에 있어요." },
-        { "id": "d_allergy", "speaker": "영양사 선생님", "text": "잠깐만요! 오늘 반찬에 땅콩 소스가 들어가는데, 땅콩 알레르기가 있는 학생이 2명 있어요. 배식대에서 꼭 확인해 주세요." },
-        { "id": "d_lunch", "speaker": "조리실무사님", "text": "12시예요! 학생들이 몰려와요. 배식 시작!" },
-        { "id": "d_milk", "speaker": "조리실무사님", "text": "식탁 쪽에 우유가 쏟아졌어요! 누가 미끄러지기 전에 빨리 치워야 해요." },
-        { "id": "d_o1", "speaker": "조리실무사님", "text": "다들 맛있게 먹었대요! 한 끼 식사 뒤에 이렇게 많은 손길이 있다는 걸 기억해 줘요." },
-        { "id": "d_o2", "speaker": "조리실무사님", "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요." }
+        {
+          "id": "d_i1",
+          "speaker": "조리실무사님",
+          "text": "반가워요! 오늘 급식실을 도와줄 친구구나.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "조리실무사님",
+          "text": "우리 학교 학생 600명이 12시에 점심을 먹어요. 그 전에 모든 준비를 끝내야 해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "조리실무사님",
+          "text": "급식실의 첫 번째 규칙은 위생! 손 씻는 곳부터 가 볼까요? 할 일은 오른쪽 위 메모에 있어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_allergy",
+          "speaker": "영양사 선생님",
+          "text": "잠깐만요! 오늘 반찬에 땅콩 소스가 들어가는데, 땅콩 알레르기가 있는 학생이 2명 있어요. 배식대에서 꼭 확인해 주세요.",
+          "audio": ""
+        },
+        {
+          "id": "d_lunch",
+          "speaker": "조리실무사님",
+          "text": "12시예요! 학생들이 몰려와요. 배식 시작!",
+          "audio": ""
+        },
+        {
+          "id": "d_milk",
+          "speaker": "조리실무사님",
+          "text": "식탁 쪽에 우유가 쏟아졌어요! 누가 미끄러지기 전에 빨리 치워야 해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "조리실무사님",
+          "text": "다들 맛있게 먹었대요! 한 끼 식사 뒤에 이렇게 많은 손길이 있다는 걸 기억해 줘요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "조리실무사님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
       ],
-      "intro": ["d_i1", "d_i2", "d_i3"],
-      "outro": ["d_o1", "d_o2"],
-      "bgm": ["haircut-time"],
-      "competencies": ["위생 관리", "체력", "협동심", "안전 의식", "친절함"],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "haircut-time"
+      ],
+      "competencies": [
+        "위생 관리",
+        "체력",
+        "협동심",
+        "안전 의식",
+        "친절함"
+      ],
       "info": {
         "does": "식재료를 손질하고 조리를 도우며, 배식과 세척, 급식실 위생 관리를 맡아요.",
         "path": "학교 조리실무사(교육공무직)로 채용되며, 한식조리기능사 자격증이 있으면 유리해요. 영양사가 되려면 식품영양학 관련 학과를 졸업하고 영양사 면허를 받아야 해요.",
