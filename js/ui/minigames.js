@@ -1,5 +1,6 @@
-// Task mini-games. runTask(task) resolves with { quality } in 0..1.
+// Task mini-games. runTask(task) resolves with { quality } in 0..1, or { quit: true } when the student stops halfway.
 import { TASK_TYPES } from '../core/content.js';
+import { quitButton } from './quit.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -37,7 +38,8 @@ function holdGame(task, card, resolve) {
   const ku = e => { if (['KeyE', 'Space'].includes(e.code)) off(); };
   btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-  function cleanup() { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); }
+  function cleanup() { finished = true; cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); }
+  return cleanup;
 }
 
 function choiceGame(task, card, resolve) {
@@ -98,9 +100,11 @@ export async function runTask(task, world = null) {
   const card = document.getElementById('task-card');
   modal.classList.remove('hidden');
   return new Promise(resolve => {
-    const done = r => { modal.classList.add('hidden'); card.innerHTML = ''; resolve(r); };
+    let stop = null; let over = false;
+    const done = r => { if (over) return; over = true; modal.classList.add('hidden'); card.innerHTML = ''; quit.remove(); resolve(r); };
+    const quit = quitButton(modal, () => { stop?.(); done({ quit: true }); });
     if (task.type === 'choice' && task.choice.options.length) choiceGame(task, card, done);
     else if (task.type === 'sequence' && task.sequence.steps.length > 1) sequenceGame(task, card, done);
-    else holdGame(task, card, done);
+    else stop = holdGame(task, card, done);
   });
 }

@@ -23,7 +23,8 @@ export function showScreen(name, content = app.content) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
   document.body.classList.toggle('in-game', name === 'game');
   document.body.classList.toggle('in-admin', name === 'admin');
-  if (name === 'select' || name === 'report') bgm(name, content, name); else if (name === 'admin') playBgm('');
+  const music = { start: 'select', select: 'select', report: 'report' }[name]; // the start and the job selection screen share their music
+  if (music) bgm(music, content, music); else if (name === 'admin') playBgm('');
 }
 
 export async function loadPublishedContent() {
@@ -126,6 +127,7 @@ export async function play(job, { onExit, content = app.content } = {}) {
       if (closeUp) await world.focusOn(task.prop);
       const r = await runTask(task, inRoom ? world : null);
       if (closeUp) world.unfocus();
+      if (r.quit) { renderHud(); toast(`'${task.name}' 업무를 그만뒀어요. 언제든 다시 할 수 있어요`); return; } // not done: no score, no time spent
       completeTask(game, task.id, r);
       renderHud();
       if (task.after && app.session === s) await playLines(job, [task.after]);
@@ -258,6 +260,7 @@ export async function play(job, { onExit, content = app.content } = {}) {
 // ---------------------------------------------------------------- boot
 async function boot() {
   if (isTouch()) document.body.classList.add('touch');
+  $('btn-start').addEventListener('click', () => showScreen('select'));
   setupAdminLogin(async () => {
     const { openAdmin } = await import('./admin/editor.js');
     openAdmin();
@@ -269,7 +272,7 @@ async function boot() {
     $('job-grid').innerHTML = '<p class="loading">게임 내용을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
     return;
   }
-  renderSelect(); showScreen('select');
+  renderSelect(); showScreen($('screen-select').classList.contains('active') ? 'select' : 'start'); // 체험 시작하기 may have been pressed already
   if (isAdmin() && location.hash === '#admin') {
     const { openAdmin } = await import('./admin/editor.js');
     openAdmin();

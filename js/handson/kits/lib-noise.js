@@ -39,7 +39,7 @@ export async function run(task) {
   let level = 0.92; let alive = true;
   const bar = $('#lnBar');
   const tick = () => {
-    if (!alive) return;
+    if (!alive || !st.root.isConnected) return;
     const v = Math.max(0.05, Math.min(1, level + (Math.random() - 0.5) * 0.12));
     bar.setAttribute('width', (260 * v).toFixed(0));
     bar.setAttribute('fill', v > 0.66 ? '#e2463a' : v > 0.35 ? '#e8a33b' : '#3cb371');
@@ -48,6 +48,7 @@ export async function run(task) {
   tick();
   let talk = 0;
   const chat = setInterval(() => {
+    if (!st.root.isConnected) { clearInterval(chat); return; }
     if (level < 0.6) return;
     const k = KIDS[talk % KIDS.length]; talk += 1;
     st.floatText(k.x + 30, 360, CHATTER[talk % CHATTER.length]);

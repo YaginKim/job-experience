@@ -3,6 +3,7 @@
 // ./kits/<id>.js and exports `run(stage)`, which resolves with { quality, lines } when done.
 
 import { envBus } from '../core/volume.js';
+import { quitButton } from '../ui/quit.js';
 
 export const W = 1600;
 export const H = 900;
@@ -10,7 +11,9 @@ export const NS = 'http://www.w3.org/2000/svg';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
-export const sleep = ms => new Promise(r => setTimeout(r, ms));
+// When the student stops a task halfway, everything that task was still waiting for simply never comes (see runHandson).
+let era = 0;
+export const sleep = ms => new Promise((r) => { const mine = era; setTimeout(() => { if (mine === era) r(); }, ms); });
 export const ease = {
   out: t => 1 - (1 - t) ** 3,
   io: t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
@@ -20,8 +23,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 export function anim(ms, fn, e = ease.out) {
   return new Promise((res) => {
-    const t0 = performance.now();
+    const t0 = performance.now(); const mine = era;
     const f = (now) => {
+      if (mine !== era) return;
       const t = clamp((now - t0) / ms, 0, 1); fn(e(t), t);
       if (t < 1) requestAnimationFrame(f); else res();
     };
@@ -56,6 +60,7 @@ function beep(freq, ms, type = 'sine', vol = 0.12, slide = 0) {
   g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + ms / 1000);
   o.connect(g).connect(envBus(a)); o.start(); o.stop(a.currentTime + ms / 1000 + 0.02);
 }
+const noises = new Set();
 function noise(vol = 0.06, freq = 900) {
   const a = ctx(); if (!a) return { stop() {} };
   const buf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = buf.getChannelData(0);
@@ -64,7 +69,8 @@ function noise(vol = 0.06, freq = 900) {
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
   const g = a.createGain(); g.gain.value = vol;
   src.connect(f).connect(g).connect(envBus(a)); src.start();
-  return { stop() { try { g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.15); src.stop(a.currentTime + 0.2); } catch { /* already stopped */ } } };
+  const n = { stop() { noises.delete(n); try { g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.15); src.stop(a.currentTime + 0.2); } catch { /* already stopped */ } } };
+  noises.add(n); return n;
 }
 export const sfx = {
   tap: () => beep(660, 70, 'triangle', 0.1),
@@ -99,6 +105,7 @@ export function openStage({ title, sheet, steps, real = false }) {
     <aside class="hs-sheet"><b>📝 ${esc(sheet || '순서')}</b><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></aside>
     <div class="hs-hint"><span class="hs-hint-text"></span></div>
     <div class="hs-toast hidden"></div>`;
+  quitButton(root, () => leave?.());
   document.body.appendChild(root);
   requestAnimationFrame(() => root.classList.add('in'));
 
@@ -158,9 +165,9 @@ export function openStage({ title, sheet, steps, real = false }) {
   // ---- toast in the middle of the screen
   let toastTimer = 0;
   function toast(html, ms = 1400) {
-    clearTimeout(toastTimer);
+    clearTimeout(toastTimer); const mine = era;
     toastEl.innerHTML = html; toastEl.classList.remove('hidden');
-    return new Promise(res => { toastTimer = setTimeout(() => { toastEl.classList.add('hidden'); res(); }, ms); });
+    return new Promise(res => { toastTimer = setTimeout(() => { toastEl.classList.add('hidden'); if (mine === era) res(); }, ms); });
   }
 
   // ---- dashed target zone
@@ -212,31 +219,37 @@ export function openStage({ title, sheet, steps, real = false }) {
    * Dropped anywhere else, it slides back and waits for another try.
    * opts.grab: element to grab (default piece.el); opts.move(piece, p): called while moving;
    * opts.anchor(): point tested against zones (default piece position).
+   * A carried thing looks bigger and hides the spot under it, so a drop also counts when that point just misses
+   * but the finger or the middle of the thing is on the spot.
    */
   function drag(piece, { zones, grab, move, anchor, wrongDrop, cancel } = {}) {
     const el = grab || piece.el;
     return new Promise((res) => {
       let g = null; let done = false;
-      const home = homeOf(piece);
+      const home = homeOf(piece); const face = piece.shape || el;
+      const middle = () => { const b = face.getBoundingClientRect(); return point({ clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 }); };
+      const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+      const nearly = (at) => { if (!g.p || far(g.p, g.from) < 40) return -1; const c = middle(); const open = zones.map((z, i) => ({ z, i, d: Math.min(far(g.p, z), far(c, z)) })).filter(({ z, d }) => !z.used && d <= z.r && far(at, z) <= z.r * 2.2); return open.sort((a, b) => a.d - b.d)[0]?.i ?? -1; };
       const dn = (e) => {
         if (done || cancel?.()) return;
         e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ }
-        const p = point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; sfx.pick(); piece.grab?.();
+        const p = point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y, from: p }; sfx.pick(); piece.grab?.();
         root.classList.add('dragging');
       };
       const mv = (e) => {
         if (!g || done) return;
-        const p = point(e);
+        const p = point(e); g.p = p;
         piece.set({ x: clamp(p.x - g.dx, 40, W - 40), y: clamp(p.y - g.dy, 40, H - 40) });
         move?.(piece, p);
       };
       const up = () => {
         if (!g || done) return;
-        g = null; root.classList.remove('dragging');
+        root.classList.remove('dragging');
         const at = anchor ? anchor() : { x: piece.x, y: piece.y };
-        const i = zones.findIndex(z => !z.used && Math.hypot(at.x - z.x, at.y - z.y) <= z.r);
+        let i = zones.findIndex(z => !z.used && far(at, z) <= z.r); if (i < 0) i = nearly(at); const moved = g.p && far(g.p, g.from) > 60; g = null;
         if (i >= 0) { done = true; off(); res(i); return; }
-        if (wrongDrop && wrongDrop(at)) { /* the kit counted it */ }
+        const open = zones.filter(z => !z.used);
+        if (wrongDrop && wrongDrop(at)) { /* the kit counted it */ } else if (moved && open.length === 1) floatText(open[0].x, open[0].y - 20, '여기에 놓아요', '#d0591d');
         piece.to(home, 320, ease.back);
         move?.(piece, null);
       };
@@ -297,7 +310,7 @@ export function openStage({ title, sheet, steps, real = false }) {
     root.remove();
   }
 
-  return {
+  return live = {
     root, svg, scene, defs: svg.querySelector('defs'), fx,
     point, step, hint, wrong, allow, toast, zone, clearZones, guide, stopGuide,
     tap, drag, hold, floatText, sparkle, result, close,
@@ -307,7 +320,7 @@ export function openStage({ title, sheet, steps, real = false }) {
 }
 
 /** Where a piece goes back to, and where it comes to rest on a target (a 3D piece keeps its full pose in `seat`). */
-export const homeOf = piece => (piece.home ? piece.home() : { x: piece.x, y: piece.y, r: piece.r });
+export const homeOf = piece => (typeof piece.home === 'function' ? piece.home() : { x: piece.x, y: piece.y, r: piece.r });
 export const seatOf = to => to.seat || { x: to.x, y: to.y, r: 0 };
 
 // ------------------------------------------------------------------ entry
@@ -383,14 +396,24 @@ const REAL = {
 };
 export const hasRealKit = id => !!REAL[id];
 
-/** Runs a hands-on task. Resolves with { quality } like the other mini-games. */
+let live = null; // the open stage
+let leave = null; // stops the running task
+
+/** Runs a hands-on task. Resolves with { quality } like the other mini-games, or { quit: true } when the student stops halfway. */
 export async function runHandson(task, world) {
+  let out = false;
+  const left = new Promise((res) => { leave = () => { out = true; era += 1; leave = null; for (const n of [...noises]) n.stop(); res({ quit: true }); }; });
+  const r = await Promise.race([left, perform(task, world, () => out)]);
+  leave = null; if (r.quit) await live.close(); return r;
+}
+
+async function perform(task, world, out) {
   if (world?.openTask && REAL[task.handson.kit]) {
     let st = null;
     try {
       const [{ openReal }, kit] = await Promise.all([import('./real/stage3.js'), REAL[task.handson.kit]()]);
       st = openReal(task, world, kit.setup); if (st) return await kit.run(task, st);
-    } catch (e) { console.error('사실적인 업무 장면을 열지 못해 그림 장면으로 열어요', e); await st?.close(); }
+    } catch (e) { if (out()) throw e; console.error('사실적인 업무 장면을 열지 못해 그림 장면으로 열어요', e); await st?.close(); }
   }
   const mod = await KITS[task.handson.kit]();
   return mod.run(task);

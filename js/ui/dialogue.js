@@ -1,5 +1,5 @@
 // Shows dialogue lines one by one. Plays a line's recording when it has one; otherwise text only.
-import { duckFor } from './bgm.js';
+import { duckBgm } from './bgm.js';
 
 const box = () => document.getElementById('dialogue');
 const SINK_KEY = 'je.sinkId';
@@ -54,7 +54,7 @@ function showLine(line) {
     stopDialogueAudio();
     const src = audioSrc(line.audio);
     const turn = voiceTurn;
-    if (src) makeAudio(src).then(a => { if (turn !== voiceTurn) return; current = a; duckFor(a); a.play().catch(() => {}); });
+    if (src) makeAudio(src).then(a => { if (turn !== voiceTurn) return; current = a; a.play().catch(() => {}); });
 
     const advance = () => {
       if (!typer.done) { typer.finish(); return; }
@@ -77,7 +77,7 @@ let generation = 0;
 // stop whatever is showing (e.g. the player quit mid-conversation)
 export function cancelDialogue() {
   generation += 1;
-  stopDialogueAudio();
+  stopDialogueAudio(); duckBgm(false);
   if (active) active();
   box().classList.add('hidden');
 }
@@ -86,9 +86,11 @@ export function cancelDialogue() {
 export async function playLines(job, refs) {
   const gen = generation;
   const lines = (refs || []).map(r => (typeof r === 'string' ? job.dialogue.find(d => d.id === r) : r)).filter(Boolean);
+  if (lines.length) duckBgm(true);
   for (const line of lines) {
     await showLine(line);
     if (gen !== generation) return;
   }
+  duckBgm(false);
   box().classList.add('hidden');
 }

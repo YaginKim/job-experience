@@ -115,6 +115,7 @@ export async function run(task) {
       const mouth = () => { const a = bag.r * Math.PI / 180; return { x: bag.x + 92 * Math.sin(a), y: bag.y - 92 * Math.cos(a) }; };
       const near = () => Math.hypot(bag.x - target.x, bag.y - target.y) < 120;
       const tick = (now) => {
+        if (!st.root.isConnected) return;
         const dt = (now - last) / 1000; last = now;
         const want = g && near() ? -112 : 0;
         bag.set({ r: lerp(bag.r, want, Math.min(1, dt * 7)) });

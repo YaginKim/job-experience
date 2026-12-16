@@ -112,6 +112,7 @@ export async function run(task) {
   st.hint('헹굼 온도가 <em>80℃ 이상</em>이 되면 <em>온도 확인</em>을 눌러요 <small>뜨거운 물로 소독해요</small>');
   let t = 60; let reached = false;
   const heat = setInterval(() => {
+    if (!st.root.isConnected) { clearInterval(heat); return; }
     t = Math.min(86, t + 1); temp.textContent = `${t}℃`;
     temp.setAttribute('fill', t >= 80 ? '#7cf0a0' : '#ffb35c');
     prog.setAttribute('width', ((MW.w - 60) * (0.5 + (t - 60) / 52)).toFixed(0));

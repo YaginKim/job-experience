@@ -305,6 +305,7 @@ export async function run(task) {
       const near = () => carton.x - REST.x < 190;
       const settle = (p) => { dock = { x: p.x, u: 0, t: 0, from: { x: carton.x, y: carton.y } }; sfx.tap(); st.zone('carton'); if (pitA.L < 0.02) st.hint('<em>왼쪽으로 조금씩</em> 밀면 더 기울어져서 우유가 많이 나와요<small>우유가 <em>코 선</em>까지 오면 손을 떼요</small>'); st.guide('drag', { x: REST.x + 190, y: 300 }, { x: REST.x + 20, y: 300 }); };
       const tick = (now) => {
+        if (!st.root.isConnected) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (dock) {
           const { u } = dock; dock.t = Math.min(1, dock.t + dt / 0.45);
@@ -459,7 +460,7 @@ export async function run(task) {
       $('#ltKnob').addEventListener('pointerdown', knobTap);
       let last = performance.now();
       const f = (now) => {
-        if (finished) return;
+        if (finished || !st.root.isConnected) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         const d = depth();
         if (phase === 'stretch') {
@@ -651,7 +652,7 @@ export async function run(task) {
       function finish() { done = true; snd?.stop(); off(); res(); }
       el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       const f = (now) => {
-        if (done) return;
+        if (done || !st.root.isConnected) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (frame(dt, down)) { finish(); return; }
         requestAnimationFrame(f);

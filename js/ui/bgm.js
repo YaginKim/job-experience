@@ -3,19 +3,18 @@
 //
 // The loudness goes through Web Audio because iPads ignore <audio>.volume, and two fixed <audio> elements
 // are reused because iPads only let an element play by itself after a touch has started it once.
-import { getVolume, onVolume, bgmGain } from '../core/volume.js';
+import { getVolume, onVolume, bgmGain, speechDuck } from '../core/volume.js';
 
 const LOOP_FADE = 1.8;   // seconds two tracks overlap
 const SCENE_FADE = 0.9;  // seconds when the screen changes
 const PRELOAD = 20;      // seconds before the end to start loading the next track
-const DUCK = 0.1;        // while a recorded line plays the music drops by 90%
 const SILENCE = 'data:audio/wav;base64,UklGRiUAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQEAAACA';
 
 let ac = null; let volumeNode = null; let duckNode = null;
 let decks = []; let active = null;
 let scene = { key: '', place: 'select', list: [], errors: 0 };
 let unlocked = false;
-const voices = new Set(); let duckTimer = 0;
+let talking = false; let duckTimer = 0;
 
 function ramp(param, to, seconds) {
   const t = ac.currentTime; param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + Math.max(0.01, seconds));
@@ -78,17 +77,13 @@ export function playBgm(place, tracks = [], key = place) {
   start(tracks[0], active ? SCENE_FADE : 0.4);
 }
 
-/** Turn the music down to a tenth while this recording is heard, and back up when it ends or is stopped. */
-export function duckFor(voice) {
-  const update = () => {
-    clearTimeout(duckTimer); if (!ac) return;
-    if (voices.size) ramp(duckNode.gain, DUCK, 0.2); else duckTimer = setTimeout(() => ramp(duckNode.gain, 1, 0.6), 250); // the next line may follow at once
-  };
-  const on = () => { voices.add(voice); update(); }; const off = () => { if (voices.delete(voice)) update(); };
-  voice.addEventListener('playing', on); for (const e of ['pause', 'ended', 'error']) voice.addEventListener(e, off);
+/** The music steps back to 3% while a line is on the screen (with or without a recording), and comes back afterwards. */
+export function duckBgm(on) {
+  talking = on; clearTimeout(duckTimer); if (!ac) return;
+  if (on) ramp(duckNode.gain, speechDuck(bgmGain(scene.place)), 0.2); else duckTimer = setTimeout(() => ramp(duckNode.gain, 1, 0.6), 250); // the next line may follow at once
 }
 
-onVolume(kind => { if (kind === 'bgm' && ac) ramp(volumeNode.gain, bgmGain(scene.place), 0.05); });
+onVolume(kind => { if (kind !== 'bgm' || !ac) return; ramp(volumeNode.gain, bgmGain(scene.place), 0.05); if (talking) duckBgm(true); });
 
 // Browsers keep a page silent until the first click, touch or key. Start both players inside that moment.
 function unlock() {

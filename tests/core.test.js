@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHM, formatHM } from '../js/core/time.js';
 import { validateContent, normalizeJob, normalizeContent, bgmTracks } from '../js/core/content.js';
-import { DEFAULT_VOLUME, bgmGain } from '../js/core/volume.js';
+import { DEFAULT_VOLUME, bgmGain, speechDuck } from '../js/core/volume.js';
 import {
   createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
 } from '../js/core/state.js';
@@ -129,14 +129,20 @@ test('BGM: a place plays its picked tracks in order, unknown ones drop out', () 
   assert.deepEqual(bgmTracks(normalizeContent({}), 'select'), []); // content saved before BGM existed
 });
 
-test('BGM volume: half in a workplace by default, full on the first and result screens', () => {
-  assert.deepEqual(DEFAULT_VOLUME, { bgm: 50, env: 100 });
+test('BGM volume: 25% by default, full on the first screen, 3% while somebody speaks', () => {
+  assert.deepEqual(DEFAULT_VOLUME, { bgm: 25, env: 100 });
+  assert.equal(bgmGain('job', 25), 0.25);
   assert.equal(bgmGain('job', 50), 0.5);
   assert.equal(bgmGain('job', 100), 1);
+  assert.equal(bgmGain('select', 25), 1);
   assert.equal(bgmGain('select', 50), 1);
+  assert.equal(bgmGain('report', 25), 0.25);
   assert.equal(bgmGain('report', 100), 1);
   assert.equal(bgmGain('report', 0), 0);
-  assert.equal(bgmGain('select', 25), 0.5);
+  assert.equal(bgmGain('select', 10), 0.4);
+  for (const v of [100, 50, 25, 10]) assert.ok(Math.abs(bgmGain('job', v) * speechDuck(bgmGain('job', v)) - 0.03) < 1e-9);
+  assert.equal(speechDuck(0.02), 1); // already quieter than that
+  assert.equal(speechDuck(0), 1);
 });
 
 test('every shipped BGM file exists and every screen has music', async () => {

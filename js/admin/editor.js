@@ -334,7 +334,7 @@ function tabInfo(j) {
 
 function renderSettings() {
   const { owner, repo } = gh.getRepo();
-  return `<div class="panel"><h3>게임 제목</h3>${field('첫 화면 제목', `<input data-root data-path="title" value="${esc(S.content.title)}" />`, true)}</div>
+  return `<div class="panel"><h3>게임 제목</h3>${field('직업 선택 화면 제목', `<input data-root data-path="title" value="${esc(S.content.title)}" />`, true)}</div>
   <div class="panel"><h3>GitHub 연결 (저장하기에 필요해요)</h3>
     <p class="hint">[저장하기]를 누르면 GitHub 저장소에 바로 저장되고, 1~2분 뒤 학생들이 여는 링크에 반영돼요. 토큰은 이 기기에만 저장돼요. 토큰은 비밀번호처럼 다른 사람에게 보여 주지 마세요.</p>
     <div class="form-grid">

@@ -59,7 +59,7 @@ export async function run(task) {
   let gauge = 0.25; let turned = 0; let lastMove = 0; let alive = true; let burns = 0; let started = false;
   const bar = $('#msBar'); const bits = $('#msBits');
   const loop = (() => { let t0 = performance.now(); const f = (t) => {
-    if (!alive) return; const dt = Math.min(0.1, (t - t0) / 1000); t0 = t;
+    if (!alive || !st.root.isConnected) return; const dt = Math.min(0.1, (t - t0) / 1000); t0 = t;
     const stirring = !started || t - lastMove < 250;
     gauge = clamp(gauge + (stirring ? -0.35 : 0.12) * dt, 0, 1);
     if (gauge >= 1) { burns += 1; st.addMistake(); sfx.no(); st.toast('<span class="hs-warn">바닥에 <b>눌어붙었어요</b>! 멈추지 말고 계속 저어요</span>', 1800); gauge = 0.55; }
@@ -105,7 +105,7 @@ export async function run(task) {
   st.hint('부글부글! 국이 <em>넘치려 해요</em>. 빨리 <em>불 조절</em>을 눌러 약불로 줄여요');
   st.guide('tap', KNOB);
   let late = false; let k = 0;
-  const grow = setInterval(() => { k = Math.min(1, k + 0.05); foam.setAttribute('opacity', k.toFixed(2)); if (k >= 1 && !late) { late = true; st.addMistake(); sfx.no(); st.toast('<span class="hs-warn">국이 넘쳤어요! 넘치면 <b>화상</b> 위험이 있어요. 어서 불을 줄여요</span>', 2000); } }, 200);
+  const grow = setInterval(() => { if (!st.root.isConnected) { clearInterval(grow); return; } k = Math.min(1, k + 0.05); foam.setAttribute('opacity', k.toFixed(2)); if (k >= 1 && !late) { late = true; st.addMistake(); sfx.no(); st.toast('<span class="hs-warn">국이 넘쳤어요! 넘치면 <b>화상</b> 위험이 있어요. 어서 불을 줄여요</span>', 2000); } }, 200);
   await st.tap($('#msKnob'));
   clearInterval(grow); st.stopGuide();
   $('#msKnob').removeAttribute('data-obj');

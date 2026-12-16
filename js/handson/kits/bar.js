@@ -455,6 +455,7 @@ export function buildBar(st, opts = {}) {
     const t0 = performance.now(); let last = t0;
     await new Promise((res) => {
       const f = (now) => {
+        if (!st.root.isConnected) return;
         if (stopped) { res(); return; }
         const dt = (now - last) / 1000 * SCALE; last = now; t = (now - t0) / 1000 * SCALE;
         const s = Math.floor(t);
