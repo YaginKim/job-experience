@@ -1,4 +1,5 @@
 // Shows dialogue lines one by one. Plays a line's recording when it has one; otherwise text only.
+import { isMuted } from '../core/volume.js';
 import { duckBgm } from './bgm.js';
 
 const box = () => document.getElementById('dialogue');
@@ -18,7 +19,7 @@ export function audioSrc(path) {
 }
 
 export async function makeAudio(src, sinkId = getSinkId()) {
-  const a = new Audio(src);
+  const a = new Audio(src); a.muted = isMuted();
   if (sinkId && typeof a.setSinkId === 'function') {
     try { await a.setSinkId(sinkId); } catch { /* device gone: default speaker */ }
   }

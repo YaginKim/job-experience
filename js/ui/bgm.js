@@ -83,7 +83,7 @@ export function duckBgm(on) {
   if (on) ramp(duckNode.gain, speechDuck(bgmGain(scene.place)), 0.2); else duckTimer = setTimeout(() => ramp(duckNode.gain, 1, 0.6), 250); // the next line may follow at once
 }
 
-onVolume(kind => { if (kind !== 'bgm' || !ac) return; ramp(volumeNode.gain, bgmGain(scene.place), 0.05); if (talking) duckBgm(true); });
+onVolume(kind => { if (kind === 'env' || !ac) return; ramp(volumeNode.gain, bgmGain(scene.place), 0.05); if (talking) duckBgm(true); });
 
 // Browsers keep a page silent until the first click, touch or key. Start both players inside that moment.
 function unlock() {

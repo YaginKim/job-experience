@@ -1,13 +1,13 @@
 import { normalizeContent, bgmTracks } from './core/content.js';
-import { getVolume, setVolume } from './core/volume.js';
 import { formatKoreanClock, parseHM } from './core/time.js';
 import {
   createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
 } from './core/state.js';
 import { playLines, cancelDialogue, audioSrc } from './ui/dialogue.js';
 import { playBgm } from './ui/bgm.js';
+import { renderSound, setupSoundButton } from './ui/sound.js';
 import { runTask } from './ui/minigames.js';
-import { hasRealKit, sfx, hush } from './handson/stage.js';
+import { hasRealKit, hush } from './handson/stage.js';
 import { renderReport } from './ui/report.js';
 import { isTouch } from './world/controls.js';
 import { isAdmin, setupAdminLogin } from './admin/auth.js';
@@ -19,11 +19,13 @@ export const app = { content: null, session: null };
 
 const bgm = (kind, content, place) => playBgm(kind, bgmTracks(content, place).map(t => ({ id: t.id, src: audioSrc(t.file) })).filter(t => t.src), kind === 'job' ? place.id : kind);
 
+let soundCard = null;
 export function showScreen(name, content = app.content) {
-  hush();
+  hush(); soundCard?.close();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
   document.body.classList.toggle('in-game', name === 'game');
   document.body.classList.toggle('in-admin', name === 'admin');
+  document.body.classList.toggle('in-menu', name === 'start' || name === 'select');
   const music = { start: 'select', select: 'select', report: 'report' }[name]; // the start and the job selection screen share their music
   if (music) bgm(music, content, music); else if (name === 'admin') playBgm('');
 }
@@ -60,7 +62,7 @@ function toast(msg) {
 
 /** The realistic view when the workplace asks for it and the device can draw it; the simple one otherwise. */
 async function openWorld(box, job) {
-  if (['real', 'cafe'].includes(job.place.look)) {
+  if (['real', 'cafe', 'meal'].includes(job.place.look)) {
     try {
       const { createRealWorld, canRunReal } = await import('./world/real/world-real.js');
       if (canRunReal()) return createRealWorld(box, job);
@@ -79,22 +81,6 @@ function renderViewSettings(world) {
     <h3>보디캠 흔들림</h3><div class="seg">${[[true, '켜기'], [false, '끄기']].map(([v, n]) => `<button data-sway="${v}" class="${v === sway ? 'on' : ''}" aria-pressed="${v === sway}">${n}</button>`).join('')}</div>`;
   box.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { world.settings.set('quality', b.dataset.q); renderViewSettings(world); }));
   box.querySelectorAll('[data-sway]').forEach(b => b.addEventListener('click', () => { world.settings.set('sway', b.dataset.sway === 'true'); renderViewSettings(world); }));
-}
-
-/** BGM and environment volume on the pause card. The number follows the finger. */
-function renderSoundSettings() {
-  const box = $('sound-settings'); let heard = 0;
-  const row = (kind, name, note) => `<div class="vol"><label for="vol-${kind}">${name}${note ? ` <small>${note}</small>` : ''}</label><output for="vol-${kind}" id="vol-${kind}-now"></output><input type="range" id="vol-${kind}" min="0" max="100" step="1" value="${getVolume(kind)}" /></div>`;
-  box.innerHTML = `<h3>소리 크기</h3>${row('bgm', 'BGM')}${row('env', '환경음', '발소리·기계 소리·효과음')}`;
-  for (const kind of ['bgm', 'env']) {
-    const input = $(`vol-${kind}`);
-    const show = () => { const v = getVolume(kind); $(`vol-${kind}-now`).textContent = v ? `${v}%` : '0% (꺼짐)'; input.style.setProperty('--v', `${v}%`); input.setAttribute('aria-valuetext', `${v}%`); };
-    input.addEventListener('input', () => {
-      setVolume(kind, input.value); show();
-      if (kind === 'env' && performance.now() - heard > 160) { heard = performance.now(); sfx.tap(); } // so the new size can be heard
-    });
-    show();
-  }
 }
 
 export async function play(job, { onExit, content = app.content } = {}) {
@@ -214,7 +200,7 @@ export async function play(job, { onExit, content = app.content } = {}) {
 
   function setPaused(v) {
     if (s.ended) return;
-    s.paused = v; $('pause').classList.toggle('hidden', !v); if (v) { renderSoundSettings(); renderViewSettings(world); } else document.activeElement?.blur?.();
+    s.paused = v; $('pause').classList.toggle('hidden', !v); if (v) { renderSound($('sound-settings'), ['bgm', 'env']); renderViewSettings(world); } else document.activeElement?.blur?.();
     if (!s.busy) world.controls.setEnabled(!v);
     s.last = performance.now();
   }
@@ -261,7 +247,7 @@ export async function play(job, { onExit, content = app.content } = {}) {
 // ---------------------------------------------------------------- boot
 async function boot() {
   if (isTouch()) document.body.classList.add('touch');
-  $('btn-start').addEventListener('click', () => showScreen('select'));
+  $('btn-start').addEventListener('click', () => showScreen('select')); soundCard = setupSoundButton();
   setupAdminLogin(async () => {
     const { openAdmin } = await import('./admin/editor.js');
     openAdmin();
