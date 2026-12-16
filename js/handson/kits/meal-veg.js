@@ -58,7 +58,7 @@ export async function run(task) {
   await Promise.all(veg.map(async (v) => {
     await st.drag(v.p, { zones: [{ x: BASIN.x, y: BASIN.y - 60, r: 130 }], cancel: () => busy });
     busy = true; st.stopGuide();
-    await v.p.to({ x: BASIN.x, y: BASIN.y - 64 }, 160); sfx.pour?.();
+    await v.p.to({ x: BASIN.x, y: BASIN.y - 64 }, 160); sfx.pour(500);
     st.hint(`<em>${v.name}</em>을(를) 물속에서 <em>문질러</em> 흙을 씻어요`);
     const d = v.p.el.querySelector('.dirt');
     await rub(st, v.p, { at: () => ({ x: BASIN.x, y: BASIN.y - 64 }), r: 120, need: 380, keepOn: true, progress: k => d.setAttribute('opacity', (1 - k).toFixed(2)) });

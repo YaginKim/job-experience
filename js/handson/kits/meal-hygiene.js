@@ -1,10 +1,10 @@
-// 위생 준비: 시계·반지를 빼서 사물함에 → 위생복·위생모 입히기 → 물 틀고 비누 눌러 30초 문지르기(빨리 흐르는 시계)
-// → 헹구기 → 손 소독 → 위생 장갑. 순서를 건너뛰어 다른 걸 만지면 실수예요.
+// 위생 준비: 시계·반지를 빼서 사물함에 → 위생복·위생모 입히기 → 물 틀어 손 적시고 잠그기 → 비누 눌러 30초 문지르기(빨리 흐르는 시계)
+// → 물 틀어 헹구고 잠그기 → 손 소독 → 위생 장갑. 순서를 건너뛰어 다른 걸 만지면 실수예요.
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, score } from './common.js';
 import { kitchen, counter, cookSvg, gownSvg, capSvg, handsSvg, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['시계·반지 빼서 사물함에 넣기', '위생복과 위생모 입기', '물 틀고 비누로 30초 이상 손 씻기', '손 소독하기', '위생 장갑 끼기'];
+const STEPS = ['시계·반지 빼서 사물함에 넣기', '위생복과 위생모 입기', '비누로 30초 이상 손 씻고 물 잠그기', '손 소독하기', '위생 장갑 끼기'];
 const W = { x: 640, y: 560 };
 const LOCKER = { x: 300, y: 760 };
 const HANDS = { x: 1250, y: 430 };
@@ -30,8 +30,8 @@ export async function run(task) {
     ${counter(980, 1580, 560)}
     <ellipse cx="${HANDS.x}" cy="578" rx="190" ry="26" fill="#7d8a95"/>
     <g id="hgTap" data-obj="tap"><rect x="${TAP.x - 60}" y="${TAP.y - 70}" width="120" height="120" fill="#fff" opacity=".01"/>
-      <path d="M${TAP.x - 10} ${TAP.y - 60}H${TAP.x + 10}V${TAP.y + 20}H${TAP.x - 10}Z" fill="${STEEL}" ${OUT}/><rect x="${TAP.x - 46}" y="${TAP.y - 72}" width="92" height="22" rx="8" fill="${STEEL}" ${OUT}/>
-      <circle cx="${TAP.x + 40}" cy="${TAP.y - 61}" r="12" fill="#6fb3d9" ${OUT}/></g>
+      <path d="M${TAP.x - 10} ${TAP.y - 60}H${TAP.x + 10}V${TAP.y + 20}H${TAP.x - 10}Z" fill="${STEEL}" ${OUT}/><g id="hgLever"><rect x="${TAP.x - 46}" y="${TAP.y - 72}" width="92" height="22" rx="8" fill="${STEEL}" ${OUT}/>
+      <circle cx="${TAP.x + 40}" cy="${TAP.y - 61}" r="12" fill="#6fb3d9" ${OUT}/></g></g>
     <rect id="hgWater" x="${TAP.x - 8}" y="${TAP.y + 20}" width="16" height="${578 - TAP.y - 20}" fill="#9fd4f0" opacity=".85" style="display:none;pointer-events:none"/>
     <g id="hgSoap" data-obj="soap" transform="translate(${SOAP.x} ${SOAP.y})"><rect x="-50" y="-120" width="100" height="130" fill="#fff" opacity=".01"/>
       <rect x="-30" y="-80" width="60" height="80" rx="10" fill="#f5b5c8" ${OUT}/><path d="M-6 -80V-104H30" stroke="#2f3a44" stroke-width="10" fill="none"/>
@@ -76,19 +76,25 @@ export async function run(task) {
   sfx.ok();
 
   // ---------------------------------------------------------------- 3) 손 씻기
-  st.step(2); st.allow('tap');
+  st.step(2);
   $('#hgHandsWrap').style.display = '';
-  st.hint('손을 씻어요. 먼저 <em>수도꼭지</em>를 눌러 물을 틀어요');
-  st.guide('tap', TAP);
-  await st.tap($('#hgTap'));
-  st.stopGuide(); $('#hgWater').style.display = ''; sfx.pour?.();
-  await sleep(500);
+  // the student opens and closes the tap; the sound belongs to the water and stops with it
+  let flow = null;
+  const faucet = async (on, msg) => {
+    st.allow('tap'); st.hint(msg); st.guide('tap', TAP);
+    await st.tap($('#hgTap')); st.stopGuide(); st.allow();
+    if (on) flow = sfx.pour(); else flow?.stop();
+    $('#hgWater').style.display = on ? '' : 'none'; $('#hgLever').setAttribute('transform', on ? `rotate(-24 ${TAP.x} ${TAP.y - 61})` : '');
+  };
+  await faucet(true, '손을 씻어요. 먼저 <em>수도꼭지</em>를 눌러 물을 틀어요');
+  await sleep(700);
+  await faucet(false, '손을 적셨어요. <em>수도꼭지</em>를 다시 눌러 물을 <em>잠가요</em> <small>비누칠할 때는 물을 아껴요</small>');
+  await sleep(250);
   st.allow('soap');
   st.hint('<em>비누</em>를 눌러 손에 묻혀요');
   st.guide('tap', { x: SOAP.x, y: SOAP.y - 60 });
   await st.tap($('#hgSoap'));
-  st.stopGuide(); sfx.pump?.();
-  $('#hgWater').style.display = 'none';
+  st.stopGuide(); sfx.pump(220);
   const foam = $('#hgFoam'); foam.style.display = ''; foam.setAttribute('opacity', '.4');
   st.allow('hands');
   $('#hgClock').style.display = '';
@@ -98,13 +104,11 @@ export async function run(task) {
   await rub(st, hands, { at: () => HANDS, r: 200, need: 1500, progress: (k) => { $('#hgSec').textContent = `${Math.round(k * 30)}초`; foam.setAttribute('opacity', (0.4 + k * 0.6).toFixed(2)); } });
   st.zone('rub'); st.stopGuide();
   $('#hgSec').setAttribute('fill', '#2e9e5b');
-  st.allow('tap');
-  st.hint('30초 넘게 씻었어요! <em>수도꼭지</em>를 눌러 거품을 헹궈요');
-  st.guide('tap', TAP);
-  await st.tap($('#hgTap'));
-  st.stopGuide(); $('#hgWater').style.display = ''; sfx.pour?.();
-  for (let k = 10; k >= 0; k--) { foam.setAttribute('opacity', (k / 10).toFixed(2)); await sleep(60); }
-  $('#hgWater').style.display = 'none'; $('#hgClock').style.display = 'none';
+  await faucet(true, '30초 넘게 씻었어요! <em>수도꼭지</em>를 눌러 거품을 헹궈요');
+  for (let k = 12; k >= 0; k--) { foam.setAttribute('opacity', (k / 12).toFixed(2)); await sleep(90); }
+  foam.style.display = 'none'; $('#hgClock').style.display = 'none';
+  await faucet(false, '깨끗해졌어요! <em>수도꼭지</em>를 다시 눌러 물을 꼭 <em>잠가요</em>');
+  sfx.ok(); st.floatText(TAP.x, TAP.y - 90, '물을 잠갔어요!');
   $('#hgTap').removeAttribute('data-obj');
 
   // ---------------------------------------------------------------- 4) 소독
@@ -112,7 +116,7 @@ export async function run(task) {
   st.hint('<em>손 소독제</em>를 눌러 손을 소독해요');
   st.guide('tap', { x: SAN.x, y: SAN.y - 60 });
   await st.tap($('#hgSan'));
-  st.stopGuide(); sfx.steam?.();
+  st.stopGuide(); sfx.steam(350);
   st.sparkle?.(HANDS.x - 70, HANDS.y); st.sparkle?.(HANDS.x + 70, HANDS.y);
   $('#hgSan').removeAttribute('data-obj');
   await sleep(500);
@@ -134,7 +138,7 @@ export async function run(task) {
 
   await st.result({
     head: '위생 준비 끝! 🧼',
-    rows: [['뺀 것', '시계, 반지'], ['입은 것', '위생복, 위생모, 위생 장갑'], ['손 씻기', '비누로 30초 + 소독'], ['실수', `${st.mistakes}번`]],
+    rows: [['뺀 것', '시계, 반지'], ['입은 것', '위생복, 위생모, 위생 장갑'], ['손 씻기', '비누로 30초 + 물 잠그기 + 소독'], ['실수', `${st.mistakes}번`]],
     quality: score(st),
   });
   await st.close();

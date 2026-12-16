@@ -7,7 +7,7 @@ import {
 import { playLines, cancelDialogue, audioSrc } from './ui/dialogue.js';
 import { playBgm } from './ui/bgm.js';
 import { runTask } from './ui/minigames.js';
-import { hasRealKit, sfx } from './handson/stage.js';
+import { hasRealKit, sfx, hush } from './handson/stage.js';
 import { renderReport } from './ui/report.js';
 import { isTouch } from './world/controls.js';
 import { isAdmin, setupAdminLogin } from './admin/auth.js';
@@ -20,6 +20,7 @@ export const app = { content: null, session: null };
 const bgm = (kind, content, place) => playBgm(kind, bgmTracks(content, place).map(t => ({ id: t.id, src: audioSrc(t.file) })).filter(t => t.src), kind === 'job' ? place.id : kind);
 
 export function showScreen(name, content = app.content) {
+  hush();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === `screen-${name}`));
   document.body.classList.toggle('in-game', name === 'game');
   document.body.classList.toggle('in-admin', name === 'admin');

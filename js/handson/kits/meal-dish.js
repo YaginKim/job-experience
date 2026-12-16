@@ -80,11 +80,11 @@ export async function run(task) {
         st.hint('<em>호스</em>로 식판을 <em>문질러</em> 헹궈요');
         st.zone('sink', SINK.x, SINK.y - 30, 100, 60);
         if (i === 0) st.guide('drag', HOSE, { x: SINK.x, y: SINK.y - 80 });
-        const g = p.el.querySelector('.grime'); const spray = $('#dwSpray');
+        const g = p.el.querySelector('.grime'); const spray = $('#dwSpray'); let water = null;
         spray.innerHTML = Array.from({ length: 8 }, (_, k) => `<path d="M${SINK.x - 70 + k * 20} ${SINK.y - 110}l${(k - 4) * 3} 60" stroke="#9fd4f0" stroke-width="5"/>`).join('');
-        await rub(st, hose, { at: () => ({ x: SINK.x, y: SINK.y - 90 }), r: 110, need: 420, progress: (k) => { g.setAttribute('opacity', (1 - k).toFixed(2)); spray.setAttribute('opacity', k < 1 ? '1' : '0'); } });
+        await rub(st, hose, { at: () => ({ x: SINK.x, y: SINK.y - 90 }), r: 110, need: 420, progress: (k) => { water ??= sfx.pour(); g.setAttribute('opacity', (1 - k).toFixed(2)); spray.setAttribute('opacity', k < 1 ? '1' : '0'); } });
         spray.setAttribute('opacity', '0'); g.remove();
-        st.zone('sink'); st.stopGuide(); sfx.pour?.();
+        st.zone('sink'); st.stopGuide(); water?.stop();
         st.allow(`tray${i}`);
       } else {
         p.el.removeAttribute('data-obj');
@@ -100,7 +100,7 @@ export async function run(task) {
   st.hint('세척기 <em>시작</em> 버튼을 눌러요');
   st.guide('tap', { x: MW.x0 + 95, y: MW.y0 + 448 });
   await st.tap($('#dwStart'));
-  st.stopGuide(); $('#dwStart').removeAttribute('data-obj'); sfx.grind?.();
+  st.stopGuide(); $('#dwStart').removeAttribute('data-obj'); const motor = sfx.grind();
   const temp = $('#dwTemp'); const mode = $('#dwMode'); const prog = $('#dwProg');
   mode.textContent = '세척 중';
   for (let k = 0; k <= 20; k++) { prog.setAttribute('width', ((MW.w - 60) * k / 40).toFixed(0)); temp.textContent = `${Math.round(50 + k / 2)}℃`; await sleep(70); }
@@ -125,7 +125,7 @@ export async function run(task) {
       $('#dwOk').removeEventListener('pointerdown', h); res();
     });
   });
-  clearInterval(heat);
+  clearInterval(heat); motor.stop();
   $('#dwOk').removeAttribute('data-obj');
   mode.textContent = '소독 완료 ✔'; prog.setAttribute('width', String(MW.w - 60));
   sfx.great(); st.floatText(MW.x0 + MW.w / 2, MW.y0 - 30, `${t}℃ 확인!`);

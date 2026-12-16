@@ -81,7 +81,7 @@ export async function run(task) {
   st.hint('<em>상자</em>를 눌러 열어요');
   st.guide('tap', BOX);
   await st.tap(flaps); st.stopGuide();
-  flaps.removeAttribute('data-obj'); sfx.pour?.();
+  flaps.removeAttribute('data-obj'); sfx.pour(220);
   for (let k = 0; k <= 8; k++) { flaps.setAttribute('opacity', (1 - k / 8).toFixed(2)); await sleep(25); }
   flaps.style.display = 'none';
   const itemsL = $('#opcItems'); itemsL.style.display = '';

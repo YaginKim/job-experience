@@ -63,7 +63,7 @@ export async function run(task) {
   st.guide('drag', SPRAY, { x: 1060, y: TOP - 40 });
   await st.drag(spray, { zones: [{ x: 1060, y: TOP - 60, r: 300 }] });
   st.stopGuide(); st.zone('top');
-  for (let i = 0; i < 3; i++) { await spray.to({ x: 760 + i * 300, y: TOP - 90, r: -10 }, 220); sfx.steam?.(); $('#spMist').setAttribute('opacity', ((i + 1) / 3).toFixed(2)); }
+  for (let i = 0; i < 3; i++) { await spray.to({ x: 760 + i * 300, y: TOP - 90, r: -10 }, 220); sfx.steam(160); $('#spMist').setAttribute('opacity', ((i + 1) / 3).toFixed(2)); }
   await spray.to({ ...SPRAY, r: 0 }, 300);
   spray.el.removeAttribute('data-obj');
   st.allow('cloth');

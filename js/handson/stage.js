@@ -60,17 +60,24 @@ function beep(freq, ms, type = 'sine', vol = 0.12, slide = 0) {
   g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + ms / 1000);
   o.connect(g).connect(envBus(a)); o.start(); o.stop(a.currentTime + ms / 1000 + 0.02);
 }
-const noises = new Set();
-function noise(vol = 0.06, freq = 900) {
-  const a = ctx(); if (!a) return { stop() {} };
+// Running sounds (water, motors, steam) go on until they are stopped. So that none can be left behind: they only start
+// while a task is running, each kind sounds once at a time, and hush() ends them all (result card, end of a task, every screen change).
+const noises = new Map(); let running = false;
+export function hush() { for (const n of [...noises.values()]) n.stop(); }
+/** With `ms` the sound ends by itself; without it the caller keeps the handle and calls stop(). */
+function noise(kind, vol, freq, ms) {
+  const a = running && ctx(); if (!a) return { stop() {} };
+  noises.get(kind)?.stop();
   const buf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const src = a.createBufferSource(); src.buffer = buf; src.loop = true;
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
   const g = a.createGain(); g.gain.value = vol;
   src.connect(f).connect(g).connect(envBus(a)); src.start();
-  const n = { stop() { noises.delete(n); try { g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.15); src.stop(a.currentTime + 0.2); } catch { /* already stopped */ } } };
-  noises.add(n); return n;
+  let over = false; const end = (t) => { g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15); src.stop(t + 0.2); };
+  const n = { stop() { if (over) return; over = true; if (noises.get(kind) === n) noises.delete(kind); g.gain.cancelScheduledValues(a.currentTime); end(a.currentTime); } };
+  noises.set(kind, n); if (ms) { end(a.currentTime + ms / 1000); src.onended = () => n.stop(); }
+  return n;
 }
 export const sfx = {
   tap: () => beep(660, 70, 'triangle', 0.1),
@@ -81,10 +88,10 @@ export const sfx = {
   great: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 160, 'triangle', 0.1), i * 90)),
   no: () => beep(220, 180, 'sawtooth', 0.05, -60),
   thud: () => beep(120, 140, 'sine', 0.2, -50),
-  grind: () => noise(0.07, 1400),
-  pour: () => noise(0.04, 2600),
-  pump: () => noise(0.05, 300),
-  steam: () => noise(0.07, 4200),
+  grind: ms => noise('grind', 0.07, 1400, ms),
+  pour: ms => noise('pour', 0.04, 2600, ms),
+  pump: ms => noise('pump', 0.05, 300, ms),
+  steam: ms => noise('steam', 0.07, 4200, ms),
   chirp: () => beep(1500 + Math.random() * 600, 45, 'triangle', 0.03),
 };
 
@@ -293,7 +300,7 @@ export function openStage({ title, sheet, steps, real = false }) {
 
   /** the result card; resolves when the student presses 확인 */
   function result({ head, rows, quality }) {
-    finishSheet(); stopGuide(); clearZones(); hint('잘했어요!');
+    finishSheet(); stopGuide(); clearZones(); hush(); hint('잘했어요!');
     const card = document.createElement('div');
     card.className = 'hs-result';
     card.innerHTML = `<h2>${head}</h2><table>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
@@ -402,9 +409,12 @@ let leave = null; // stops the running task
 /** Runs a hands-on task. Resolves with { quality } like the other mini-games, or { quit: true } when the student stops halfway. */
 export async function runHandson(task, world) {
   let out = false;
-  const left = new Promise((res) => { leave = () => { out = true; era += 1; leave = null; for (const n of [...noises]) n.stop(); res({ quit: true }); }; });
-  const r = await Promise.race([left, perform(task, world, () => out)]);
-  leave = null; if (r.quit) await live.close(); return r;
+  const left = new Promise((res) => { leave = () => { out = true; era += 1; leave = null; running = false; hush(); res({ quit: true }); }; });
+  running = true;
+  try {
+    const r = await Promise.race([left, perform(task, world, () => out)]);
+    if (r.quit) await live.close(); return r;
+  } finally { leave = null; running = false; hush(); }
 }
 
 async function perform(task, world, out) {

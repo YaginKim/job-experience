@@ -135,14 +135,14 @@ export async function run(task) {
   liveNum = false;
   st.scene.querySelectorAll('[data-obj="key"], #ocStart').forEach(el => el.removeAttribute('data-obj'));
   const outL = $('#ocOut');
+  const motor = sfx.grind();
   for (let i = 1; i <= NEED; i++) {
     outL.innerHTML = stackSvg('ocStack', { n: Math.ceil(i / 2) + 1, w: 170 });
     outL.firstElementChild.setAttribute('transform', `translate(${OUTP.x} ${OUTP.y})`);
     $('#ocNum').textContent = `복사 중 ${i} / ${NEED}`;
-    if (i % 4 === 1) sfx.grind?.();
     await sleep(70);
   }
-  $('#ocNum').textContent = `완료 ${NEED}장`;
+  motor.stop(); $('#ocNum').textContent = `완료 ${NEED}장`;
 
   // ---------------------------------------------------------------- 5) 세기·배부함
   st.step(4); st.allow('stack');

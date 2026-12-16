@@ -83,7 +83,7 @@ export async function run(task) {
     const dst = DEST.find(x => x.k === d.go);
     if (d.go === 'shred') {
       await p.to({ x: dst.x, y: dst.y - 110, s: 0.6, r: 0 }, 160);
-      sfx.grind?.();
+      sfx.grind(450);
       for (let k = 0; k <= 10; k++) { p.set({ y: dst.y - 110 + k * 8 }); p.el.setAttribute('opacity', (1 - k / 10).toFixed(2)); await sleep(40); }
       p.el.remove();
       $('#opyStrips').insertAdjacentHTML('beforeend', Array.from({ length: 6 }, (_, k) => `<path d="M${-40 + k * 16} 66v${18 + (k % 3) * 8}" stroke="#fff" stroke-width="5"/>`).join(''));
