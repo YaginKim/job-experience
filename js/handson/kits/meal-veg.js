@@ -1,10 +1,10 @@
 // 채소 손질: 상자의 채소를 하나씩 물 그릇에 넣고 문질러 흙 씻기(씻기 전에 칼을 만지면 실수)
 // → 당근을 도마 위 점선을 따라 칼로 썰기 → 썬 당근을 바트에 담기.
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
-import { OUT, rub, score } from './common.js';
+import { OUT, rub, score, josa } from './common.js';
 import { kitchen, counter, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['채소를 물에 넣고 문질러 씻기', '도마 위 점선을 따라 당근 썰기', '썬 당근을 바트에 담기'];
+export const STEPS = ['채소를 물에 넣고 문질러 씻기', '도마 위 점선을 따라 당근 썰기', '썬 당근을 바트에 담기'];
 const TOP = 600;
 const BASIN = { x: 760, y: 600 };
 const BOARD = { x: 1110, y: 588 };
@@ -59,7 +59,7 @@ export async function run(task) {
     await st.drag(v.p, { zones: [{ x: BASIN.x, y: BASIN.y - 60, r: 130 }], cancel: () => busy });
     busy = true; st.stopGuide();
     await v.p.to({ x: BASIN.x, y: BASIN.y - 64 }, 160); sfx.pour(500);
-    st.hint(`<em>${v.name}</em>을(를) 물속에서 <em>문질러</em> 흙을 씻어요`);
+    st.hint(`<em>${v.name}</em>${josa(v.name, '을/를')} 물속에서 <em>문질러</em> 흙을 씻어요`);
     const d = v.p.el.querySelector('.dirt');
     await rub(st, v.p, { at: () => ({ x: BASIN.x, y: BASIN.y - 64 }), r: 120, need: 380, keepOn: true, progress: k => d.setAttribute('opacity', (1 - k).toFixed(2)) });
     d.remove(); sfx.ok();

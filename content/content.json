@@ -2224,55 +2224,55 @@
       "hidden": false,
       "place": {
         "width": 14,
-        "depth": 10,
-        "floor": "#c9d1d6",
+        "depth": 12,
+        "floor": "#d2c9bb",
         "wall": "#f4f6f7",
         "floorStyle": "ceramic",
         "wallStyle": "tile",
-        "look": "",
+        "look": "meal",
         "spawn": {
-          "x": -4.2,
-          "z": -0.6,
-          "rot": 40
+          "x": 4.9,
+          "z": 4.9,
+          "rot": 52
         },
         "props": [
           {
             "id": "p_wash",
             "type": "handwash",
-            "x": -6.75,
-            "z": -2.8,
-            "rot": 90,
+            "x": -6.28,
+            "z": -5.72,
+            "rot": 0,
             "label": "손 씻는 곳"
           },
           {
             "id": "p_prep",
             "type": "preptable",
-            "x": -2.2,
-            "z": -4.6,
+            "x": -2.3,
+            "z": -2.95,
             "rot": 0,
             "label": "식재료 검수대"
           },
           {
             "id": "p_fridge",
             "type": "fridge",
-            "x": -5,
-            "z": -4.65,
+            "x": -4.72,
+            "z": -5.6,
             "rot": 0,
             "label": "냉장 창고"
           },
           {
             "id": "p_stove",
             "type": "stove",
-            "x": 0.8,
-            "z": -4.6,
+            "x": -0.9,
+            "z": -5.53,
             "rot": 0,
             "label": "조리대 (국솥)"
           },
           {
             "id": "p_sink",
             "type": "sink",
-            "x": 3.5,
-            "z": -4.65,
+            "x": 3.95,
+            "z": -5.68,
             "rot": 0,
             "label": "세척 개수대"
           },
@@ -2280,63 +2280,63 @@
             "id": "p_serve",
             "type": "servingline",
             "x": 0,
-            "z": 0.3,
-            "rot": 0,
+            "z": 0,
+            "rot": 180,
             "label": "배식대"
           },
           {
             "id": "p_tray",
             "type": "trayrack",
-            "x": 5,
-            "z": 4.65,
-            "rot": 180,
+            "x": 6.68,
+            "z": 2.1,
+            "rot": 270,
             "label": "식판 수거대"
           },
           {
             "id": "p_dish",
             "type": "dishwasher",
-            "x": 6.55,
-            "z": 0.8,
-            "rot": -90,
+            "x": 6.58,
+            "z": -2.1,
+            "rot": 270,
             "label": "식기 세척기"
           },
           {
             "id": "p_trash",
             "type": "trash",
-            "x": 6.6,
-            "z": 3,
-            "rot": 0,
+            "x": 6.7,
+            "z": -0.95,
+            "rot": 270,
             "label": "잔반통"
           },
           {
             "id": "p_table",
             "type": "table",
-            "x": -3.5,
-            "z": 3.6,
+            "x": -2.4,
+            "z": 2.95,
             "rot": 0,
             "label": "학생 식탁"
           },
           {
             "id": "p_table2",
             "type": "table",
-            "x": -0.8,
-            "z": 3.6,
+            "x": -2.4,
+            "z": 4.95,
             "rot": 0,
             "label": "학생 식탁"
           },
           {
             "id": "p_menu",
             "type": "whiteboard",
-            "x": -6.95,
-            "z": 1.5,
-            "rot": 90,
+            "x": 2.45,
+            "z": 5.95,
+            "rot": 180,
             "label": "오늘의 식단표"
           },
           {
             "id": "p_door",
             "type": "door",
-            "x": 2,
-            "z": 4.95,
+            "x": 5.2,
+            "z": 5.95,
             "rot": 180,
             "label": "출입문"
           }

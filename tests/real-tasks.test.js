@@ -8,6 +8,9 @@ import { taskLens, hull, fingerShape, VW, VH } from '../js/world/real/task-math.
 import * as P from '../js/world/real/task-props.js';
 import * as CT from '../js/world/real/cafe-tools.js';
 import * as CP from '../js/world/real/cafe-props.js';
+import * as MT from '../js/world/real/meal-tools.js';
+import * as MP from '../js/world/real/meal-props.js';
+import { josa } from '../js/handson/kits/common.js';
 import { isReal } from '../js/world/real/rooms.js';
 import { Geo } from '../js/world/real/geo.js';
 
@@ -20,7 +23,7 @@ test('작업장의 손 업무는 모두 사실적인 장면이 있다', () => {
 
 test('장면마다 순서표와 시점이 있고, 순서는 그림 화면과 같다', async () => {
   for (const f of readdirSync(new URL('../js/handson/real/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'stage3.js')) {
-    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso)-/.test(f) ? f : `fac-${f}`}`);
+    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal)-/.test(f) ? f : `fac-${f}`}`);
     assert.equal(typeof m.run, 'function', f); assert.ok(m.setup.sheet && m.setup.icon, f); assert.deepEqual(m.setup.steps, flat.STEPS, f);
     const { eye, look, fov } = m.setup.view; assert.ok([...eye, ...look, fov].every(Number.isFinite), f); const c = taskLens(m.setup.view).project(look); assert.ok(Math.abs(c.x - VW / 2) < 1 && Math.abs(c.y - VH / 2) < 1, f);
   }
@@ -41,9 +44,16 @@ test('업무에 쓰는 모형에 잘못된 좌표나 법선이 없다', () => {
   const all = [...plain.map(k => [k, P[k]]), ...Object.entries(P.parts), ...Object.entries(P.binPile), ...Object.entries(P.scraps), ['wholeFan', g => P.wholeFan(g)], ['cargo', g => P.cargo(g, 0.4, 0.3, 0.3, 1)], ['arm', g => P.arm(g, 1)], ['glove', g => P.glove(g, -1)], ['gloveOn', P.gloveOn(1)], ['crumbs', P.crumbs(1, 4)]];
   for (const k of ['carton', 'beanBag', 'cloth', 'clothOn', 'tissue', 'brush', 'grounds', 'tamped', 'crumb', 'valve', 'jug', 'iceBin', 'scoop', 'domeLid', 'straw', 'payCard', 'coaster', 'discardBin', 'guest']) all.push([k, CT[k]]);
   for (const k of ['pitcher', 'cup', 'saucer', 'plate', 'paperCup', 'portafilter', 'wand', 'hopper', 'tamper', 'tampMat', 'knockBox', 'dishRack', 'spongePad', 'serveTray', 'cardReader', 'pager', 'posStand', 'fridgeDoor']) all.push([k, CP[k]]);
+  for (const k of ['watch', 'ring', 'clothesStand', 'valuables', 'gloveBox', 'timerBody', 'milkCarton', 'milkCrate', 'porkBox', 'onionBox', 'probe', 'inkPad', 'carrot', 'potato', 'cabbage', 'knife', 'board', 'shovel', 'ricePaddle', 'ladle', 'tongs', 'leftovers', 'sprayBottle', 'ragCloth', 'mop', 'mopBucket', 'wasteBin', 'pegBasket']) all.push([k, MT[k]]);
+  for (const s of [-1, 1]) all.push(['myHand', g => MT.myHand(g, s)], ['mitt', g => MT.mitt(g, s, MT.T.gown)], ['grip', g => MT.grip(g, s, MT.T.nitrile, MT.T.gown)], ['mitt grip', g => MT.grip(g, s, MT.T.mitt, MT.T.gown, { f: 1.3, cuff: MT.T.mittDk })]);
+  for (const k of ['rice', 'soup', 'broc', 'egg', 'meat', 'kimchi', 'peanut']) all.push([k, g => MT.helping(g, k)], [`pan ${k}`, g => MP.foodPan(g, k)]);
+  all.push(['person', g => MT.person(g)], ['cook', g => MT.person(g, { gown: true, cap: true, gloves: true, long: true })], ['sign', MT.wetSign(1)], ['blot', MT.blot(MT.T.mud, 3)], ['mealTray', g => MP.mealTray(g)], ['sprayGun', MP.sprayGun], ['dishHood', MP.dishHood]);
   for (const o of [{ long: true }, { mask: null }]) all.push(['guest', g => CT.guest(g, o)]);
   for (const [name, fn] of all) {
     assert.equal(typeof fn, 'function', name); const g = new Geo(); fn(g); assert.ok(g.idx.length > 0, name); assert.ok(g.p.every(Number.isFinite), name); assert.ok(g.idx.every(i => i >= 0 && i < g.p.length / 3), name);
     for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < 0.01, name);
   }
+});
+test('낱말 뒤에 알맞은 조사를 붙인다', () => {
+  assert.deepEqual([['밥', '을/를'], ['불고기', '을/를'], ['국자', '으로/로'], ['연필', '으로/로'], ['집', '으로/로'], ['이도윤', '은/는'], ['최유나', '은/는']].map(([w, p]) => w + josa(w, p)), ['밥을', '불고기를', '국자로', '연필로', '집으로', '이도윤은', '최유나는']);
 });

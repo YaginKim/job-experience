@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, say, setMood, personSvg, score } from './common.js';
 import { kitchen, STEEL_D } from './kitchen.js';
 
-const STEPS = ['미끄럼 주의 표지판 세우기', '우유갑 쓰레기통에 버리기', '대걸레로 우유 닦기', '마른 걸레로 물기 닦기', '표지판 치우기'];
+export const STEPS = ['미끄럼 주의 표지판 세우기', '우유갑 쓰레기통에 버리기', '대걸레로 우유 닦기', '마른 걸레로 물기 닦기', '표지판 치우기'];
 const FLOOR = 620;
 const PUD = { x: 1060, y: 710 };
 const SIGN = { x: 280, y: 700 };

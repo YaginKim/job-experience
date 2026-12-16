@@ -1,8 +1,9 @@
 // The realistic rooms by name. place.look in content.json picks one; everything that draws or bakes a room asks here.
 import * as workshop from './workshop.js';
 import * as cafe from './cafe.js';
+import * as meal from './meal.js';
 
-const ROOMS = { real: workshop, cafe };
+const ROOMS = { real: workshop, cafe, meal };
 export const isReal = look => Object.hasOwn(ROOMS, look || '');
 const of = place => ROOMS[place.look] || workshop;
 export const describe = (place, sizeOf) => of(place).describe(place, sizeOf);

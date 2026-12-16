@@ -16,11 +16,12 @@ export const LAMP_L = [15, 14.3, 12.6];      // radiance of a batten's diffuser
 export const GLASS = 0.86;
 
 /** Sky seen from the windows: used by the light baker; the GLSL twin is in shaders.js. */
-export function skyRadiance(x, y, z, out, sun = SUN_DIR) {
+const SKY = { h: [1.75, 1.42, 1.05], z: [0.42, 0.68, 1.15], g: [0.62, 0.5, 0.36] }; // horizon, zenith, ground
+export function skyRadiance(x, y, z, out, sun = SUN_DIR, sky = SKY) {
   const s = Math.max(0, x * sun[0] + y * sun[1] + z * sun[2]);
-  if (y < 0) { out[0] = 0.62; out[1] = 0.5; out[2] = 0.36; return out; }
+  if (y < 0) { out[0] = sky.g[0]; out[1] = sky.g[1]; out[2] = sky.g[2]; return out; }
   const t = Math.min(1, y * 1.7) ** 0.6; const g = s ** 6 * 1.5 + s ** 64 * 5;
-  out[0] = 1.75 * (1 - t) + 0.42 * t + g; out[1] = 1.42 * (1 - t) + 0.68 * t + g * 0.72; out[2] = 1.05 * (1 - t) + 1.15 * t + g * 0.4;
+  out[0] = sky.h[0] * (1 - t) + sky.z[0] * t + g; out[1] = sky.h[1] * (1 - t) + sky.z[1] * t + g * 0.72; out[2] = sky.h[2] * (1 - t) + sky.z[2] * t + g * 0.4;
   return out;
 }
 
@@ -59,7 +60,7 @@ export function wallSheet(g, w, s, ribbed, H = 3.8) {
   }
 }
 
-function windowUnit(g, o, sill = true) {
+export function windowUnit(g, o, sill = true) {
   const w = o.u1 - o.u0; const h = o.v1 - o.v0; const x = (o.u0 + o.u1) / 2; const f = S.white; const t = 0.05;
   g.at(x, o.v0, 0, () => {
     // reveal + outer frame

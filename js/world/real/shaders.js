@@ -2,9 +2,9 @@
 //   lightmap / probes (baked bounces) + live sun with a soft shadow + live reflections + glow.
 
 export const COMMON = /* glsl */`
-uniform vec3 uSunDir, uSunE, uMix, uRoom, uGlow; uniform float uClean; uniform float uDay, uLamp, uEnvOn, uTime; uniform vec3 uEye;
+uniform vec3 uSunDir, uSunE, uMix, uRoom, uGlow, uSkyH, uSkyZ; uniform float uClean; uniform float uDay, uLamp, uEnvOn, uTime; uniform vec3 uEye;
 uniform mat4 uShadowM; uniform sampler2D uShadow; uniform vec2 uShadowPx; uniform float uShadowRange;
-uniform sampler2D uNoise, uAtlas; uniform samplerCube uEnv; uniform float uEnvLod; uniform vec3 uEnvPos;
+uniform sampler2D uNoise, uAtlas; uniform samplerCube uEnv, uGlass; uniform vec3 uGlassPos; uniform float uGlassOn; uniform float uEnvLod; uniform vec3 uEnvPos;
 uniform sampler3D uPR, uPG, uPB;
 uniform mat4 uDynTopM, uDynSunM; uniform sampler2D uDynTop, uDynSun; uniform vec4 uDyn; // on, 1 / width in metres, depth range from above, depth range from the sun
 const float PI = 3.14159265;
@@ -41,6 +41,9 @@ vec3 probeE(vec3 p, vec3 n) {
   vec3 sz = vec3(textureSize(uPR, 0)); g = (clamp(g, 0.0, 1.0) * (sz - 1.0) + 0.5) / sz; vec4 b = vec4(1.0, n);
   return max(vec3(dot(texture(uPR, g), b), dot(texture(uPG, g), b), dot(texture(uPB, g), b)), vec3(0.0));
 }
+vec3 glassSample(vec3 p, vec3 r) { // what the looking glass shows: the room captured from where it hangs
+  vec3 hi = vec3(uRoom.x * 0.5, uRoom.y, uRoom.z * 0.5), lo = vec3(-uRoom.x * 0.5, 0.0, -uRoom.z * 0.5); vec3 q = max((hi - p) / r, (lo - p) / r); float t = min(min(abs(q.x), abs(q.y)), abs(q.z)); return textureLod(uGlass, p + r * t - uGlassPos, 0.0).rgb;
+}
 vec3 envSample(vec3 p, vec3 r, float rough) { // the room captured once from the middle, corrected for where we stand
   vec3 hi = vec3(uRoom.x * 0.5, uRoom.y, uRoom.z * 0.5), lo = vec3(-uRoom.x * 0.5, 0.0, -uRoom.z * 0.5); vec3 q = max((hi - p) / r, (lo - p) / r); float t = min(min(abs(q.x), abs(q.y)), abs(q.z));
   return textureLod(uEnv, p + r * t - uEnvPos, clamp(sqrt(rough) * 1.1, 0.0, 1.0) * uEnvLod).rgb * uEnvOn;
@@ -55,7 +58,7 @@ vec3 bump(vec3 n, vec3 p, float h, float k) { // normal from any height value, v
   float fade = 1.0 / (1.0 + 60.0 * length(sx + sy)); return normalize(abs(d) * n - g * k * fade + n * 1e-9);
 }
 vec3 skyCol(vec3 d) {
-  float s = max(dot(d, uSunDir), 0.0); float t = pow(min(1.0, max(d.y, 0.0) * 1.7), 0.6); vec3 c = mix(vec3(1.75, 1.42, 1.05), vec3(0.42, 0.68, 1.15), t) + (pow(s, 6.0) * 1.5 + pow(s, 64.0) * 5.0) * vec3(1.0, 0.72, 0.4);
+  float s = max(dot(d, uSunDir), 0.0); float t = pow(min(1.0, max(d.y, 0.0) * 1.7), 0.6); vec3 c = mix(uSkyH, uSkyZ, t) + (pow(s, 6.0) * 1.5 + pow(s, 64.0) * 5.0) * vec3(1.0, 0.72, 0.4);
   return c;
 }
 `;
@@ -86,8 +89,9 @@ varying vec3 vLP, vLN; uniform float uAlpha;
 #endif
 #ifdef LIGHTMAP
 varying vec2 vLm; uniform highp sampler2DArray uLM; uniform vec3 uFlatN;
-uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uReflOn, uReflLod; uniform vec4 uLines[4];
+uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uReflOn, uReflLod;
 #endif
+uniform vec4 uLines[4];
 ${COMMON}
 void main() {
   vec3 p = vP, n = normalize(vN), v = normalize(uEye - p); float nvd = dot(n, v);
@@ -122,8 +126,23 @@ void main() {
   else if (t == 17) { float b = n3.r * 0.6 + n2.r * 0.4; alb *= 0.62 + 0.75 * b; n = bump(n, p, n3.r * 0.0018 + texture2D(uNoise, q * 19.0).r * 0.0009, 1.0); rough = clamp(rough + 0.1 * b, 0.0, 1.0); }
   else if (t == 18) { // oiled wood: long grain, faint pores, an even sheen
     vec2 g = vUv + lp.zx * 0.31; float a = texture2D(uNoise, vec2(g.x * 0.5, g.y * 7.0) + n1.gb * 0.10).g, b = texture2D(uNoise, vec2(g.x * 1.6, g.y * 38.0) + n1.g * 0.05).r, c = texture2D(uNoise, vec2(g.x * 0.21, g.y * 1.7)).b; alb *= 0.60 + 0.42 * a + 0.22 * b + 0.22 * c; alb = mix(alb, alb * 0.55, smoothstep(0.62, 0.85, b) * 0.22); rough = clamp(rough + (b - 0.5) * 0.16 + (n2.g - 0.5) * 0.10 + n2.a * 0.12, 0.08, 1.0); n = bump(n, p, b * 0.00022 + n1.g * 0.0006, 1.0);
+  } else if (t == 19) { // brushed stainless: fine lines along the longer way, soft smears, never a hard mirror
+    float fd = exp(-dist * 0.75); float ln1 = texture2D(uNoise, vUv * vec2(1.3, 47.0)).r, ln2 = texture2D(uNoise, vUv * vec2(3.1, 190.0) + 0.3).g; float sm = texture2D(uNoise, q * 0.9 + 0.2).g * 0.6 + n2.b * 0.4; alb *= 0.93 + 0.07 * n1.g + ((ln1 - 0.5) * 0.24 + (ln2 - 0.5) * 0.20) * fd; rough = clamp(rough + (ln1 - 0.5) * 0.14 * fd + (sm - 0.5) * 0.14 + n2.a * 0.05, 0.22, 0.75); n = bump(n, p, ln1 * 0.00003 + n1.g * 0.0005, 1.0);
+  } else if (t == 21) { // white wall: glazed tiles up to a height, smooth paint above
+    vec2 w = abs(ln.x) > abs(ln.z) ? p.zy : p.xy; bool hall = p.z > uLines[1].z; float top = hall ? uLines[1].x : uLines[1].y;
+    if (p.y < top) { vec2 c = w / vec2(0.3, 0.2); vec2 id = floor(c), g = (0.5 - abs(fract(c) - 0.5)) * vec2(0.3, 0.2); float d = min(g.x, g.y); float fw = fwidth(w.x) + fwidth(w.y) + 1e-5; float gr = (1.0 - smoothstep(0.0013, 0.0013 + fw, d)) * clamp(0.0030 / fw, 0.0, 1.0); vec3 k = texture2D(uNoise, id * vec2(0.137, 0.271)).rgb; alb = vec3(0.86, 0.88, 0.88) * (0.965 + 0.05 * k.g); alb = mix(alb, vec3(0.50, 0.52, 0.52), gr); float low = smoothstep(0.5, 0.0, p.y); alb *= 1.0 - low * 0.08 * n1.g; rough = mix(0.13 + 0.07 * k.r + 0.08 * n2.g, 0.85, gr); n = bump(n, p, smoothstep(0.0, 0.004, d) * 0.0007 + n1.g * 0.0011, 1.0);
+      if (hall) { float f1 = fwidth(p.y) + 1e-5; float cap = smoothstep(top - 0.032, top - 0.032 + f1, p.y); alb = mix(alb, vec3(0.30, 0.43, 0.52), cap); } }
+    else { float a = texture2D(uNoise, w * 0.16 + 0.3).b, b = texture2D(uNoise, w * vec2(1.1, 0.8) + a * 0.2).g; alb *= 0.97 + 0.04 * a + 0.02 * b; rough = 0.72 + 0.15 * b; n = bump(n, p, b * 0.0010 + n2.r * 0.0003 + n3.r * 0.00008, 1.0); }
   }
 #ifdef LIGHTMAP
+  else if (t == 20) { // polished 60 cm tiles in the hall, grey non-slip ones in the kitchen
+    vec4 L = uLines[0]; bool kit = q.y < L.w && q.x > L.x && q.x < L.z; float S = kit ? 0.2 : 0.6; vec2 c = q / S; vec2 id = floor(c), g = (0.5 - abs(fract(c) - 0.5)) * S; vec2 fw = fwidth(q) + 1e-5; vec2 e = (1.0 - smoothstep(vec2(0.0013), vec2(0.0013) + fw, g)) * clamp(0.0034 / fw, 0.0, 1.0); float gr = max(e.x, e.y); vec4 k = texture2D(uNoise, id * vec2(0.137, 0.271) + 0.05);
+    if (kit) { alb = vec3(0.335, 0.365, 0.355) * (0.86 + 0.16 * k.g + 0.16 * n2.g + 0.10 * n3.r); float dots = texture2D(uNoise, q * 14.0).g; alb *= 0.94 + 0.12 * dots; alb = mix(alb, vec3(0.16, 0.17, 0.17), gr * 0.75); rough = clamp(0.40 + 0.2 * n2.g + 0.1 * k.r + gr * 0.3, 0.1, 0.9); n = bump(n, p, dots * 0.00035 + smoothstep(0.0, 0.004, min(g.x, g.y)) * 0.0006, 1.0); }
+    else { vec2 m = q + (k.rg - 0.5) * 7.0; float v1 = texture2D(uNoise, m * 0.55 + texture2D(uNoise, m * 0.3).gb * 0.35).b, v2 = texture2D(uNoise, m * 1.7 + v1 * 0.3).g; alb *= 0.90 + 0.10 * k.g + 0.10 * v1 - 0.05 * v2; alb = mix(alb, alb * vec3(0.90, 0.85, 0.78), smoothstep(0.50, 0.72, v2) * 0.35); alb *= 0.985 + 0.03 * n3.r; alb = mix(alb, vec3(0.40, 0.38, 0.35), gr * 0.8); rough = clamp(0.13 + 0.07 * v2 + 0.09 * n2.g + 0.06 * n1.b + gr * 0.5, 0.08, 0.9); n = bump(n, p, smoothstep(0.0, 0.003, min(g.x, g.y)) * 0.0004 + n1.b * 0.0022 + (k.b - 0.5) * 0.0, 1.0); n = normalize(n + vec3(k.r - 0.5, 0.0, k.a - 0.5) * 0.006); }
+    float bd = abs(q.y - L.w); if (L.z > L.x) { float f1 = fwidth(q.y) + 1e-5; float s1 = 1.0 - smoothstep(0.02, 0.02 + f1, bd); alb = mix(alb, vec3(0.42, 0.44, 0.45), s1); }
+  } else if (t == 22) { // ceiling: 60 cm tiles, fine holes, a slim white grid between them
+    vec2 c = p.xz / 0.6; vec2 id = floor(c), g = (0.5 - abs(fract(c) - 0.5)) * 0.6; vec2 fw = fwidth(p.xz) + 1e-5; float bar = max((1.0 - smoothstep(0.010, 0.010 + fw.x, g.x)), (1.0 - smoothstep(0.010, 0.010 + fw.y, g.y))); float ed = max((1.0 - smoothstep(0.0125, 0.0125 + fw.x, g.x)) * min(1.0, 0.004 / fw.x), (1.0 - smoothstep(0.0125, 0.0125 + fw.y, g.y)) * min(1.0, 0.004 / fw.y)); vec4 k = texture2D(uNoise, id * vec2(0.137, 0.271)); vec2 h = fract(p.xz / 0.02) - 0.5; float f2 = max(fw.x, fw.y); float ho = (1.0 - smoothstep(0.0030, 0.0030 + f2, length(h) * 0.02)) * clamp(0.0055 / f2, 0.0, 1.0); alb *= 0.93 + 0.06 * k.g + 0.03 * n2.g; alb *= 1.0 - 0.55 * ho * (1.0 - bar); alb = mix(alb, alb * 0.62, ed * (1.0 - bar)); rough = 0.9; n = bump(n, p, bar * 0.0012 + n3.r * 0.00008, 1.0);
+  }
   else if (t == 9) { // ivory panel: joints with screws, scuffs where trolleys pass
     float u = abs(uFlatN.x) > 0.5 ? p.z + uRoom.z * 0.5 : p.x + uRoom.x * 0.5; float j = abs(fract(u) - 0.5) - 0.5; float fw = fwidth(u); float seam = 1.0 - smoothstep(0.0025, 0.0025 + max(fw, 0.0008), abs(j)); alb *= 1.0 - 0.55 * seam * clamp(0.004 / max(fw, 0.0005), 0.0, 1.0);
     vec2 sc = vec2((abs(j) - 0.03) , abs(fract(p.y / 0.6) - 0.5) * 0.6); float d = length(sc); if (dist < 5.0) { float s = 1.0 - smoothstep(0.005, 0.0068, d); alb = mix(alb, vec3(0.45, 0.43, 0.38), s * 0.8); ao *= 1.0 - 0.5 * (smoothstep(0.013, 0.006, d) - s); }
@@ -156,17 +175,18 @@ void main() {
   E = probeE(p + n * 0.12, n) * ao;
 #endif
   if (uDyn.x > 0.5) { float k = dynSky(p, normalize(vN)); E *= k; ao *= k; }
+  if (t == 19) metal *= 0.64; // brushed steel scatters part of the light like a pale matt surface
   vec3 sun = uSunE / PI * vis; vec3 F0 = mix(vec3(f0), alb, metal); vec3 dif = alb * (1.0 - metal);
   vec3 col = dif * (E + sun * snl) + ggx(n, v, uSunDir, rough, F0) * uSunE * vis * (t == 5 ? 0.0 : 1.0);
   float nv = clamp(dot(n, v), 0.0, 1.0); vec2 br = envBRDF(rough, nv); vec3 r = reflect(-v, n); vec3 spec;
   float lum = dot(E, vec3(0.333));
 #ifdef LIGHTMAP
-  if ((t == 11 || (t == 13 && !rug)) && uReflOn > 0.5) { // what the floor mirrors, blurred by its roughness
+  if ((t == 11 || t == 20 || (t == 13 && !rug)) && uReflOn > 0.5) { // what the floor mirrors, blurred by its roughness
     vec4 c = uReflM * vec4(p.x, 0.0, p.z, 1.0); vec2 uv = c.xy / c.w; vec2 o = (n.xz) * vec2(0.10, 0.22) / (0.35 + dist * 0.12); float bl = rough * rough * 0.30 / (0.6 + 0.10 * dist); float a = ign(gl_FragCoord.xy) * 6.2831; vec3 s = vec3(0.0); float lod = clamp(log2(1.0 + bl * 420.0), 0.0, uReflLod);
     for (int i = 0; i < REFL; i++) { vec2 k = vogel(i, REFL, a) * bl * vec2(0.45, 1.5); s += textureLod(uRefl, clamp(uv + o + k, 0.002, 0.998), lod).rgb; } spec = s / float(REFL);
   } else
 #endif
-  { spec = envSample(p, r, rough); float el = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); spec *= clamp(lum * 1.3 / max(el, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); }
+  { spec = envSample(p, r, rough); float el = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); spec *= clamp(lum * 1.3 / max(el, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); if (t == 19) spec = mix(spec, probeE(p + r * 0.4, r) * ao, 0.3); if (t == 23 && uGlassOn > 0.5) spec = glassSample(p, r); }
   col += spec * (F0 * br.x + br.y) + glow;
 #ifdef MOVING
   gl_FragColor = vec4(min(col, vec3(40.0)), uAlpha);
@@ -186,7 +206,7 @@ ${COMMON}
 float fb(float x, float s) { return texture2D(uNoise, vec2(x * s, s * 0.31)).b * 0.6 + texture2D(uNoise, vec2(x * s * 3.1, s * 0.77)).g * 0.28 + texture2D(uNoise, vec2(x * s * 11.0, s * 0.2)).g * 0.12; }
 void main() {
   vec3 d = normalize(vD); vec3 c = skyCol(d); float s = max(dot(d, uSunDir), 0.0);
-  if (d.y > 0.0) { vec2 u = d.xz / (d.y + 0.16); float cl = texture2D(uNoise, u * 0.055 + uTime * 0.0004).b * 0.65 + texture2D(uNoise, u * 0.21).g * 0.35; cl = smoothstep(0.54, 0.86, cl) * smoothstep(0.02, 0.2, d.y); c = mix(c, vec3(2.3, 1.9, 1.5) + pow(s, 8.0) * vec3(4.0, 2.6, 1.4), cl * 0.62); }
+  if (d.y > 0.0) { vec2 u = d.xz / (d.y + 0.16); float cl = texture2D(uNoise, u * 0.055 + uTime * 0.0004).b * 0.65 + texture2D(uNoise, u * 0.21).g * 0.35; cl = smoothstep(0.54, 0.86, cl) * smoothstep(0.02, 0.2, d.y); c = mix(c, uSkyH * vec3(1.314, 1.338, 1.429) + pow(s, 8.0) * vec3(4.0, 2.6, 1.4), cl * 0.62); }
   c += smoothstep(0.99985, 0.99996, s) * vec3(900.0, 640.0, 360.0) + pow(s, 900.0) * vec3(22.0, 15.0, 8.0);
   float az = atan(d.z, d.x); float el = d.y; vec3 haze = skyCol(normalize(vec3(d.x, 0.02, d.z)));
   float h1 = 0.052 + 0.085 * fb(az, 0.16); float h2 = 0.030 + 0.062 * fb(az + 2.0, 0.29); float tr = 0.012 + 0.030 * fb(az + 5.0, 0.9) + 0.012 * texture2D(uNoise, vec2(az * 9.0, 0.3)).r;
@@ -205,7 +225,7 @@ ${COMMON}
 void main() { vec3 p = vec3(clamp(vP.x, -uRoom.x * 0.5, uRoom.x * 0.5), 0.3, clamp(vP.z, -uRoom.z * 0.5, uRoom.z * 0.5)); gl_FragColor = vec4(vec3(0.62, 0.58, 0.48) * probeE(p, normalize(-p * vec3(1.0, 0.0, 1.0))), 1.0); }`;
 export const GLASS_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
 ${COMMON}
-void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.0) n = -n; float f = 0.04 + 0.96 * pow(1.0 - abs(dot(n, v)), 5.0); vec2 q = vP.zy + vP.xy; float dirt = smoothstep(0.45, 0.95, texture2D(uNoise, q * 0.8).g * 0.5 + texture2D(uNoise, q * 3.0).b * 0.5) * 0.6 + texture2D(uNoise, q * vec2(4.0, 0.6)).a * 0.4; float fw = pow(max(dot(-v, uSunDir), 0.0), 6.0);
+void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.0) n = -n; float f = 0.04 + 0.96 * pow(1.0 - abs(dot(n, v)), 5.0); vec2 q = vP.zy + vP.xy; float dirt = smoothstep(0.45, 0.95, texture2D(uNoise, q * 0.8).g * 0.5 + texture2D(uNoise, q * 3.0).b * 0.5) * 0.6 + texture2D(uNoise, q * vec2(4.0, 0.6)).a * 0.4; dirt *= step(min(uRoom.x * 0.5 - abs(vP.x), uRoom.z * 0.5 - abs(vP.z)), 0.35); float fw = pow(max(dot(-v, uSunDir), 0.0), 6.0);
   vec3 c = envSample(vP, reflect(-v, n), 0.02) * f * 1.6 + uSunE * dirt * (0.005 + 0.025 * fw); gl_FragColor = vec4(c, clamp(f + dirt * 0.10 + 0.05, 0.0, 1.0)); }`;
 export const DUST_VERT = /* glsl */`attribute float aSeed; varying float vA; uniform float uPx;
 ${COMMON.replace(/gl_FragCoord\.xy/g, 'vec2(0.0)').replace(/vec3 bump[\s\S]*?\n}\n/, '')}

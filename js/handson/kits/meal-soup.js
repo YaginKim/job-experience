@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease, clamp } from '../stage.js';
 import { OUT, score } from './common.js';
 import { kitchen, handsSvg, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['방열 장갑 끼기', '주걱으로 국을 3바퀴 젓기', '넘치려 하면 불 줄이기'];
+export const STEPS = ['방열 장갑 끼기', '주걱으로 국을 3바퀴 젓기', '넘치려 하면 불 줄이기'];
 const C = { x: 880, y: 440 };
 const R = 205;
 const TURNS = 3;

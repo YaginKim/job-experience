@@ -22,6 +22,11 @@ export const MAT = {
   SHEER: 16,     // curtain cloth the sun shines through
   CRUST: 17,     // crumbly: baked things, coffee, soil
   VENEER: 18,    // oiled furniture wood
+  STEEL: 19,     // brushed stainless steel
+  CERAMIC: 20,   // polished floor tiles, plainer ones in the kitchen (has a lightmap)
+  GLAZE: 21,     // white wall tiles below, paint above
+  ACOUSTIC: 22,  // ceiling tiles with fine holes in a light grid (has a lightmap)
+  MIRROR: 23,    // looking glass: shows the room as seen from where it hangs
 };
 
 const lin = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -45,7 +50,7 @@ const IDENT = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; // 3x3 rows, then translatio
 export class Geo {
   constructor() {
     this.p = []; this.n = []; this.uv = []; this.c = []; this.m = []; this.idx = [];
-    this.x = IDENT;
+    this.x = IDENT; this.fine = false;
   }
 
   get count() { return this.p.length / 3; }
@@ -164,6 +169,7 @@ export class Geo {
   cyl(r0, h, x, y, z, s, { r1 = r0, seg = 20, caps = true } = {}) {
     const b = Math.min(0.003, r0 * 0.2, h * 0.2);
     const pr = caps ? [[0, 0], [r0 - b, 0], [r0, b], [r1, h - b], [r1 - b, h], [0, h]] : [[r0, 0], [r1, h]];
+    if (this.fine && h > 0.12) { const e = Math.min(0.05, h * 0.3); const r = y => r0 + (r1 - r0) * y / h; pr.splice(caps ? 3 : 1, 0, [r(e), e], [r(h - e), h - e]); } // ends stuck into other parts are shaded dark: keep that at the ends
     return this.lathe(pr, x, y, z, s, { seg });
   }
 

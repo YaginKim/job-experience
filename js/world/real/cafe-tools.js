@@ -64,7 +64,7 @@ export function discardBin(g) { const w = 0.3; const d = 0.22; const h = 0.2; co
  * A guest's upper body: origin = between the elbows on the table edge, sitting (or standing) behind it and facing +Z.
  * top = height of the shoulders above the table, reach = how far the hands lie on it, mask = colour of the face mask.
  */
-export function guest(g, { sweater = surf('#7fa394', 0.95, 0, FABRIC), hair = surf('#33241b', 0.5), top = 0.44, back = 0.3, reach = 0.06, spread: wide = 0.12, long = false, mask = surf('#eef0ec', 0.92, 0, FABRIC) } = {}) {
+export function guest(g, { sweater = surf('#7fa394', 0.95, 0, FABRIC), hair = surf('#33241b', 0.5), top = 0.44, back = 0.3, reach = 0.06, spread: wide = 0.12, long = false, mask = surf('#eef0ec', 0.92, 0, FABRIC), hands = C.skin } = {}) {
   const z = -back; const y = top;
   // body: hips, waist, chest, sloping shoulders, collar
   g.loft([[0, y - 0.85, z, 0.16, 0.115], [0, y - 0.4, z, 0.146, 0.11], [0, y - 0.25, z + 0.004, 0.156, 0.114], [0, y - 0.13, z + 0.006, 0.174, 0.114], [0, y - 0.07, z + 0.002, 0.186, 0.102], [0, y - 0.032, z - 0.003, 0.178, 0.086], [0, y - 0.004, z - 0.006, 0.146, 0.074], [0, y + 0.018, z - 0.008, 0.102, 0.066], [0, y + 0.04, z - 0.01, 0.066, 0.06]], sweater, { seg: 40, box: 0.9 });
@@ -88,7 +88,7 @@ export function guest(g, { sweater = surf('#7fa394', 0.95, 0, FABRIC), hair = su
   for (const s of [-1, 1]) {
     const S = [s * 0.163, y - 0.088, z]; const E = [s * 0.236, 0.045, z + 0.12]; const W = [s * wide, 0.038, reach - 0.06]; g.at(...S, () => pillow(g, 0.11, 0.112, 0.11, 0, -0.056, 0, sweater, { e: 1, nu: 26, nv: 16 }));
     g.tube([S, [s * 0.205, y - 0.15, z + 0.01], [s * 0.232, (y + 0.03) / 2, z + 0.05], E], 0.053, sweater, { seg: 22, steps: 7 }); g.at(...E, () => pillow(g, 0.108, 0.108, 0.108, 0, -0.054, 0, sweater, { e: 1, nu: 22, nv: 14 })); g.tube([E, [(E[0] + W[0]) / 2 + s * 0.008, 0.046, (E[2] + W[2]) / 2], W], 0.042, sweater, { seg: 22, steps: 8 });
-    const a = Math.atan2(W[0] - E[0], W[2] - E[2]); g.at(W[0], 0.036, W[2], () => { g.at(0, 0, 0, () => g.loft([[0, -0.03, 0, 0.041, 0.041], [0, -0.022, 0, 0.0455, 0.0455], [0, 0.022, 0, 0.0445, 0.0445], [0, 0.027, 0, 0.04, 0.04], [0, 0.02, 0, 0.034, 0.034]], sweater, { seg: 26 }), 0, HALF); g.at(0, -0.002, 0.034, () => g.at(0, 0, 0, () => hand(g, 0, 0, 0, s, C.skin, 0.94), HALF), 0, -HALF + 0.1); }, a);
+    const a = Math.atan2(W[0] - E[0], W[2] - E[2]); g.at(W[0], 0.036, W[2], () => { g.at(0, 0, 0, () => g.loft([[0, -0.03, 0, 0.041, 0.041], [0, -0.022, 0, 0.0455, 0.0455], [0, 0.022, 0, 0.0445, 0.0445], [0, 0.027, 0, 0.04, 0.04], [0, 0.02, 0, 0.034, 0.034]], sweater, { seg: 26 }), 0, HALF); g.at(0, -0.002, 0.034, () => g.at(0, 0, 0, () => hand(g, 0, 0, 0, s, hands, 0.94), HALF), 0, -HALF + 0.1); }, a);
   }
 }
 export { K, PITCHER, BAR, cup, plate, paperCup, CORD };

@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, score } from './common.js';
 import { kitchen, counter, cookSvg, gownSvg, capSvg, handsSvg, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['시계·반지 빼서 사물함에 넣기', '위생복과 위생모 입기', '비누로 30초 이상 손 씻고 물 잠그기', '손 소독하기', '위생 장갑 끼기'];
+export const STEPS = ['시계·반지 빼서 사물함에 넣기', '위생복과 위생모 입기', '비누로 30초 이상 손 씻고 물 잠그기', '손 소독하기', '위생 장갑 끼기'];
 const W = { x: 640, y: 560 };
 const LOCKER = { x: 300, y: 760 };
 const HANDS = { x: 1250, y: 430 };

@@ -1,10 +1,10 @@
 // 배식하기: 학생 3명이 차례로 식판을 들고 와요. 도구로 밥 → 국 → 불고기 → 브로콜리 순서로 담기
 // (다른 도구를 먼저 잡으면 실수). 두 번째 학생이 브로콜리를 빼 달라고 하면 대답 고르기(관리자 선택지).
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
-import { OUT, ask, say, setMood, personSvg, score } from './common.js';
+import { OUT, ask, say, setMood, personSvg, score, josa } from './common.js';
 import { kitchen, traySvg, fillWell, binSvg, TRAY_WELLS, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['밥 담기 (주걱)', '국 담기 (국자)', '불고기 담기 (집게)', '브로콜리 담기 (집게)'];
+export const STEPS = ['밥 담기 (주걱)', '국 담기 (국자)', '불고기 담기 (집게)', '브로콜리 담기 (집게)'];
 const RAIL = 540;
 const T = { x: 1000, y: 455, s: 0.9 };
 const BINY = 610;
@@ -57,7 +57,7 @@ export async function run(task) {
         small = true; st.allow(`t-${it.k}`);
         st.hint('<em>브로콜리</em>를 <em>조금만</em> 담아 주며 권해 봐요');
       } else {
-        st.hint(`<em>${it.tool}</em>(으)로 <em>${it.name}</em>을(를) 식판에 담아요 <small>학생 ${n + 1} / ${KIDS.length}</small>`);
+        st.hint(`<em>${it.tool}</em>${josa(it.tool, '으로/로')} <em>${it.name}</em>${josa(it.name, '을/를')} 식판에 담아요 <small>학생 ${n + 1} / ${KIDS.length}</small>`);
       }
       const [wx, wy] = TRAY_WELLS[it.well];
       const at = { x: T.x + wx * T.s, y: T.y + wy * T.s };

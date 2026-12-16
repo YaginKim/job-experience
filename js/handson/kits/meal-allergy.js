@@ -1,11 +1,11 @@
 // 알레르기 학생 확인: 어떻게 할지 대답 고르기(관리자 선택지) → 알레르기 명단에서 땅콩 알레르기 학생 찾아 누르기
 // → 이름표 식판마다 반찬 놓기: 땅콩 알레르기 학생은 대체 반찬, 나머지는 땅콩 소스 반찬(틀리면 실수).
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
-import { OUT, ask, shuffle, score, say } from './common.js';
+import { OUT, ask, shuffle, score, say, josa } from './common.js';
 import { kitchen, counter, traySvg, fillWell, FOOD, STEEL } from './kitchen.js';
 
-const STEPS = ['어떻게 할지 정하기', '명단에서 땅콩 알레르기 학생 찾기', '식판마다 알맞은 반찬 놓기'];
-const KIDS = [
+export const STEPS = ['어떻게 할지 정하기', '명단에서 땅콩 알레르기 학생 찾기', '식판마다 알맞은 반찬 놓기'];
+export const KIDS = [
   { name: '김하늘', allergy: '땅콩', peanut: true },
   { name: '박서준', allergy: '없음' },
   { name: '이도윤', allergy: '땅콩', peanut: true },
@@ -55,7 +55,7 @@ export async function run(task) {
       const row = $(`#alRow${i}`);
       const h = (e) => {
         e.preventDefault();
-        if (!k.peanut) { sfx.tap(); st.toast(k.allergy === '없음' ? `<b>${k.name}</b>은(는) 알레르기가 없어요` : `<b>${k.name}</b>은(는) <b>${k.allergy}</b> 알레르기예요. 오늘 반찬과는 상관없어요`, 1600); return; }
+        if (!k.peanut) { sfx.tap(); st.toast(k.allergy === '없음' ? `<b>${k.name}</b>${josa(k.name, '은/는')} 알레르기가 없어요` : `<b>${k.name}</b>${josa(k.name, '은/는')} <b>${k.allergy}</b> 알레르기예요. 오늘 반찬과는 상관없어요`, 1600); return; }
         row.removeEventListener('pointerdown', h); row.removeAttribute('data-obj');
         row.querySelector('rect').setAttribute('fill', '#fde3df'); sfx.ok();
         row.insertAdjacentHTML('beforeend', `<text x="${LIST.x0 + 170}" y="${LIST.y0 + 77 + i * 44}" font-size="20" fill="#c0392b">✔</text>`);
@@ -86,8 +86,8 @@ export async function run(task) {
       if (!ok) {
         st.addMistake(); sfx.no();
         st.toast(kind === 'peanut'
-          ? `<span class="hs-warn">위험해요! <b>${k.name}</b>은(는) <b>땅콩 알레르기</b>가 있어요. 대체 반찬을 줘야 해요</span>`
-          : `<span class="hs-warn"><b>${k.name}</b>은(는) 땅콩 알레르기가 없어요. 대체 반찬은 알레르기 학생 몫이에요</span>`, 2400);
+          ? `<span class="hs-warn">위험해요! <b>${k.name}</b>${josa(k.name, '은/는')} <b>땅콩 알레르기</b>가 있어요. 대체 반찬을 줘야 해요</span>`
+          : `<span class="hs-warn"><b>${k.name}</b>${josa(k.name, '은/는')} 땅콩 알레르기가 없어요. 대체 반찬은 알레르기 학생 몫이에요</span>`, 2400);
         await p.to({ x: b.x, y: b.y - 34, s: 0.3 }, 260); p.el.remove();
         continue;
       }

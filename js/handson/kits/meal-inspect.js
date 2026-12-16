@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, score, say } from './common.js';
 import { kitchen, counter, STEEL_D } from './kitchen.js';
 
-const STEPS = ['냉장 식품의 온도 재기', '기준에 맞지 않는 식품 판단하기', '검수표에 합격·반품 도장 찍기', '반품할 식품을 반품 카트로'];
+export const STEPS = ['냉장 식품의 온도 재기', '기준에 맞지 않는 식품 판단하기', '검수표에 합격·반품 도장 찍기', '반품할 식품을 반품 카트로'];
 const TOP = 600;
 const ITEMS = [
   { key: 'milk', name: '우유', x: 760, temp: 3.2, cold: true },

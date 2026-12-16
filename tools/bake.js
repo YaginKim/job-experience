@@ -17,9 +17,9 @@ if (!isMainThread) {
 } else {
   const quick = process.argv.includes('--quick'); const root = new URL('../', import.meta.url); const dir = new URL('assets/baked/', root); mkdirSync(dir, { recursive: true });
   const content = normalizeContent(JSON.parse(readFileSync(new URL('content/content.json', root), 'utf8'))); const keep = [];
-  const only = process.argv.find(a => a.startsWith('--only='))?.slice(7); const redo = process.argv.includes('--force'); const done0 = existsSync(new URL('index.json', dir)) ? JSON.parse(readFileSync(new URL('index.json', dir), 'utf8')) : [];
+  const finer = Number(process.argv.find(a => a.startsWith('--spp='))?.slice(6)) || 900; const only = process.argv.find(a => a.startsWith('--only='))?.slice(7); const redo = process.argv.includes('--force'); const done0 = existsSync(new URL('index.json', dir)) ? JSON.parse(readFileSync(new URL('index.json', dir), 'utf8')) : [];
   for (const job of content.jobs.filter(j => isReal(j.place.look))) {
-    const key = layoutKey(job.place); if (only ? job.id !== only : !redo && done0.includes(key)) { if (done0.includes(key)) keep.push(key); console.log(`${job.name}: 그대로 둬요`); continue; } const t0 = performance.now(); const plan = planBake(job.place, PROP_SIZES, quick ? 36 : 900, quick ? 128 : 2048);
+    const key = layoutKey(job.place); if (only ? job.id !== only : !redo && done0.includes(key)) { if (done0.includes(key)) keep.push(key); console.log(`${job.name}: 그대로 둬요`); continue; } const t0 = performance.now(); const plan = planBake(job.place, PROP_SIZES, quick ? 36 : finer, quick ? 128 : 2048);
     const tris = plan.room.flat.idx.length / 3 + plan.room.statics.idx.length / 3 + plan.room.props.reduce((a, p) => a + p.geo.idx.length / 3, 0);
     console.log(`${job.name}: 삼각형 ${tris}, 라이트맵 ${plan.page.width}×${plan.page.height}, 탐침 ${plan.grid.n}`);
     const results = new Array(plan.jobs.length); let next = 0; let done = 0; const n = Math.max(1, availableParallelism() - 2);

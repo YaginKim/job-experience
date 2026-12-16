@@ -116,14 +116,15 @@ export async function place(st, piece, { to, r = 90, hint, zone = [70, 50], from
  * Pick up a piece and rub it back and forth over a spot. progress(k) gets 0..1.
  * `at()` is the spot (it may move). Let go away from the spot and the piece goes home.
  */
-export function rub(st, piece, { at, r = 90, need = 600, progress, home, keepOn = false }) {
+export function rub(st, piece, { at, r = 90, need = 600, progress, home, keepOn = false, snap = false }) {
   const el = piece.el; const h = home || homeOf(piece);
   return new Promise((res) => {
     let g = null; let done = false; let amt = 0; let last = null;
     const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; last = p; sfx.pick(); piece.grab?.(); st.stopGuide(); };
     const mv = (e) => {
       if (!g || done) return;
-      const p = st.point(e); piece.set({ x: clamp(p.x - g.dx, 40, W - 40), y: clamp(p.y - g.dy, 40, H - 40) });
+      const p = st.point(e); if (snap) { g.dx *= 0.85; g.dy *= 0.85; } // a long tool: its working end comes under the finger
+      piece.set({ x: clamp(p.x - g.dx, 40, W - 40), y: clamp(p.y - g.dy, 40, H - 40) });
       const a = at();
       if (Math.hypot(piece.x - a.x, piece.y - a.y) < r) {
         amt += Math.hypot(p.x - last.x, p.y - last.y);
@@ -193,3 +194,6 @@ export const mugDefs = '<clipPath id="cmMugClip"><path d="M-53 -97H53L45 -11Q43 
 
 /** the usual score: 10 points, minus a point a mistake, at least 4 */
 export const score = (st, extra = 0) => clamp(1 - st.mistakes * 0.1 - extra, 0.4, 1);
+
+/** The right Korean ending after a word: josa('밥', '을/를') → '을', josa('국자', '으로/로') → '로'. */
+export const josa = (word, pair) => { const [a, b] = pair.split('/'); const n = String(word).trim().charCodeAt(String(word).trim().length - 1) - 0xac00; const end = n >= 0 && n < 11172 ? n % 28 : 0; return end === 0 || (a === '으로' && end === 8) ? b : a; };

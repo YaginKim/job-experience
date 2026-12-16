@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, score } from './common.js';
 import { kitchen, counter, traySvg, fillWell, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['잔반통에 잔반 비우기', '애벌 세척하기', '세척기 칸에 꽂기', '세척기 시작하기', '헹굼 온도 확인하기 (80℃ 이상)'];
+export const STEPS = ['잔반통에 잔반 비우기', '애벌 세척하기', '세척기 칸에 꽂기', '세척기 시작하기', '헹굼 온도 확인하기 (80℃ 이상)'];
 const RACK = [{ x: 330, y: 430 }, { x: 330, y: 540 }, { x: 330, y: 650 }];
 const BIN = { x: 700, y: 760 };
 const SINK = { x: 990, y: 560 };

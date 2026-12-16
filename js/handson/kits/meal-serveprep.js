@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, rub, shuffle, score } from './common.js';
 import { kitchen, binSvg, STEEL, STEEL_D } from './kitchen.js';
 
-const STEPS = ['소독제 뿌리고 행주로 닦기', '보온 스위치 켜기', '음식 통을 이름표 칸에 넣기', '배식 도구 놓기'];
+export const STEPS = ['소독제 뿌리고 행주로 닦기', '보온 스위치 켜기', '음식 통을 이름표 칸에 넣기', '배식 도구 놓기'];
 const TOP = 520;
 const WELLS = [{ k: 'rice', l: '밥', x: 700 }, { k: 'soup', l: '국', x: 920 }, { k: 'kimchi', l: '김치', x: 1140 }, { k: 'meat', l: '불고기', x: 1360 }];
 const SPRAY = { x: 1500, y: 320 };
