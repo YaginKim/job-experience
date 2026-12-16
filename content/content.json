@@ -5,7 +5,7 @@
     "tracks": [
       {
         "id": "carousel-chords",
-        "name": "remeber this member",
+        "name": "cruel, romantic, winter",
         "by": "letsrwk",
         "file": "audio/bgm/carousel-chords.mp3"
       },
@@ -53,7 +53,8 @@
       }
     ],
     "select": [
-      "carousel-chords"
+      "carousel-chords",
+      "half-time-pocket"
     ],
     "report": [
       "end-credits-piano"
@@ -1130,8 +1131,7 @@
         "d_o2"
       ],
       "bgm": [
-        "confused-crush",
-        "half-time-pocket"
+        "confused-crush"
       ],
       "competencies": [
         "친절함",
