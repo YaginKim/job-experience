@@ -57,6 +57,7 @@ body.in-game .admin-btn, body.in-admin .admin-btn, body:not(.in-menu) .sound-btn
 .start-btn:hover { background: #ffd853; }
 .start-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #d99a10, 0 8px 14px rgba(90, 70, 10, .26); }
 .start-btn:focus-visible { outline: 4px solid #2767b8; outline-offset: 5px; }
+.start-by { position: absolute; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 4px 12px 5px; border-radius: 999px; background: rgba(255, 255, 255, .82); color: #24558f; font-size: 14px; font-weight: 700; line-height: 1.3; }
 .cloud { position: absolute; width: calc(var(--w) * 1vmax); left: var(--x); top: var(--y); fill: #fff; opacity: var(--o, .9); animation: drift var(--t) ease-in-out infinite alternate; }
 .c1 { --w: 17; --x: 4%; --y: 9%; --t: 17s; } .c2 { --w: 11; --x: 22%; --y: 2%; --t: 23s; --o: .65; } .c3 { --w: 20; --x: 74%; --y: 13%; --t: 20s; } .c4 { --w: 10; --x: 89%; --y: 44%; --t: 15s; --o: .75; } .c5 { --w: 13; --x: -3%; --y: 47%; --t: 21s; --o: .75; }
 .town { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(110px, 27vh, 300px); }
