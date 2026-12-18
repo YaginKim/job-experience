@@ -1607,19 +1607,19 @@
           "id": "d_i1",
           "speaker": "선임 사서",
           "text": "반가워요, 오늘 사서 체험을 하러 왔군요!",
-          "audio": ""
+          "audio": "audio/library/d_i1-1797633718724.webm"
         },
         {
           "id": "d_i2",
           "speaker": "선임 사서",
           "text": "도서관은 책을 빌려주는 곳이면서, 사람들이 필요한 정보를 찾도록 돕는 곳이에요.",
-          "audio": ""
+          "audio": "audio/library/d_i2-1797633732693.webm"
         },
         {
           "id": "d_i3",
           "speaker": "선임 사서",
           "text": "먼저 반납함에 쌓인 책부터 처리해 볼까요? 할 일은 오른쪽 위 메모에 있고, 노란 느낌표가 있는 곳에서 E키(패드는 업무 버튼)를 누르면 돼요.",
-          "audio": ""
+          "audio": "audio/library/d_i3-1797633758133.webm"
         },
         {
           "id": "d_noise",
