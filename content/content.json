@@ -551,49 +551,49 @@
           "id": "d_i1",
           "speaker": "반장님",
           "text": "어서 와요! 오늘 하루 우리 조립 라인에서 함께 일하게 됐네요.",
-          "audio": ""
+          "audio": "audio/assembly/d_i1-1797633404166.webm"
         },
         {
           "id": "d_i2",
           "speaker": "반장님",
           "text": "오늘 목표는 선풍기를 조립해서 검사하고, 포장해서 출고하는 거예요. 할 일은 오른쪽 위 메모에 있어요.",
-          "audio": ""
+          "audio": "audio/assembly/d_i2-1797633429956.webm"
         },
         {
           "id": "d_i3",
           "speaker": "반장님",
           "text": "노란 느낌표가 떠 있는 곳으로 가서 E키(패드는 업무 버튼)를 누르면 일을 할 수 있어요. 제일 먼저 작업 지시판에서 안전 수칙부터 확인합시다!",
-          "audio": ""
+          "audio": "audio/assembly/d_i3-1797633445056.webm"
         },
         {
           "id": "d_insp",
           "speaker": "반장님",
           "text": "잘 봤어요. 불량 하나가 고객에게 가면 회사의 신뢰가 무너진답니다.",
-          "audio": ""
+          "audio": "audio/assembly/d_insp-1797633469267.webm"
         },
         {
           "id": "d_conv",
           "speaker": "반장님",
           "text": "어이쿠, 컨베이어가 멈췄어요! 빨리 가서 확인해 줄래요? 다치지 않게 조심하고요!",
-          "audio": ""
+          "audio": "audio/assembly/d_conv-1797633478648.webm"
         },
         {
           "id": "d_rush",
           "speaker": "반장님",
           "text": "방금 거래처에서 급한 추가 주문이 들어왔어요. 4시 45분까지 조립을 마쳐야 해요!",
-          "audio": ""
+          "audio": "audio/assembly/d_rush-1797633499248.webm"
         },
         {
           "id": "d_o1",
           "speaker": "반장님",
           "text": "수고했어요! 오늘 만든 선풍기가 곧 누군가의 집에서 시원한 바람을 내겠죠.",
-          "audio": ""
+          "audio": "audio/assembly/d_o1-1797633521318.webm"
         },
         {
           "id": "d_o2",
           "speaker": "반장님",
           "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
-          "audio": ""
+          "audio": "audio/assembly/d_o2-1797633537328.webm"
         }
       ],
       "intro": [
