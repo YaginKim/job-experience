@@ -17,16 +17,17 @@ export function fit(x, t, cx, cy, px, wgt, color, max, al = 'center') { x.font =
 
 /**
  * A book the student moves: spine (title, call-number label) towards +Z, front cover towards +X.
- * b = { title, call, color, w, h, d, damage: 'tear' | 'wet', kid }
+ * b = { title, call, color, w, h, d, damage: 'tear' | 'wet', kid, big }; big: a tall label with one part of the call number per line
  */
 export function book(st, b, { at = [0, 0, 0], rot = [0, 0, 0], obj = '', min = 70, carry = null, wall = null, floor = null } = {}) {
   const w = b.w || 0.03; const h = b.h || 0.24; const d = b.d || 0.17; const color = b.color || '#3b5f8a'; const ink = lum(color) > 0.6 ? '#2a2a28' : '#f6f1e4';
   const p = st.part({ geo: g => bookBody(g, w, h, d, surf(color, 0.55)), at, rot, obj, min, carry, wall, floor });
   const [l1, l2] = String(b.call || '').split(' ').reduce((a, s, i, all) => (i < Math.ceil(all.length / 2) ? [a[0] + (a[0] ? ' ' : '') + s, a[1]] : [a[0], a[1] + (a[1] ? ' ' : '') + s]), ['', '']);
-  p.spine = board(st, w, h, Math.max(48, Math.round(w * 2400)), (x, W, H) => {
+  p.spine = board(st, w, h, Math.max(48, Math.round(w * (b.big ? 4200 : 2400))), (x, W, H) => {
     x.fillStyle = color; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(0.25, 'rgba(255,255,255,.08)'); g.addColorStop(0.85, 'rgba(0,0,0,.04)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.save(); x.translate(W / 2, H * 0.05); x.rotate(HALF); fit(x, b.title, H * 0.3, 0, W * 0.5, 700, ink, H * 0.58, 'center'); x.restore();
-    if (b.call) { const top = H * 0.7; x.fillStyle = '#fbfaf5'; x.fillRect(W * 0.08, top, W * 0.84, H * 0.25); fit(x, l1, W / 2, top + H * 0.06, W * 0.3, 800, '#151515', W * 0.78); fit(x, l2, W / 2, top + H * 0.14, W * 0.28, 700, '#151515', W * 0.78); x.fillStyle = b.kid ? '#e7553b' : GREEN; x.fillRect(W * 0.08, top + H * 0.2, W * 0.84, H * 0.035); }
+    x.save(); x.translate(W / 2, H * 0.05); x.rotate(HALF); fit(x, b.title, H * (b.big ? 0.25 : 0.3), 0, W * 0.5, b.big ? 800 : 700, ink, H * (b.big ? 0.48 : 0.58), 'center'); x.restore();
+    if (b.call && b.big) { const rows = b.call.split(' '); const top = H * 0.56; const hh = H * 0.4; const step = hh * 0.86 / rows.length; x.fillStyle = '#fffefa'; x.fillRect(W * 0.04, top, W * 0.92, hh); rows.forEach((r, i) => fit(x, r, W / 2, top + step * (i + 0.56), Math.min(step * 0.92, W * 0.5), 900, r === '유' ? '#c8321c' : '#111', W * 0.84)); x.fillStyle = b.kid ? '#e7553b' : GREEN; x.fillRect(W * 0.04, top + hh * 0.9, W * 0.92, hh * 0.1); }
+    else if (b.call) { const top = H * 0.7; x.fillStyle = '#fbfaf5'; x.fillRect(W * 0.08, top, W * 0.84, H * 0.25); fit(x, l1, W / 2, top + H * 0.06, W * 0.3, 800, '#151515', W * 0.78); fit(x, l2, W / 2, top + H * 0.14, W * 0.28, 700, '#151515', W * 0.78); x.fillStyle = b.kid ? '#e7553b' : GREEN; x.fillRect(W * 0.08, top + H * 0.2, W * 0.84, H * 0.035); }
   }, { parent: p.node, at: [0, h / 2, 0.0006], rough: 0.55 });
   p.cover = board(st, d, h, Math.round(d * 2200), (x, W, H) => {
     x.fillStyle = color; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(W * 0.5, H * 0.6, W * 0.32, 0, 7); x.fill(); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(0, 0, W * 0.06, H);

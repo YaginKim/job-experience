@@ -11,7 +11,7 @@ import { board, fit, draw, DARK } from './lib/lib.js';
 const BY = 1.55; const BZ = -0.0235; const PW = 0.32; const PH = 0.44; const SLOTS = [-0.46, 0, 0.46]; const BIN = [0.78, 0, 0.2]; const SHOW = [-0.86, 1.12, 0.55];
 const md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`; const day = n => new Date(Date.now() + n * 86400000);
 const PAPER = surf('#f6f3ea', 0.8);
-export const setup = { icon: '📌', sheet: '포스터 게시 순서', steps: STEPS, view: { eye: [0.08, 1.45, 1.8], look: [0.12, 1.16, 0], fov: 62, table: 0.3, wall: 0.0, clear: true, room: [-1.4, -0.2, 1.6, 2.2], center: [0, 1.2, 0.4], ext: 1.4 } };
+export const setup = { icon: '📌', sheet: '포스터 게시 순서', steps: STEPS, view: { eye: [0.08, 1.45, 1.8], look: [0.12, 1.09, 0], fov: 62, table: 0.3, wall: 0.0, clear: true, room: [-1.4, -0.2, 1.6, 2.2], center: [0, 1.2, 0.4], ext: 1.4 } };
 
 function poster(st, o, at, obj) {
   const p = st.part({ geo: g => g.box(PW, PH, 0.0015, 0, -PH / 2, 0, PAPER, { bev: 0 }), at, obj, min: 110, carry: { lift: 0.02 } });
@@ -28,7 +28,7 @@ export async function run(task, st) {
   const today = new Date();
   st.put(g => g.box(1.4, 0.75, 0.001, 0, -0.375, 0, surf('#5c7a4e', 0.9, 0), { bev: 0 }), [0, BY, -0.0262]); // the felt, lit like the posters so its colour reads in this close view
   board(st, 0.5, 0.07, 500, (x, w, h) => { x.fillStyle = DARK; x.fillRect(0, 0, w, h); fit(x, `행사 게시판 · 오늘은 ${md(today)}`, w / 2, h / 2, h * 0.5, 900, '#fff', w * 0.92); }, { at: [0, BY + 0.285, BZ + 0.003], rough: 0.5 });
-  st.put(g => wasteBin(g, -1), BIN); board(st, 0.26, 0.06, 360, (x, w, h) => { x.fillStyle = '#2f6fb5'; x.fillRect(0, 0, w, h); fit(x, '종이 재활용', w / 2, h / 2, h * 0.6, 900, '#fff', w * 0.9); }, { at: [BIN[0], 0.42, BIN[2] + 0.176], rot: [-0.05, 0, 0], rough: 0.5 });
+  st.put(g => wasteBin(g, -1), BIN); board(st, 0.26, 0.06, 360, (x, w, h) => { x.fillStyle = '#2f6fb5'; x.fillRect(0, 0, w, h); fit(x, '종이 재활용', w / 2, h / 2, h * 0.6, 900, '#fff', w * 0.9); }, { at: [BIN[0] - 0.06, 0.47, BIN[2] + 0.182], rot: [0, -0.32, 0], rough: 0.5 });
   const olds = shuffle([{ title: '그림책 읽어 주기', sub: '매주 토요일', until: md(day(12)), old: false, color: '#f0a830' }, { title: '가을 시 낭송회', sub: '어린이 열람실', until: md(day(-5)), old: true, color: '#c8553d' }, { title: '도서관 견학', sub: '단체 신청', until: md(day(30)), old: false, color: '#4f9a5a' }]);
   const gap = olds.findIndex(o => o.old); const pins = [];
   const pinAt = (x, y, k, parent) => { const m = st.view.mesh(draw(g => pushPin(g, k)), { parent, at: [x, y, 0.0015] }); pins.push(m); return m; };
