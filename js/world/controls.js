@@ -1,5 +1,7 @@
 // Keyboard + mouse (pointer lock or drag) + touch (on-screen move/turn buttons, drag to look).
 const SPEED = 2.6;      // m/s
+const RUN = 1.6;        // times as fast while running (Shift, the run button, or ▲ pressed twice)
+const TWICE = 350;      // ms between two presses of ▲ that count as one double press
 const TURN = 1.9;       // rad/s for the on-screen turn buttons
 const LOOK = 0.0025;    // rad per px
 const PITCH_MAX = 1.2;
@@ -11,6 +13,8 @@ export function createControls(canvas, camera, { pitchMax = PITCH_MAX } = {}) {
   const pad = new Set(); // on-screen buttons held: fwd, back, left, right
   let enabled = true;
   let jumpQueued = false;
+  let running = false; // the run button is on: stays on until it is pressed again
+  let dash = false; let lastFwd = -Infinity; // ▲ pressed twice: runs until the finger lets go
   let dragging = null;
 
   const onKey = (e, down) => {
@@ -48,12 +52,18 @@ export function createControls(canvas, camera, { pitchMax = PITCH_MAX } = {}) {
 
   // on-screen buttons: each button tracks its own finger, so move + turn work together
   const padButtons = [...document.querySelectorAll('#dpad [data-dir]')];
-  function syncPad() { padButtons.forEach(b => b.classList.toggle('held', pad.has(b.dataset.dir))); }
+  const runBtn = document.getElementById('btn-run');
+  function syncPad() {
+    if (!pad.has('fwd')) dash = false;
+    padButtons.forEach(b => b.classList.toggle('held', pad.has(b.dataset.dir)));
+    runBtn?.classList.toggle('held', running || dash); runBtn?.setAttribute('aria-pressed', String(running));
+  }
   const holders = new Map(); // pointerId -> dir
   const pDown = e => {
     if (!enabled) return;
     e.preventDefault();
     const dir = e.currentTarget.dataset.dir;
+    if (dir === 'fwd') { const now = performance.now(); if (now - lastFwd < TWICE) dash = true; lastFwd = now; }
     holders.set(e.pointerId, dir); pad.add(dir); syncPad();
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -69,6 +79,8 @@ export function createControls(canvas, camera, { pitchMax = PITCH_MAX } = {}) {
     b.addEventListener('pointercancel', pUp); b.addEventListener('lostpointercapture', pUp);
     b.addEventListener('contextmenu', noMenu);
   }
+  const rDown = e => { e.preventDefault(); if (!enabled) return; running = !running; syncPad(); };
+  runBtn?.addEventListener('pointerdown', rDown); runBtn?.addEventListener('contextmenu', noMenu); syncPad();
   const jumpBtn = document.getElementById('btn-jump');
   const jDown = e => { e.preventDefault(); if (enabled) jumpQueued = true; };
   jumpBtn?.addEventListener('pointerdown', jDown);
@@ -90,7 +102,7 @@ export function createControls(canvas, camera, { pitchMax = PITCH_MAX } = {}) {
       if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
       if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
       const len = Math.hypot(f, s); if (len > 1) { f /= len; s /= len; }
-      const sp = SPEED * (keys.has('ShiftLeft') ? 1.6 : 1) * dt;
+      const sp = SPEED * (keys.has('ShiftLeft') || running || dash ? RUN : 1) * dt;
       const yaw = camera.rotation.y;
       return {
         x: (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp,
@@ -106,7 +118,8 @@ export function createControls(canvas, camera, { pitchMax = PITCH_MAX } = {}) {
         b.removeEventListener('contextmenu', noMenu);
       }
       jumpBtn?.removeEventListener('pointerdown', jDown); jumpBtn?.removeEventListener('contextmenu', noMenu);
-      pad.clear(); syncPad();
+      runBtn?.removeEventListener('pointerdown', rDown); runBtn?.removeEventListener('contextmenu', noMenu);
+      running = false; pad.clear(); syncPad();
       if (document.pointerLockElement === canvas) document.exitPointerLock();
     },
   };
