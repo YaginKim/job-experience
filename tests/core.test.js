@@ -129,9 +129,9 @@ test('BGM: a place plays its picked tracks in order, unknown ones drop out', () 
   assert.deepEqual(bgmTracks(normalizeContent({}), 'select'), []); // content saved before BGM existed
 });
 
-test('BGM volume: 25% by default, full on the first screen, 3% while somebody speaks', () => {
-  assert.deepEqual(DEFAULT_VOLUME, { menu: 100, bgm: 25, env: 100 });
-  assert.equal(bgmGain('select'), 1); assert.equal(bgmGain('job'), 0.25); assert.equal(bgmGain('report'), 0.25);
+test('BGM volume: 5% everywhere by default, 1% while somebody speaks', () => {
+  assert.deepEqual(DEFAULT_VOLUME, { menu: 5, bgm: 5, env: 100 });
+  assert.equal(bgmGain('select'), 0.05); assert.equal(bgmGain('job'), 0.05); assert.equal(bgmGain('report'), 0.05);
   assert.equal(bgmGain('job', 25), 0.25);
   assert.equal(bgmGain('job', 50), 0.5);
   assert.equal(bgmGain('job', 100), 1);
@@ -139,17 +139,25 @@ test('BGM volume: 25% by default, full on the first screen, 3% while somebody sp
   assert.equal(bgmGain('report', 25), 0.25);
   assert.equal(bgmGain('report', 100), 1);
   assert.equal(bgmGain('report', 0), 0);
-  for (const v of [100, 50, 25, 10]) assert.ok(Math.abs(bgmGain('job', v) * speechDuck(bgmGain('job', v)) - 0.03) < 1e-9);
-  assert.equal(speechDuck(0.02), 1); // already quieter than that
+  for (const v of [100, 50, 25, 5]) assert.ok(Math.abs(bgmGain('job', v) * speechDuck(bgmGain('job', v)) - 0.01) < 1e-9);
+  assert.equal(speechDuck(0.01), 1); // already quieter than that
   assert.equal(speechDuck(0), 1);
 });
 
 test('모두 끄기 silences everything and keeps the sizes; moving a slider up brings the sound back', () => {
   const seen = []; onVolume((k, v) => seen.push([k, v]));
-  setMuted(true); assert.equal(isMuted(), true); assert.equal(bgmGain('select'), 0); assert.equal(bgmGain('job'), 0); assert.equal(getVolume('bgm'), 25);
+  setMuted(true); assert.equal(isMuted(), true); assert.equal(bgmGain('select'), 0); assert.equal(bgmGain('job'), 0); assert.equal(getVolume('bgm'), 5);
   assert.deepEqual(seen, [['menu', 0], ['bgm', 0], ['env', 0]]);
-  setVolume('menu', 40); assert.equal(isMuted(), false); assert.equal(bgmGain('select'), 0.4); assert.equal(bgmGain('job'), 0.25);
-  setVolume('menu', 100);
+  setVolume('menu', 40); assert.equal(isMuted(), false); assert.equal(bgmGain('select'), 0.4); assert.equal(bgmGain('job'), 0.05);
+  setVolume('menu', 5);
+});
+
+test('music sizes saved under the old louder defaults are forgotten once; the other choices and later sizes stay', async () => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage'); const read = async (saved, tag) => { Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => JSON.stringify(saved), setItem() {} } }); const m = await import(`../js/core/volume.js?${tag}`); return [m.getVolume('menu'), m.getVolume('bgm'), m.getVolume('env'), m.isMuted()]; };
+  try {
+    assert.deepEqual(await read({ menu: 100, bgm: 25, env: 60, muted: true, rev: 2 }, 'old'), [5, 5, 60, true]);
+    assert.deepEqual(await read({ menu: 30, bgm: 0, env: 80, muted: false, rev: 3 }, 'new'), [30, 0, 80, false]);
+  } finally { if (was) Object.defineProperty(globalThis, 'localStorage', was); else delete globalThis.localStorage; }
 });
 
 test('every shipped BGM file exists and every screen has music', async () => {

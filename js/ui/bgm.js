@@ -77,7 +77,7 @@ export function playBgm(place, tracks = [], key = place) {
   start(tracks[0], active ? SCENE_FADE : 0.4);
 }
 
-/** The music steps back to 3% while a line is on the screen (with or without a recording), and comes back afterwards. */
+/** The music steps back to 1% while a line is on the screen (with or without a recording), and comes back afterwards. */
 export function duckBgm(on) {
   talking = on; clearTimeout(duckTimer); if (!ac) return;
   if (on) ramp(duckNode.gain, speechDuck(bgmGain(scene.place)), 0.2); else duckTimer = setTimeout(() => ramp(duckNode.gain, 1, 0.6), 250); // the next line may follow at once

@@ -163,7 +163,10 @@ export function openStage({ title, sheet, steps, real = false }) {
   function allow(...names) { allowed = new Set(names); }
   svg.addEventListener('pointerdown', (e) => {
     const t = e.target.closest?.('[data-obj]'); if (!t) return;
-    if (!allowed.has(t.dataset.obj)) {
+    if (!allowed.has(t.dataset.obj)) {
+      // a thing that is not part of this step may lie over the one that is: let the press through to it
+      const under = document.elementsFromPoint(e.clientX, e.clientY).find(el => svg.contains(el) && allowed.has(el.closest('[data-obj]')?.dataset.obj));
+      if (under) { e.stopPropagation(); e.preventDefault(); under.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, button: e.button, buttons: e.buttons })); return; }
       e.stopPropagation(); e.preventDefault();
       wrong(`지금은 <em>${esc(items[current]?.textContent || '메모 순서')}</em> 차례예요`);
     }

@@ -7,7 +7,7 @@ import { T, blot, milkCarton, mop, mopBucket, ragCloth, trolley, wasteBin, wetSi
 import { stream } from './lib/cafe.js';
 import { HALF, card, draw, film, somebody } from './lib/meal.js';
 
-const PUD = [0.08, 0, 0.98]; const HOME = { at: [-1.18, 0, 0.62], rx: 0, ry: 0.5, rz: 0 }; const PLACE = { at: [0.78, 0, 1.2], rx: 0, ry: -0.35, rz: 0 }; const MOP = { at: [-0.78, 0.33, 1.0], rx: -0.06, ry: 0.3, rz: 0.06 }; const RAG = [-1.22, 0.52, 1.32]; const BIN = [1.42, 0, 0.72]; const MILK = [0.12, TABLE.h + 0.026, 0.27];
+const PUD = [0.08, 0, 0.98]; const HOME = { at: [-0.46, 0, 0.52], rx: 0, ry: 0.15, rz: 0 }; /* beside the bucket, clear of the mop in front */ const PLACE = { at: [0.78, 0, 1.2], rx: 0, ry: -0.35, rz: 0 }; const MOP = { at: [-0.78, 0.33, 1.0], rx: -0.06, ry: 0.3, rz: 0.06 }; const RAG = [-1.22, 0.52, 1.32]; const BIN = [1.42, 0, 0.72]; const MILK = [0.12, TABLE.h + 0.026, 0.27];
 export const setup = { icon: '🥛', sheet: '바닥 청소 순서', steps: STEPS, view: { eye: [0.1, 1.78, 2.75], look: [0.1, 0.62, 0.62], fov: 56, table: 0, wall: 0.45, clear: true, room: [-1.6, 0.6, 1.8, 2.9], center: [0.1, 0.3, 0.9], ext: 1.6, turn: true } };
 
 export async function run(task, st) {
