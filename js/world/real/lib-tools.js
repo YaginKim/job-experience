@@ -7,6 +7,7 @@ import { T } from './meal-tools.js';
 
 const { FABRIC, PRINT, GLOW, RUBBER } = MAT; const PI = Math.PI; const HALF = PI / 2;
 export const B = {
+  bookEnd: surf('#b9dc4e', 0.45), // lime, so it stands out from the dark green cart
   pages: surf('#efe8d6', 0.85), board: surf('#24302a', 0.5), red: surf('#d94a3a', 0.25, 0.25, GLOW), green: surf('#3aa05a', 0.3, 0.3, GLOW), yellow: surf('#e7b52f', 0.5), cork: surf('#b88c5c', 0.95, 0, FABRIC),
   pin: [surf('#d23b2c', 0.3), surf('#2f6fb5', 0.3), surf('#e7b52f', 0.3), surf('#3f9a52', 0.3)], steel: surf('#c4c8c6', 0.3, 1), wood: surf('#c99a62', 0.5, 0, MAT.VENEER), kraft: surf('#c8a273', 0.88, 0, MAT.CARTON),
   pen: surf('#2f6fb5', 0.3), lead: surf('#2a2a2a', 0.4), memo: surf('#fff3a8', 0.8), case: surf('#e46a8a', 0.6, 0, FABRIC), zip: surf('#e9e3d6', 0.4), grey: surf('#9aa19c', 0.5), rubber: surf('#1d1e1d', 0.85, 0, RUBBER),
@@ -30,7 +31,7 @@ export function libCard(g) { g.box(0.086, 0.0014, 0.054, 0, 0, 0, L.green, { bev
 /** Paper slip lying flat; the kit prints on it. */
 export function slip(g, w = 0.07, d = 0.11) { g.box(w, 0.0008, d, 0, 0, 0, L.paper, { bev: 0, max: 9 }); }
 /** L-shaped steel book end: its foot slides under the books (-X), the upright stands at x = 0. */
-export function bookEnd(g) { g.box(0.12, 0.002, 0.12, -0.06, 0, 0, B.steel, { bev: 0 }); g.box(0.002, 0.17, 0.12, 0, 0, 0, B.steel, { bev: 0 }); g.box(0.004, 0.17, 0.12, 0.003, 0, 0, L.green, { bev: 0.001 }); }
+export function bookEnd(g) { g.box(0.12, 0.002, 0.12, -0.06, 0, 0, B.steel, { bev: 0 }); g.box(0.002, 0.2, 0.12, 0, 0, 0, B.steel, { bev: 0 }); g.box(0.007, 0.2, 0.12, 0.0045, 0, 0, B.bookEnd, { bev: 0.001 }); }
 /** Yellow sticky-note pad and a pencil. */
 export function memoPad(g) { for (let i = 0; i < 6; i++) g.box(0.076, 0.0012, 0.076, 0, i * 0.0012, 0, B.memo, { bev: 0, max: 9 }); }
 export function pencil(g) { g.at(0, 0, 0, () => { g.cyl(0.0035, 0.15, 0, 0, 0, B.pen, { seg: 6 }); g.lathe([[0.0035, 0.15], [0.0012, 0.168], [0, 0.17]], 0, 0, 0, B.wood, { seg: 6 }); g.cyl(0.0036, 0.012, 0, -0.012, 0, surf('#f2a0b4', 0.7), { seg: 8 }); }, 0, 0, -HALF); }
