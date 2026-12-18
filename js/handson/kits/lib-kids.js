@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, shuffle, score } from './common.js';
 import { room, spineSvg, shelfSvg, cartSvg, BOOK_COLORS } from './library.js';
 
-const STEPS = ['기울어진 그림책 바로 세우기', '바닥에 떨어진 그림책 빈칸에 꽂기', '어린이 서가에 맞지 않는 책 찾기'];
+export const STEPS = ['기울어진 그림책 바로 세우기', '바닥에 떨어진 그림책 빈칸에 꽂기', '어린이 서가에 맞지 않는 책 찾기'];
 const TITLES = ['아기 곰의 소풍', '달님과 토끼', '비 오는 날', '꼬마 기차', '숲속 음악회', '양말 도둑', '하품하는 고래', '엄마 오리', '별 따는 아이', '빨간 우산', '눈사람 친구', '용감한 생쥐', '꿈꾸는 거북', '구름 놀이터', '감자 삼 형제', '부엉이 학교'];
 const X0 = 620;
 const Y0 = 250;

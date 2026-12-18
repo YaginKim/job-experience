@@ -5,7 +5,7 @@ import { OUT, shuffle, score } from './common.js';
 import { room, spineSvg, shelfSvg, cartSvg, callOf, BOOK_COLORS } from './library.js';
 
 const FALLBACK = ['411 재미있는 수학', '470 식물의 세계', '512 우리 몸의 비밀', '595 집에서 하는 과학 요리', '641 맛있는 요리책'];
-const STEPS = ['청구기호가 작은 책부터 왼쪽에 꽂기', '북엔드로 책이 쓰러지지 않게 받치기'];
+export const STEPS = ['청구기호가 작은 책부터 왼쪽에 꽂기', '북엔드로 책이 쓰러지지 않게 받치기'];
 const X0 = 560;
 const Y0 = 200;
 const ROW = 320;

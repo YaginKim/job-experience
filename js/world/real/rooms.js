@@ -2,8 +2,9 @@
 import * as workshop from './workshop.js';
 import * as cafe from './cafe.js';
 import * as meal from './meal.js';
+import * as lib from './lib.js';
 
-const ROOMS = { real: workshop, cafe, meal };
+const ROOMS = { real: workshop, cafe, meal, lib };
 export const isReal = look => Object.hasOwn(ROOMS, look || '');
 const of = place => ROOMS[place.look] || workshop;
 export const describe = (place, sizeOf) => of(place).describe(place, sizeOf);

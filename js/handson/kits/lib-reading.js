@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, shuffle, rub, score } from './common.js';
 import { room, cartSvg, BOOK_COLORS } from './library.js';
 
-const STEPS = ['두고 간 물건을 알맞은 곳에 놓기', '행주로 책상 얼룩 닦기', '의자를 책상 안으로 밀어 넣기'];
+export const STEPS = ['두고 간 물건을 알맞은 곳에 놓기', '행주로 책상 얼룩 닦기', '의자를 책상 안으로 밀어 넣기'];
 const TOP = 600;
 const TX0 = 640;
 const TX1 = 1300;

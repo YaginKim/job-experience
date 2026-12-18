@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, say, setMood, personSvg, shuffle, score } from './common.js';
 import { room } from './library.js';
 
-const STEPS = ['떠드는 학생들에게 조용히 다가가기', '학생들에게 말하기', '비어 있는 스터디룸 찾아 안내하기'];
+export const STEPS = ['떠드는 학생들에게 조용히 다가가기', '학생들에게 말하기', '비어 있는 스터디룸 찾아 안내하기'];
 const TOP = 640;
 const KIDS = [{ x: 650, shirt: '#f0a830' }, { x: 800, shirt: '#4f9a5a', long: true }, { x: 950, shirt: '#2f6aa5' }];
 const USERS = [{ x: 1110, shirt: '#b8457a', long: true }, { x: 1250, shirt: '#5f7080' }];

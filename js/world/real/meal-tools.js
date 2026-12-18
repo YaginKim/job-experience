@@ -121,6 +121,7 @@ export function mopBucket(g) { const w = 0.4; const d = 0.28; for (const a of [-
 export function wasteBin(g, kind = 1) {
   g.lathe([[0, 0], [0.15, 0], [0.155, 0.006], [0.18, 0.5], [0.19, 0.505], [0.186, 0.52], [0.176, 0.516], [0.15, 0.012], [0, 0.012]], 0, 0, 0, T.binGrey, { seg: 40 }); const bag = g.count; g.skin((u, v) => { const a = u * 2 * PI; const w = Math.min(1, v / 0.8); const R = (0.1735 - 0.022 * w + 0.0015 * Math.sin(a * 17) * w) * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.8) / 0.2) ** 2)); return [Math.sin(a) * R, 0.517 - v * 0.22, Math.cos(a) * R]; }, 60, 12, T.bag, { two: true });
   for (let i = bag; i < g.count; i++) { const k = 1 - 0.82 * Math.min(1, Math.floor((i - bag) % (61 * 13) / 61) / 10); for (let q = 0; q < 3; q++) g.c[i * 3 + q] *= k; } // deeper is darker
+  if (kind < 0) return; // a plain bin: the caller labels it (the library atlas has no bin labels)
   const n = 10; const m = msheet('bins', kind / 3, 0, (kind + 1) / 3, 1); const q = { c: [0.6, 0.58, 0.52], r: 0.4, m: 0, t: MAT.PRINT }; const b = g.count; for (let j = 0; j < 2; j++) for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * 1.1; const y = 0.2 + j * 0.2; const R = 0.1565 + y * 0.05; g.vert(Math.sin(a) * R, y, Math.cos(a) * R, Math.sin(a), 0, Math.cos(a), m[0] + (m[2] - m[0]) * i / n, j ? m[3] : m[1], q); } for (let i = 0; i < n; i++) g.idx.push(b + i, b + i + 1, b + n + 2 + i, b + i, b + n + 2 + i, b + n + 1 + i);
 }
 /** Plastic peg basket of the dishwasher. */

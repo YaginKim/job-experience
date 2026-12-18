@@ -1163,111 +1163,111 @@
       "hidden": false,
       "place": {
         "width": 14,
-        "depth": 10,
-        "floor": "#a7896b",
-        "wall": "#f1ece2",
+        "depth": 11,
+        "floor": "#d8bd98",
+        "wall": "#efe8d8",
         "floorStyle": "wood",
         "wallStyle": "wainscot",
-        "look": "",
+        "look": "lib",
         "spawn": {
-          "x": -3.5,
-          "z": 1,
-          "rot": 180
+          "x": 4.3,
+          "z": 4.3,
+          "rot": 48
         },
         "props": [
           {
             "id": "p_desk",
             "type": "loandesk",
-            "x": -3.5,
-            "z": 2.5,
-            "rot": 0,
+            "x": 2.6,
+            "z": 3.6,
+            "rot": 180,
             "label": "대출 데스크"
           },
           {
             "id": "p_return",
             "type": "returnbox",
-            "x": -6.4,
-            "z": 3.8,
-            "rot": 90,
+            "x": 6.68,
+            "z": 4.25,
+            "rot": 270,
             "label": "반납함"
           },
           {
             "id": "p_shelf1",
             "type": "bookshelf",
-            "x": -4.2,
-            "z": -4.75,
+            "x": 2.4,
+            "z": -3.3,
             "rot": 0,
             "label": "서가 (000~300)"
           },
           {
             "id": "p_shelf2",
             "type": "bookshelf",
-            "x": -1.6,
-            "z": -4.75,
+            "x": 2.4,
+            "z": -1.2,
             "rot": 0,
             "label": "서가 (400~600)"
           },
           {
             "id": "p_shelf3",
             "type": "bookshelf",
-            "x": 1,
-            "z": -4.75,
+            "x": 2.4,
+            "z": 0.9,
             "rot": 0,
             "label": "서가 (700~900)"
           },
           {
             "id": "p_shelf4",
             "type": "bookshelf",
-            "x": 6.75,
-            "z": -2.2,
-            "rot": -90,
+            "x": -5.2,
+            "z": 5.25,
+            "rot": 180,
             "label": "어린이 서가"
           },
           {
             "id": "p_cart",
             "type": "bookcart",
-            "x": -6.5,
-            "z": -0.5,
+            "x": 0.7,
+            "z": 2.6,
             "rot": 90,
             "label": "북트럭"
           },
           {
             "id": "p_read",
             "type": "readingtable",
-            "x": 2.5,
-            "z": 0.3,
+            "x": -1.5,
+            "z": 0.7,
             "rot": 0,
             "label": "열람 테이블"
           },
           {
             "id": "p_pc",
             "type": "computer",
-            "x": 6.65,
-            "z": 2.4,
-            "rot": -90,
+            "x": 0.4,
+            "z": 5.2,
+            "rot": 180,
             "label": "자료 검색 PC"
           },
           {
             "id": "p_board",
             "type": "whiteboard",
-            "x": 3,
-            "z": 4.95,
+            "x": -2.1,
+            "z": 5.45,
             "rot": 180,
             "label": "행사 게시판"
           },
           {
             "id": "p_plant",
             "type": "plant",
-            "x": 6.4,
-            "z": 4.4,
+            "x": 6.5,
+            "z": 2.3,
             "rot": 0,
             "label": "화분"
           },
           {
             "id": "p_door",
             "type": "door",
-            "x": -1,
-            "z": 4.95,
+            "x": 4.6,
+            "z": 5.45,
             "rot": 180,
             "label": "출입문"
           }

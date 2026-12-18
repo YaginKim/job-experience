@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, shuffle, score } from './common.js';
 import { room, coverSvg, cartSvg, scannerSvg, BOOK_COLORS } from './library.js';
 
-const STEPS = ['책을 스캐너에 대기 (삑!)', '책 상태를 살펴 북트럭 또는 수선함에 놓기', '반납함이 비었는지 확인하기'];
+export const STEPS = ['책을 스캐너에 대기 (삑!)', '책 상태를 살펴 북트럭 또는 수선함에 놓기', '반납함이 비었는지 확인하기'];
 const DESK = 620;
 const BOX = { x: 640, y: DESK };
 const SCAN = { x: 900, y: 606 };

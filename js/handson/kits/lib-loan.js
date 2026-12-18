@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, say, setMood, personSvg, score } from './common.js';
 import { room, scannerSvg } from './library.js';
 
-const STEPS = ['이용자 카드를 스캐너에 대기', '화면을 보고 학생에게 대답하기', '화면에서 알맞은 버튼 누르기', '예약 쪽지와 카드 돌려드리기'];
+export const STEPS = ['이용자 카드를 스캐너에 대기', '화면을 보고 학생에게 대답하기', '화면에서 알맞은 버튼 누르기', '예약 쪽지와 카드 돌려드리기'];
 const DESK = 620;
 const SCAN = { x: 820, y: 606 };
 const MON = { x: 820, y: 370 };

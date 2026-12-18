@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, say, setMood, personSvg, shuffle, score } from './common.js';
 import { room } from './library.js';
 
-const STEPS = ['어르신께 대답하기', '검색 PC에서 검색하기', '알맞은 책 고르기', '청구기호를 메모지에 적기', '메모를 어르신께 드리기'];
+export const STEPS = ['어르신께 대답하기', '검색 PC에서 검색하기', '알맞은 책 고르기', '청구기호를 메모지에 적기', '메모를 어르신께 드리기'];
 const DESK = 620;
 const MON = { x0: 580, y0: 140, w: 540, h: 340 };
 const MX = MON.x0 + MON.w / 2;

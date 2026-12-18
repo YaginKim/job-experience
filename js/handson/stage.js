@@ -409,6 +409,15 @@ const REAL = {
   'meal-serve': () => import('./real/meal-serve.js'),
   'meal-milk': () => import('./real/meal-milk.js'),
   'meal-dish': () => import('./real/meal-dish.js'),
+  'lib-return': () => import('./real/lib-return.js'),
+  'lib-loan': () => import('./real/lib-loan.js'),
+  'lib-shelve': () => import('./real/lib-shelve.js'),
+  'lib-cart': () => import('./real/lib-cart.js'),
+  'lib-search': () => import('./real/lib-search.js'),
+  'lib-reading': () => import('./real/lib-reading.js'),
+  'lib-noise': () => import('./real/lib-noise.js'),
+  'lib-poster': () => import('./real/lib-poster.js'),
+  'lib-kids': () => import('./real/lib-kids.js'),
 };
 export const hasRealKit = id => !!REAL[id];
 

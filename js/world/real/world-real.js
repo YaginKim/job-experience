@@ -12,6 +12,7 @@ import { drawCafeAtlas, loadArt } from './cafe-atlas.js';
 import { buildCampus } from './cafe-outside.js';
 import { drawMealAtlas } from './meal-atlas.js';
 import { buildYard } from './meal-outside.js';
+import { drawLibAtlas, loadLibArt } from './lib-atlas.js';
 import { loadLight } from './light-store.js';
 import { createSound } from './sound.js';
 import * as SH from './shaders.js';
@@ -27,7 +28,7 @@ const PREF = 'jobx.view';
 const prefs = () => { try { return { quality: 'auto', sway: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(PREF) || '{}') }; } catch { return { quality: 'auto', sway: true }; } };
 
 /** What only the browser needs for each room: its printed sheet and the view outside. */
-const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard } };
+const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt } };
 
 export function canRunReal() {
   try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; }
@@ -66,7 +67,7 @@ export function createRealWorld(container, job) {
     uShadowM: { value: new THREE.Matrix4() }, uShadow: { value: null }, uShadowPx: { value: new THREE.Vector2() }, uShadowRange: { value: 1 }, uNoise: { value: noise }, uAtlas: { value: atlas }, uEnv: { value: null }, uEnvLod: { value: 7 }, uGlass: { value: null }, uGlassOn: { value: 0 }, uGlassPos: { value: new THREE.Vector3(...(room.mirror || [0, 0, 0])) }, uEnvPos: { value: new THREE.Vector3(...(room.env || [0.2, 1.7, 1.2])) },
     uPR: { value: tiny3() }, uPG: { value: tiny3() }, uPB: { value: tiny3() }, uLM: { value: null }, uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 }, uReflLod: { value: 5 },
     uDyn: { value: new THREE.Vector4() }, uDynTopM: { value: new THREE.Matrix4() }, uDynSunM: { value: new THREE.Matrix4() }, uDynTop: { value: null }, uDynSun: { value: null },
-    uLines: { value: [0, 1, 2, 3].map(i => new THREE.Vector4(...(room.lines[i] || [0, 0, 0, 0]))) }, uAdapt: { value: null }, uKey: { value: 0.98 }, uPx: { value: 720 },
+    uLines: { value: [0, 1, 2, 3].map(i => new THREE.Vector4(...(room.lines[i] || [0, 0, 0, 0]))) }, uMural: { value: [0, 1, 2].map(i => new THREE.Vector4(...(room.mural?.[i] || [0, 0, 0, 0]))) }, uAdapt: { value: null }, uKey: { value: 0.98 }, uPx: { value: 720 },
   };
   const flatLight = () => { const v = new Uint32Array(3).fill(rgb9e5(0.16, 0.15, 0.13)); const t = new THREE.DataArrayTexture(v, 1, 1, 3); t.format = THREE.RGBFormat; t.type = THREE.UnsignedInt5999Type; t.needsUpdate = true; return t; };
   U.uLM.value = flatLight();

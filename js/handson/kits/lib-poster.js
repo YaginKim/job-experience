@@ -4,7 +4,7 @@ import { openStage, Piece, sfx, sleep, ease, clamp } from '../stage.js';
 import { OUT, shuffle, score } from './common.js';
 import { room } from './library.js';
 
-const STEPS = ['기간이 끝난 포스터 떼기', '새 포스터를 빈자리에 대기', '포스터 수평 맞추기', '네 귀퉁이에 압정 꽂기'];
+export const STEPS = ['기간이 끝난 포스터 떼기', '새 포스터를 빈자리에 대기', '포스터 수평 맞추기', '네 귀퉁이에 압정 꽂기'];
 const PW = 200;
 const PH = 270;
 const SLOTS = [770, 1030, 1290];
