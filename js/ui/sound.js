@@ -1,14 +1,20 @@
 // Sound sizes: the button on the first screens and the pause card show the same sliders.
 import { getVolume, setVolume, isMuted, setMuted } from '../core/volume.js';
 import { sfx } from '../handson/stage.js';
+import { nowPlaying, onTrack } from './bgm.js';
 
 const NAMES = { menu: ['첫 화면 음악'], bgm: ['업무 화면 음악'], env: ['환경음', '발소리·기계 소리·효과음'] };
 let serial = 0;
 
+/** "현재 재생중인 BGM🎵: 제목 - 만든 사람" */
+export const trackLine = t => (t ? `현재 재생중인 BGM🎵: ${t.name}${t.by ? ` - ${t.by}` : ''}` : '');
+const paintNow = () => { const s = trackLine(nowPlaying()); for (const p of document.querySelectorAll('.vol-now')) { p.textContent = s; p.hidden = !s; } };
+onTrack(paintNow); // the line changes by itself when the next track begins
+
 /** Fills box with a slider for each kind and the 모두 끄기 button. The number follows the finger. */
 export function renderSound(box, kinds, title = '소리 크기') {
   const id = `vol${++serial}`; let played = 0;
-  box.innerHTML = `<div class="vol-head"><h3>${title}</h3><button type="button" class="btn small vol-mute"></button></div>${kinds.map(k => `<div class="vol" data-k="${k}"><label for="${id}-${k}">${NAMES[k][0]}${NAMES[k][1] ? ` <small>${NAMES[k][1]}</small>` : ''}</label><output for="${id}-${k}"></output><input type="range" id="${id}-${k}" min="0" max="100" step="1" /></div>`).join('')}`;
+  box.innerHTML = `<div class="vol-head"><h3>${title}</h3><button type="button" class="btn small vol-mute"></button></div><p class="vol-now"></p>${kinds.map(k => `<div class="vol" data-k="${k}"><label for="${id}-${k}">${NAMES[k][0]}${NAMES[k][1] ? ` <small>${NAMES[k][1]}</small>` : ''}</label><output for="${id}-${k}"></output><input type="range" id="${id}-${k}" min="0" max="100" step="1" /></div>`).join('')}`;
   const mute = box.querySelector('.vol-mute'); const rows = [...box.querySelectorAll('.vol')];
   const show = () => {
     const off = isMuted(); mute.textContent = off ? '🔊 소리 켜기' : '🔇 모두 끄기'; mute.classList.toggle('primary', off); box.classList.toggle('muted', off);
@@ -20,7 +26,7 @@ export function renderSound(box, kinds, title = '소리 크기') {
     if (r.dataset.k === 'env' && performance.now() - played > 160) { played = performance.now(); sfx.tap(); } // so the new size can be heard
   });
   mute.addEventListener('click', () => { setMuted(!isMuted()); show(); });
-  show();
+  show(); paintNow();
 }
 
 const $ = id => document.getElementById(id);

@@ -160,6 +160,12 @@ test('music sizes saved under the old louder defaults are forgotten once; the ot
   } finally { if (was) Object.defineProperty(globalThis, 'localStorage', was); else delete globalThis.localStorage; }
 });
 
+test('the sound card names the music being played', async () => {
+  const { trackLine } = await import('../js/ui/sound.js');
+  assert.equal(trackLine({ name: 'Uijeongbu campanella freestyle', by: 'letsrwk' }), '현재 재생중인 BGM🎵: Uijeongbu campanella freestyle - letsrwk');
+  assert.equal(trackLine({ name: '새 음원', by: '' }), '현재 재생중인 BGM🎵: 새 음원'); assert.equal(trackLine(null), '');
+});
+
 test('every shipped BGM file exists and every screen has music', async () => {
   const { readFile } = await import('node:fs/promises'); const { existsSync } = await import('node:fs');
   const c = normalizeContent(JSON.parse(await readFile(new URL('../content/content.json', import.meta.url), 'utf8')));

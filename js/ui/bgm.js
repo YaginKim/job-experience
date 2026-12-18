@@ -15,6 +15,11 @@ let decks = []; let active = null;
 let scene = { key: '', place: 'select', list: [], errors: 0 };
 let unlocked = false;
 let talking = false; let duckTimer = 0;
+const watchers = new Set(); const changed = () => { for (const fn of watchers) fn(); };
+
+/** The track being played now ({ id, name, by }), or null. fn of onTrack is called whenever another one starts. */
+export const nowPlaying = () => active?.track || null;
+export const onTrack = fn => { watchers.add(fn); };
 
 function ramp(param, to, seconds) {
   const t = ac.currentTime; param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(to, t + Math.max(0.01, seconds));
@@ -54,7 +59,7 @@ function start(track, fade) {
   const old = active; const d = old ? other(old) : decks[0];
   clearTimeout(d.stopTimer); d.stopTimer = 0;
   if (d.track !== track || d.el.error) { d.track = track; d.el.src = track.src; } else d.el.currentTime = 0;
-  d.handed = false; active = d;
+  d.handed = false; active = d; changed();
   ramp(d.gain.gain, 1, fade); run(d);
   if (old) stop(old, fade);
 }
@@ -66,13 +71,13 @@ function stop(d, fade) {
 
 const run = d => { if (!document.hidden) d.el.play().catch(() => { /* waits for the first touch: see unlock */ }); };
 
-/** place: 'select' | 'report' | 'job' | '' (silence). key tells two workplaces apart. tracks: [{ id, src }] */
+/** place: 'select' | 'report' | 'job' | '' (silence). key tells two workplaces apart. tracks: [{ id, src, name, by }] */
 export function playBgm(place, tracks = [], key = place) {
   const sig = tracks.length ? `${key}|${tracks.map(t => t.src).join('|')}` : '';
-  if (sig === scene.key) return;
+  if (sig === scene.key) { scene.list.forEach((t, i) => Object.assign(t, tracks[i])); changed(); return; } // the same music goes on (its name may have been edited)
   scene = { key: sig, place: place || scene.place, list: tracks, errors: 0 };
   if (!open()) return;
-  if (!tracks.length) { if (active) { const d = active; active = null; stop(d, SCENE_FADE); } return; }
+  if (!tracks.length) { if (active) { const d = active; active = null; stop(d, SCENE_FADE); changed(); } return; }
   ramp(volumeNode.gain, bgmGain(scene.place), SCENE_FADE);
   start(tracks[0], active ? SCENE_FADE : 0.4);
 }

@@ -17,7 +17,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 export const app = { content: null, session: null };
 
-const bgm = (kind, content, place) => playBgm(kind, bgmTracks(content, place).map(t => ({ id: t.id, src: audioSrc(t.file) })).filter(t => t.src), kind === 'job' ? place.id : kind);
+const bgm = (kind, content, place) => playBgm(kind, bgmTracks(content, place).map(t => ({ id: t.id, name: t.name, by: t.by, src: audioSrc(t.file) })).filter(t => t.src), kind === 'job' ? place.id : kind);
 
 let soundCard = null;
 export function showScreen(name, content = app.content) {

@@ -41,7 +41,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px sol
 body.in-game .admin-btn, body.in-admin .admin-btn, body:not(.in-menu) .sound-btn, body:not(.in-menu) .sound-card { display: none; }
 .sound-btn { right: 118px; padding: 10px 15px; top: 11px; font-size: 15px; color: var(--ink); }
 .sound-card { position: fixed; top: 62px; right: 14px; z-index: 61; width: min(330px, calc(100vw - 28px)); padding: 16px 18px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); box-shadow: 0 4px 10px rgba(29, 36, 51, .1), 0 18px 44px rgba(29, 36, 51, .22); text-align: left; }
-.vol-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; } .vol-head h3 { margin: 0; } .muted .vol { opacity: .5; }
+.vol-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; } .vol-head h3 { margin: 0; } .muted .vol { opacity: .5; } .vol-now { margin: 2px 0 10px; font-size: 13px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; } .vol-now[hidden] { display: none; }
 
 /* ---------- 시작 화면 ---------- */
 #screen-start { overflow: hidden; background: linear-gradient(#8fcbf5 0%, #c4e6fb 46%, #fff1cf 82%); }
