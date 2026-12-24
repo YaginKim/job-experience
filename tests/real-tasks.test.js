@@ -12,6 +12,8 @@ import * as MT from '../js/world/real/meal-tools.js';
 import * as MP from '../js/world/real/meal-props.js';
 import * as LT from '../js/world/real/lib-tools.js';
 import * as LP from '../js/world/real/lib-props.js';
+import * as WP from '../js/world/real/wash-props.js';
+import * as WC from '../js/world/real/wash-car.js';
 import { josa } from '../js/handson/kits/common.js';
 import { isReal } from '../js/world/real/rooms.js';
 import { Geo } from '../js/world/real/geo.js';
@@ -25,7 +27,7 @@ test('작업장의 손 업무는 모두 사실적인 장면이 있다', () => {
 
 test('장면마다 순서표와 시점이 있고, 순서는 그림 화면과 같다', async () => {
   for (const f of readdirSync(new URL('../js/handson/real/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'stage3.js')) {
-    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib)-/.test(f) ? f : `fac-${f}`}`);
+    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash)-/.test(f) ? f : `fac-${f}`}`);
     assert.equal(typeof m.run, 'function', f); assert.ok(m.setup.sheet && m.setup.icon, f); assert.deepEqual(m.setup.steps, flat.STEPS, f);
     const { eye, look, fov } = m.setup.view; assert.ok([...eye, ...look, fov].every(Number.isFinite), f); const c = taskLens(m.setup.view).project(look); assert.ok(Math.abs(c.x - VW / 2) < 1 && Math.abs(c.y - VH / 2) < 1, f);
   }
@@ -53,6 +55,8 @@ test('업무에 쓰는 모형에 잘못된 좌표나 법선이 없다', () => {
   for (const o of [{ long: true }, { mask: null }]) all.push(['guest', g => CT.guest(g, o)]);
   for (const k of ['handScanner', 'slipPrinter', 'libCard', 'slip', 'bookEnd', 'memoPad', 'pencil', 'pencilCase', 'wrapper', 'lostBox', 'pushPin', 'spiritLevel', 'bubble', 'aBoard', 'noiseMeter', 'bookBin', 'repairBox', 'screenFrame', 'sitter']) all.push([k, LT[k]]);
   all.push(['bookBody', g => LT.bookBody(g, 0.03, 0.24, 0.17, LT.B.pages)], ['sitter long', g => LT.sitter(g, { long: true })], ['plain bin', g => MT.wasteBin(g, -1)], ['libCart', g => LP.cart(g, false)], ['fullCart', g => LP.cart(g)]);
+  for (const k of ['steamGun', 'steamer', 'gearrack', 'apron', 'boot', 'maskSet', 'goggles', 'rubberGlove', 'glovePair', 'matrack', 'bucket', 'towel', 'wiper', 'sprayer', 'washbench', 'detailBrush', 'carKey', 'keydesk', 'floorFan', 'vacuum', 'stool', 'hoseReel', 'cone', 'wheelStop', 'waterTank']) all.push([k, g => WP[k](g)]);
+  all.push(['carBody', g => WC.carBody(g)], ['openDoor', g => WC.openDoor(g)], ['wheel', WC.wheel], ['floorMat', g => WC.floorMat(g)], ...WC.carGlass().map((p, i) => [`carGlass ${i}`, g => g.add(p.geo)]));
   for (const [name, fn] of all) {
     assert.equal(typeof fn, 'function', name); const g = new Geo(); fn(g); assert.ok(g.idx.length > 0, name); assert.ok(g.p.every(Number.isFinite), name); assert.ok(g.idx.every(i => i >= 0 && i < g.p.length / 3), name);
     for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < 0.01, name);

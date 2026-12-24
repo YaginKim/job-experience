@@ -27,6 +27,10 @@ export const MAT = {
   GLAZE: 21,     // white wall tiles below, paint above
   ACOUSTIC: 22,  // ceiling tiles with fine holes in a light grid (has a lightmap)
   MIRROR: 23,    // looking glass: shows the room as seen from where it hangs
+  CAR: 24,       // everything on the outside of a car: paint, plastic, rubber, alloy; carries dirt and drops of water
+  EPOXY: 25,     // painted garage floor with white lines, concrete beyond it (has a lightmap)
+  GARAGE: 26,    // painted concrete wall with a green band, bare slab above (has a lightmap)
+  CONCRETE: 27,  // beams and columns
 };
 
 const lin = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

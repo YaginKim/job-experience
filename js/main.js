@@ -63,7 +63,7 @@ function toast(msg) {
 
 /** The realistic view when the workplace asks for it and the device can draw it; the simple one otherwise. */
 async function openWorld(box, job) {
-  if (['real', 'cafe', 'meal', 'lib'].includes(job.place.look)) {
+  if (['real', 'cafe', 'meal', 'lib', 'wash'].includes(job.place.look)) {
     try {
       const { createRealWorld, canRunReal } = await import('./world/real/world-real.js');
       if (canRunReal()) return createRealWorld(box, job);

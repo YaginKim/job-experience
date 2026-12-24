@@ -2752,6 +2752,458 @@
         "급식 한 끼를 위해 어떤 사람들이 어떤 일을 하는지 알게 되었나요? 가장 놀라웠던 점은?",
         "이 직업을 해 본다면 나의 어떤 강점을 살릴 수 있을까요?"
       ]
+    },
+    {
+      "id": "carwash",
+      "name": "스팀 세차장",
+      "emoji": "🚙",
+      "color": "#1f7f95",
+      "summary": "뜨거운 스팀으로 자동차를 반짝반짝! 겉 세차, 바퀴, 실내 청소부터 손님께 열쇠를 돌려드리기까지.",
+      "role": "스팀 세차원",
+      "dayStart": "09:00",
+      "dayEnd": "12:00",
+      "realMinutes": 8,
+      "hidden": false,
+      "place": {
+        "width": 16,
+        "depth": 13,
+        "floor": "#2f6a54",
+        "wall": "#c3c7c1",
+        "floorStyle": "concrete",
+        "wallStyle": "paint",
+        "look": "wash",
+        "spawn": {
+          "x": 2.9,
+          "z": 4.1,
+          "rot": 28
+        },
+        "props": [
+          {
+            "id": "p_car",
+            "type": "washcar",
+            "x": -0.6,
+            "z": -2.55,
+            "rot": 0,
+            "label": "세차할 자동차"
+          },
+          {
+            "id": "p_steamer",
+            "type": "steamer",
+            "x": -3.35,
+            "z": -3.6,
+            "rot": 0,
+            "label": "스팀 세차기"
+          },
+          {
+            "id": "p_gear",
+            "type": "gearrack",
+            "x": -6.35,
+            "z": -6.2,
+            "rot": 0,
+            "label": "보호 장비 걸이"
+          },
+          {
+            "id": "p_mat",
+            "type": "matrack",
+            "x": -7.55,
+            "z": -2.4,
+            "rot": 90,
+            "label": "발판 세척대"
+          },
+          {
+            "id": "p_bench",
+            "type": "washbench",
+            "x": 2.6,
+            "z": -2.2,
+            "rot": 270,
+            "label": "걸레·세제 작업대"
+          },
+          {
+            "id": "p_desk",
+            "type": "keydesk",
+            "x": 7.35,
+            "z": 3.4,
+            "rot": 270,
+            "label": "고객 접수대"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 7.95,
+            "z": 5.6,
+            "rot": 270,
+            "label": "직원 출입문"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "보호 장비 착용",
+          "desc": "스팀은 100도가 넘어요. 몸을 먼저 지켜요.",
+          "prop": "p_gear",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "안전 의식",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-gear"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "스팀 세차기 준비",
+          "desc": "물을 열고, 전원을 켜고, 압력을 확인해요.",
+          "prop": "p_steamer",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-steamer"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "겉면 스팀 세차",
+          "desc": "스팀은 위에서 아래로 뿌려요.",
+          "prop": "p_car",
+          "type": "handson",
+          "minutes": 20,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-steam"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "물기 닦고 물 왁스",
+          "desc": "물기를 닦고 왁스를 발라 광을 내요.",
+          "prop": "p_car",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-wax"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "바퀴 닦기",
+          "desc": "휠 틈새까지 빈틈없이 닦아요.",
+          "prop": "p_car",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "손재주",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-wheel"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "실내 청소",
+          "desc": "청소기로 먼지를 빨아들이고 틈새 먼지를 털어요.",
+          "prop": "p_car",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-inside"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "발판 세척",
+          "desc": "꺼낸 발판을 스팀으로 씻어 말려요.",
+          "prop": "p_mat",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-mat"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "차 안의 지갑 찾기",
+          "desc": "",
+          "prop": "p_car",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정직",
+          "appearAt": "10:40",
+          "deadline": "11:40",
+          "announce": "d_lost",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "의자 옆 틈에서 손님의 지갑을 찾았어요. 어떻게 할까요?",
+            "options": [
+              {
+                "text": "열어 보지 않고 바로 팀장님께 알린 뒤 보관함에 넣는다",
+                "correct": true,
+                "feedback": "맞아요! 손님 물건은 열어 보지 않고, 바로 알리고, 정해진 곳에 보관해요. 그래야 서로 믿을 수 있어요."
+              },
+              {
+                "text": "주인을 확인하려고 지갑 속을 살펴본다",
+                "correct": false,
+                "feedback": "손님의 물건은 함부로 열어 보지 않아요. 팀장님께 먼저 알려요."
+              },
+              {
+                "text": "내 주머니에 넣어 두었다가 나중에 드린다",
+                "correct": false,
+                "feedback": "좋은 뜻이어도 오해를 받을 수 있어요. 바로 알리고 보관함에 넣어요."
+              },
+              {
+                "text": "못 본 척하고 그대로 둔다",
+                "correct": false,
+                "feedback": "손님이 걱정하고 있어요. 찾았으면 바로 알려야 해요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-lost"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "마지막 점검과 차 전달",
+          "desc": "빠진 곳이 없는지 확인하고 손님께 열쇠를 드려요.",
+          "prop": "p_car",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "친절함",
+          "appearAt": "11:00",
+          "deadline": "",
+          "announce": "d_last",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "손님이 \"와, 새 차 같아요! 정말 고맙습니다.\" 하고 말해요.",
+            "options": [
+              {
+                "text": "\"감사합니다. 확인해 보시고 불편한 곳이 있으면 말씀해 주세요.\" 하고 두 손으로 열쇠를 드린다",
+                "correct": true,
+                "feedback": "밝게 인사하고, 손님이 확인할 수 있게 말씀드리면 더 믿음이 가요."
+              },
+              {
+                "text": "아무 말 없이 열쇠를 내려놓는다",
+                "correct": false,
+                "feedback": "짧은 인사 한마디가 손님을 기분 좋게 해요."
+              },
+              {
+                "text": "\"힘들어 죽는 줄 알았어요.\" 하고 말한다",
+                "correct": false,
+                "feedback": "힘들었어도 손님 앞에서는 밝게 인사해요."
+              },
+              {
+                "text": "\"다음엔 좀 깨끗이 타세요.\" 하고 말한다",
+                "correct": false,
+                "feedback": "손님이 기분 나쁠 수 있는 말은 하지 않아요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wash-check"
+          }
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d_i1",
+          "speaker": "세차 팀장님",
+          "text": "어서 와요! 오늘 함께 일할 스팀 세차원이군요. 여기는 지하 주차장에 있는 스팀 세차장이에요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "세차 팀장님",
+          "text": "스팀 세차는 100도가 넘는 스팀으로 때를 녹여 닦는 일이에요. 물을 아주 조금만 써서 환경에도 좋아요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "세차 팀장님",
+          "text": "스팀은 아주 뜨거우니 보호 장비부터 입어요. 할 일은 오른쪽 위 메모에 순서대로 있어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_lost",
+          "speaker": "세차 팀장님",
+          "text": "손님이 전화하셨어요. 차 안에 지갑을 두고 내리신 것 같대요. 운전석 쪽을 한번 찾아봐 줄래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_last",
+          "speaker": "세차 팀장님",
+          "text": "손님이 곧 차를 찾으러 오세요. 드리기 전에 빠진 곳이 없는지 꼼꼼히 확인해 주세요!",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "세차 팀장님",
+          "text": "수고했어요! 차가 새것처럼 반짝여요. 순서를 기억하고 끝까지 해낸 덕분이에요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "세차 팀장님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
+      ],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "messssss"
+      ],
+      "competencies": [
+        "체력",
+        "꼼꼼함",
+        "손재주",
+        "안전 의식",
+        "정직"
+      ],
+      "info": {
+        "does": "스팀과 에어를 써서 자동차의 겉과 안을 깨끗하게 닦아요. 때를 녹이고, 물기를 닦고, 왁스로 광을 내고, 시트와 발판까지 청소해요.",
+        "path": "특별한 자격증 없이 시작할 수 있고, 일하면서 순서와 도구 쓰는 법을 배워요. 직업훈련기관의 세차 과정을 듣고 현장 실습을 하면 도움이 돼요. 경험이 쌓이면 자동차 광택과 실내 복원 일도 할 수 있어요.",
+        "related": "손세차원, 자동차 광택원, 실내 세차 전문가, 렌터카 차량 관리원"
+      },
+      "reflection": [
+        "서서 일하거나 몸을 움직여야 하는 일이 많았어요. 나에게 잘 맞는 부분과 힘든 부분은 무엇이었나요?",
+        "세차 순서를 기억하기 위해 나만의 방법을 만든다면 어떤 방법이 좋을까요?"
+      ]
     }
   ]
 }

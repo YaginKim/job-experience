@@ -57,6 +57,18 @@ vec3 bump(vec3 n, vec3 p, float h, float k) { // normal from any height value, v
   vec3 sx = dFdx(p), sy = dFdy(p); vec3 r1 = cross(sy, n), r2 = cross(n, sx); float d = dot(sx, r1); vec3 g = sign(d) * (dFdx(h) * r1 + dFdy(h) * r2);
   float fade = 1.0 / (1.0 + 60.0 * length(sx + sy)); return normalize(abs(d) * n - g * k * fade + n * 1e-9);
 }
+// ---- the car that is being washed: a picture of dirt (r), water (g) and wax (b) is wrapped round it; see car-skin.js
+uniform sampler2D uCarTex; uniform vec4 uCarAt, uCarHi; // where it stands (x, z, cos, sin); a band of heights to be done next (from, to, strength)
+vec3 carTurn(vec3 d) { return vec3(d.x * uCarAt.z - d.z * uCarAt.w, d.y, d.x * uCarAt.w + d.z * uCarAt.z); }
+vec4 carSkin(vec3 p, vec3 n) {
+  vec3 l = carTurn(p - vec3(uCarAt.x, 0.0, uCarAt.y)), m = carTurn(n); if (dot(uCarAt.zw, uCarAt.zw) < 0.5 || abs(l.x) > 1.13 || abs(l.z) > 2.2 || l.y > 1.62) return vec4(0.0);
+  vec2 a = vec2(l.z / 4.5 + 0.5, (clamp(l.x / 2.3 + 0.5, 0.01, 0.99)) * 0.25); float y = clamp(l.y / 1.6, 0.01, 0.99); vec2 b = abs(m.x) > abs(m.z) * 0.9 ? vec2(l.z / 4.5 + 0.5, (y + (m.x > 0.0 ? 1.0 : 2.0)) * 0.25) : vec2((l.x / 2.3 + 0.5) * 0.5 + (m.z > 0.0 ? 0.0 : 0.5), (y + 3.0) * 0.25);
+  vec4 k = mix(textureLod(uCarTex, b, 0.0), textureLod(uCarTex, a, 0.0), smoothstep(0.50, 0.72, m.y)); k.a = l.y; return k;
+}
+float carDirt(float d, float pat) { return d * smoothstep(0.0, 1.0, 0.30 + d * 1.15 - (1.0 - pat) * 0.95); }
+vec3 dirtCol(float a) { return mix(vec3(0.200, 0.170, 0.128), vec3(0.340, 0.305, 0.245), a); }
+/** Height of beads of water: round drops of two sizes, amt = how many. */
+float beads(vec2 q, float amt) { float h = 0.0; float px = length(fwidth(q)); for (int i = 0; i < 2; i++) { float s = i == 0 ? 0.0165 : 0.0072; float near1 = 1.0 - smoothstep(s * 0.10, s * 0.34, px); if (near1 <= 0.0) continue; /* too small to see one by one */ vec2 c = q / s + float(i) * 17.3; vec2 id = floor(c); vec3 r = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453); float R = 0.14 + 0.27 * r.z; float d = length(fract(c) - 0.5 - (r.xy - 0.5) * 0.34); if (r.z * 0.55 + r.x * 0.45 < amt * 0.82) h = max(h, sqrt(max(0.0, R * R - d * d)) * s * 0.75 * near1); } return h; }
 vec3 skyCol(vec3 d) {
   float s = max(dot(d, uSunDir), 0.0); float t = pow(min(1.0, max(d.y, 0.0) * 1.7), 0.6); vec3 c = mix(uSkyH, uSkyZ, t) + (pow(s, 6.0) * 1.5 + pow(s, 64.0) * 5.0) * vec3(1.0, 0.72, 0.4);
   return c;
@@ -95,7 +107,7 @@ uniform vec4 uLines[4]; uniform vec4 uMural[3];
 ${COMMON}
 void main() {
   vec3 p = vP, n = normalize(vN), v = normalize(uEye - p); float nvd = dot(n, v);
-  vec3 alb = vCol; float rough = vMat.y, metal = vMat.z, ao = vAo; int t = int(vMat.x + 0.5); bool rug = false; vec3 glow = vec3(0.0); float f0 = 0.04;
+  vec3 alb = vCol; float rough = vMat.y, metal = vMat.z, ao = vAo; int t = int(vMat.x + 0.5); bool rug = false; vec3 glow = vec3(0.0); float f0 = 0.04; float flake = 0.0, coat = 0.0;
 #ifdef MOVING
   vec3 lp = vLP, ln = normalize(vLN); // grain and wear stay on a thing when it moves
 #else
@@ -123,6 +135,15 @@ void main() {
     vec2 c = q / vec2(0.05, 0.15); vec2 id = floor(c), g = abs(fract(c) - 0.5) * vec2(0.05, 0.15); float d = min(0.025 - g.x, 0.075 - g.y); float fw = fwidth(d) + 1e-5; float gr = 1.0 - smoothstep(0.0011, 0.0011 + fw, d); vec3 k = texture2D(uNoise, id * vec2(0.137, 0.271)).rgb; alb *= 0.90 + 0.14 * k.g; alb = mix(alb, vec3(0.50, 0.46, 0.39), gr * clamp(0.0022 / fw, 0.0, 1.0)); rough = mix(0.10 + 0.12 * k.r, 0.9, gr); n = bump(n, p, smoothstep(0.0, 0.005, d) * 0.0012 + n2.g * 0.0009 + k.b * 0.0, 1.0);
   } else if (t == 15) { float w = sin(vUv.x * 900.0) * exp(-dist * 1.1); alb *= 0.80 + 0.22 * n3.r + 0.18 * n2.g + 0.16 * w; f0 = 0.02; n = bump(n, p, w * 0.0006 + n2.g * 0.002, 1.0); rough = 0.95; }
   else if (t == 16) { float w = sin(vUv.x * 2600.0) * sin(vUv.y * 2600.0) * exp(-dist * 2.0); alb *= 0.92 + 0.1 * w; f0 = 0.02; float th = abs(dot(normalize(vN), uSunDir)); glow = alb * uSunE / PI * (0.10 + 0.34 * th) * vec3(1.0, 0.94, 0.84); }
+  else if (t == 24) { // the outside of a car
+    vec4 k = carSkin(p, n); float pat = n1.g * 0.30 + n2.g * 0.38 + n3.r * 0.32; float m = carDirt(k.r, pat); coat = rough < 0.14 ? 1.0 : 0.0;
+    if (coat > 0.5 && metal > 0.05 && metal < 0.5) { flake = metal * 2.0; metal = 0.0; alb *= 0.86 + 0.14 * n3.r * exp(-dist); } else if (rough > 0.5) { alb *= 0.86 + 0.28 * n3.r; n = bump(n, p, n3.r * 0.00035, 1.0); rough = mix(rough, 0.26, k.b); alb *= 1.0 - 0.45 * k.b; } /* polish on rubber: darker and glossy */
+    if (coat > 0.5) n = bump(n, p, n2.r * 0.00004 + n1.g * 0.0002, 1.0); float wx = k.b * (0.45 + 0.55 * n2.g) * coat; alb = mix(alb, vec3(0.62), wx * 0.10); rough = max(rough, wx * 0.34);
+    float w = k.g * (1.0 - 0.6 * m); if (w > 0.02) { float h = beads(q, w) * exp(-dist * 0.12); n = bump(n, p, h * (coat > 0.5 ? 1.0 : 0.5) + texture2D(uNoise, q * vec2(3.0, 0.8)).g * 0.0007 * w, 1.0); alb *= 1.0 - 0.10 * w; if (coat > 0.5) rough = mix(rough, 0.24, w * smoothstep(0.0012, 0.005, length(fwidth(q)))); if (coat < 0.5) { rough = mix(rough, 0.25, w * 0.7); alb *= 1.0 - 0.25 * w; } }
+    alb = mix(alb, dirtCol(n2.b), m * 0.94); rough = mix(rough, 0.92, m); coat *= 1.0 - m; flake *= 1.0 - m; metal *= 1.0 - m; f0 = mix(0.045, 0.02, m);
+    if (uCarHi.z > 0.0) { float in1 = smoothstep(uCarHi.x - 0.03, uCarHi.x + 0.03, k.a) * smoothstep(uCarHi.y + 0.03, uCarHi.y - 0.03, k.a); glow += vec3(0.02, 0.34, 0.52) * in1 * m * uCarHi.z * (0.35 + 0.35 * sin(uTime * 3.4)); }
+  }
+  else if (t == 27) { float a = texture2D(uNoise, q * 0.23 + 0.3).b, b = n1.g; alb *= 0.95 + 0.06 * a + 0.02 * b + 0.05 * (n3.r - 0.5); float pit = smoothstep(0.82, 0.92, n2.r * 0.6 + n3.g * 0.4); alb *= 1.0 - 0.10 * pit; rough = 0.86; n = bump(n, p, n3.r * 0.0003 - pit * 0.0006, 1.0); }
   else if (t == 17) { float b = n3.r * 0.6 + n2.r * 0.4; alb *= 0.62 + 0.75 * b; n = bump(n, p, n3.r * 0.0018 + texture2D(uNoise, q * 19.0).r * 0.0009, 1.0); rough = clamp(rough + 0.1 * b, 0.0, 1.0); }
   else if (t == 18) { // oiled wood: long grain, faint pores, an even sheen
     vec2 g = vUv + lp.zx * 0.31; float a = texture2D(uNoise, vec2(g.x * 0.5, g.y * 7.0) + n1.gb * 0.10).g, b = texture2D(uNoise, vec2(g.x * 1.6, g.y * 38.0) + n1.g * 0.05).r, c = texture2D(uNoise, vec2(g.x * 0.21, g.y * 1.7)).b; alb *= 0.60 + 0.42 * a + 0.22 * b + 0.22 * c; alb = mix(alb, alb * 0.55, smoothstep(0.62, 0.85, b) * 0.22); rough = clamp(rough + (b - 0.5) * 0.16 + (n2.g - 0.5) * 0.10 + n2.a * 0.12, 0.08, 1.0); n = bump(n, p, b * 0.00022 + n1.g * 0.0006, 1.0);
@@ -142,6 +163,18 @@ void main() {
     float bd = abs(q.y - L.w); if (L.z > L.x) { float f1 = fwidth(q.y) + 1e-5; float s1 = 1.0 - smoothstep(0.02, 0.02 + f1, bd); alb = mix(alb, vec3(0.42, 0.44, 0.45), s1); }
   } else if (t == 22) { // ceiling: 60 cm tiles, fine holes, a slim white grid between them
     vec2 c = p.xz / 0.6; vec2 id = floor(c), g = (0.5 - abs(fract(c) - 0.5)) * 0.6; vec2 fw = fwidth(p.xz) + 1e-5; float bar = max((1.0 - smoothstep(0.010, 0.010 + fw.x, g.x)), (1.0 - smoothstep(0.010, 0.010 + fw.y, g.y))); float ed = max((1.0 - smoothstep(0.0125, 0.0125 + fw.x, g.x)) * min(1.0, 0.004 / fw.x), (1.0 - smoothstep(0.0125, 0.0125 + fw.y, g.y)) * min(1.0, 0.004 / fw.y)); vec4 k = texture2D(uNoise, id * vec2(0.137, 0.271)); vec2 h = fract(p.xz / 0.02) - 0.5; float f2 = max(fw.x, fw.y); float ho = (1.0 - smoothstep(0.0030, 0.0030 + f2, length(h) * 0.02)) * clamp(0.0055 / f2, 0.0, 1.0); alb *= 0.93 + 0.06 * k.g + 0.03 * n2.g; alb *= 1.0 - 0.55 * ho * (1.0 - bar); alb = mix(alb, alb * 0.62, ed * (1.0 - bar)); rough = 0.9; n = bump(n, p, bar * 0.0012 + n3.r * 0.00008, 1.0);
+  }
+  else if (t == 25) { // garage floor, freshly painted: even green epoxy, smooth grey in the lane, white lines, a wet shine where the work is done
+    vec4 G = uLines[0]; vec2 gc = (G.xy + G.zw) * 0.5, gh = (G.zw - G.xy) * 0.5; vec2 gd = abs(q - gc) - gh; float fw = fwidth(q.x) + fwidth(q.y); float grn = 1.0 - smoothstep(-0.002, 0.002 + fw, max(gd.x, gd.y));
+    vec3 con = vec3(0.330, 0.335, 0.325) * (0.985 + 0.03 * n3.r); vec3 pnt = alb * (0.985 + 0.03 * n3.r); float on = 0.0;
+    for (int i = 1; i < 3; i++) { vec4 L = uLines[i]; if (L.z <= L.x) continue; vec2 c = (L.xy + L.zw) * 0.5, h = (L.zw - L.xy) * 0.5; vec2 d2 = abs(q - c) - h; float d = abs(length(max(d2, 0.0)) + min(max(d2.x, d2.y), 0.0)); on = max(on, 1.0 - smoothstep(0.05, 0.05 + fw * 0.6, d)); }
+    alb = mix(mix(con, pnt, grn), vec3(0.66, 0.67, 0.64), on); vec4 P = uLines[3]; float wet = smoothstep(1.15, 0.55, length((q - P.xy) / max(P.zw, vec2(0.01)))) * grn;
+    rough = mix(0.34, 0.20, grn) + 0.03 * (n2.g - 0.5); rough = mix(rough, 0.085, wet); alb *= 1.0 - 0.10 * wet; n = bump(n, p, n1.b * 0.0003 + n3.r * 0.00004 + on * 0.0004, 1.0);
+  } else if (t == 26) { // painted concrete with a green band at hip height; overhead the bare slab
+    if (uFlatN.y < -0.5) { alb *= 0.96 + 0.05 * texture2D(uNoise, p.xz * 0.05 + 0.2).b + 0.05 * (n3.r - 0.5); rough = 0.93; n = bump(n, p, n3.r * 0.0004, 1.0); }
+    else { vec2 w = abs(uFlatN.x) > 0.5 ? p.zy : p.xy; float f1 = fwidth(w.x) + fwidth(w.y) + 1e-5; vec3 up = alb, lo = vec3(0.420, 0.460, 0.435), bn = vec3(0.050, 0.225, 0.150); float e1 = smoothstep(1.13 - f1, 1.13 + f1, p.y), e2 = smoothstep(1.27 - f1, 1.27 + f1, p.y); alb = mix(mix(lo, bn, e1), up, e2); alb *= 0.985 + 0.03 * texture2D(uNoise, w * 0.09 + 0.3).b;
+      vec2 c = vec2(w.x / 1.2, (p.y - 1.27) / 0.92); vec2 g = (0.5 - abs(fract(c) - 0.5)) * vec2(1.2, 0.92); float jx = (1.0 - smoothstep(0.0022, 0.0022 + f1, g.x)) * min(1.0, 0.006 / f1) * step(1.28, p.y), jy = (1.0 - smoothstep(0.0022, 0.0022 + f1, g.y)) * min(1.0, 0.006 / f1) * step(1.29, p.y); float jn = max(jx, jy); alb *= 1.0 - 0.22 * jn; vec2 tq = abs(fract(c) - 0.5) * vec2(1.2, 0.92) - vec2(0.38, 0.26); float ti = 1.0 - smoothstep(0.012, 0.012 + f1, length(tq)); alb *= 1.0 - 0.18 * ti * step(1.29, p.y);
+      alb *= 1.0 - 0.14 * smoothstep(0.16, 0.0, p.y); rough = mix(0.45, 0.72, e2); n = bump(n, p, n2.r * 0.0003 + n3.r * 0.00010 - jn * 0.0016, 1.0); }
   }
   else if (t == 9) { // ivory panel: joints with screws, scuffs where trolleys pass
     float u = abs(uFlatN.x) > 0.5 ? p.z + uRoom.z * 0.5 : p.x + uRoom.x * 0.5; float j = abs(fract(u) - 0.5) - 0.5; float fw = fwidth(u); float seam = 1.0 - smoothstep(0.0025, 0.0025 + max(fw, 0.0008), abs(j)); alb *= 1.0 - 0.55 * seam * clamp(0.004 / max(fw, 0.0005), 0.0, 1.0);
@@ -178,16 +211,16 @@ void main() {
   if (t == 19) metal *= 0.64; // brushed steel scatters part of the light like a pale matt surface
   vec3 sun = uSunE / PI * vis; vec3 F0 = mix(vec3(f0), alb, metal); vec3 dif = alb * (1.0 - metal);
   vec3 col = dif * (E + sun * snl) + ggx(n, v, uSunDir, rough, F0) * uSunE * vis * (t == 5 ? 0.0 : 1.0);
-  float nv = clamp(dot(n, v), 0.0, 1.0); vec2 br = envBRDF(rough, nv); vec3 r = reflect(-v, n); vec3 spec;
+  float nv = clamp(dot(n, v), 0.0, 1.0); vec2 br = envBRDF(rough, nv); vec3 r = reflect(-v, n); vec3 spec; if (dot(uCarAt.zw, uCarAt.zw) > 0.5 && coat < 0.5 && t != 23) r = reflect(-v, normalize(normalize(vN) * 14.0 + n)); /* bright tubes glitter in every tiny bump: keep the shine calm */
   float lum = dot(E, vec3(0.333));
 #ifdef LIGHTMAP
-  if ((t == 11 || t == 20 || (t == 13 && !rug)) && uReflOn > 0.5) { // what the floor mirrors, blurred by its roughness
+  if ((t == 11 || t == 20 || t == 25 || (t == 13 && !rug)) && uReflOn > 0.5) { // what the floor mirrors, blurred by its roughness
     vec4 c = uReflM * vec4(p.x, 0.0, p.z, 1.0); vec2 uv = c.xy / c.w; vec2 o = (n.xz) * vec2(0.10, 0.22) / (0.35 + dist * 0.12); float bl = rough * rough * 0.30 / (0.6 + 0.10 * dist); float a = ign(gl_FragCoord.xy) * 6.2831; vec3 s = vec3(0.0); float lod = clamp(log2(1.0 + bl * 420.0), 0.0, uReflLod);
     for (int i = 0; i < REFL; i++) { vec2 k = vogel(i, REFL, a) * bl * vec2(0.45, 1.5); s += textureLod(uRefl, clamp(uv + o + k, 0.002, 0.998), lod).rgb; } spec = s / float(REFL);
   } else
 #endif
-  { spec = envSample(p, r, rough); float el = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); spec *= clamp(lum * 1.3 / max(el, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); if (t == 19) spec = mix(spec, probeE(p + r * 0.4, r) * ao, 0.3); if (t == 23 && uGlassOn > 0.5) spec = glassSample(p, r); }
-  col += spec * (F0 * br.x + br.y) + glow;
+  { spec = envSample(p, r, coat > 0.5 ? rough * rough * 1.5 : rough); float el = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); spec *= clamp(lum * 1.3 / max(el, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); if (t == 19) spec = mix(spec, probeE(p + r * 0.4, r) * ao, 0.3); if (t == 23 && uGlassOn > 0.5) spec = glassSample(p, r); }
+  col += spec * (F0 * br.x + br.y) + glow; if (flake > 0.0) { vec3 fl = envSample(p, r, 0.34); float fe = dot(textureLod(uEnv, n, uEnvLod).rgb, vec3(0.333)); fl *= clamp(lum * 1.3 / max(fe, 1e-3), 0.25, 1.6) * mix(1.0, ao * ao, 0.8); col += fl * alb * flake * (0.75 + 0.6 * n3.g * exp(-dist * 0.9)) * (0.55 + 0.45 * nv); }
 #ifdef MOVING
   gl_FragColor = vec4(min(col, vec3(40.0)), uAlpha);
 #else
@@ -226,7 +259,16 @@ void main() { vec3 p = vec3(clamp(vP.x, -uRoom.x * 0.5, uRoom.x * 0.5), 0.3, cla
 export const GLASS_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
 ${COMMON}
 void main() { vec3 n = normalize(vN), v = normalize(uEye - vP); if (dot(n, v) < 0.0) n = -n; float f = 0.04 + 0.96 * pow(1.0 - abs(dot(n, v)), 5.0); vec2 q = vP.zy + vP.xy; float dirt = smoothstep(0.45, 0.95, texture2D(uNoise, q * 0.8).g * 0.5 + texture2D(uNoise, q * 3.0).b * 0.5) * 0.6 + texture2D(uNoise, q * vec2(4.0, 0.6)).a * 0.4; dirt *= step(min(uRoom.x * 0.5 - abs(vP.x), uRoom.z * 0.5 - abs(vP.z)), 0.35); float fw = pow(max(dot(-v, uSunDir), 0.0), 6.0);
-  vec3 c = envSample(vP, reflect(-v, n), 0.02) * f * 1.6 + uSunE * dirt * (0.005 + 0.025 * fw); gl_FragColor = vec4(c, clamp(f + dirt * 0.10 + 0.05, 0.0, 1.0)); }`;
+  vec3 c = envSample(vP, reflect(-v, n), 0.02) * f * 1.6 + uSunE * dirt * (0.005 + 0.025 * fw); if (vCol.x > 0.0) { // car windows: tinted, with whatever lies on them
+    vec3 m0 = normalize(vN); vec4 k = carSkin(vP, m0); vec2 s = abs(m0.y) > 0.6 ? vP.xz : (abs(m0.x) > abs(m0.z) ? vP.zy : vP.xy); float pat = texture2D(uNoise, s * 0.37 + 0.13).g * 0.30 + texture2D(uNoise, s * 1.9).g * 0.38 + texture2D(uNoise, s * 7.3).r * 0.32; float m = carDirt(k.r, pat); float ds = length(uEye - vP); if (k.g > 0.02) n = bump(n, vP, beads(s, k.g * (1.0 - m)) * exp(-ds * 0.12), 1.0); f = 0.045 + 0.955 * pow(1.0 - abs(dot(n, v)), 5.0); vec3 E = probeE(vP + n * 0.12, n); vec3 rf = envSample(vP, reflect(-v, n), 0.0009) * f; c = rf * 1.15 * (1.0 - m) + dirtCol(texture2D(uNoise, s * 1.9).b) * E * m * 0.9 + vec3(0.62) * E * k.b * 0.05;
+    if (uCarHi.z > 0.0) { float in1 = smoothstep(uCarHi.x - 0.03, uCarHi.x + 0.03, k.a) * smoothstep(uCarHi.y + 0.03, uCarHi.y - 0.03, k.a); c += vec3(0.02, 0.34, 0.52) * in1 * m * uCarHi.z * (0.35 + 0.35 * sin(uTime * 3.4)); }
+    gl_FragColor = vec4(c, clamp(max(f + vCol.x, m * 0.94), 0.0, 1.0)); return; }
+  gl_FragColor = vec4(c, clamp(f + dirt * 0.10 + 0.05, 0.0, 1.0)); }`;
+/** Clouds of steam: soft patches that face the viewer, torn by noise and lit by the light of the room around them. */
+export const STEAM_VERT = /* glsl */`attribute vec4 aAt, aHow; varying vec2 vQ; varying vec4 vHow; varying vec3 vW; void main() { vec4 m = viewMatrix * vec4(aAt.xyz, 1.0); float c = cos(aHow.y), s = sin(aHow.y); vQ = position.xy; vHow = aHow; vW = aAt.xyz; m.xy += mat2(c, s, -s, c) * position.xy * aAt.w; vHow.x *= smoothstep(0.10, 0.55, -m.z - aAt.w * 0.25); gl_Position = projectionMatrix * m; }`;
+export const STEAM_FRAG = /* glsl */`varying vec2 vQ; varying vec4 vHow; varying vec3 vW;
+${COMMON}
+void main() { float d = dot(vQ, vQ) * 4.0; if (d > 1.0) discard; float a = texture2D(uNoise, vQ * 0.32 + vHow.zw).g, b = texture2D(uNoise, vQ * 0.85 + vHow.wz * 1.7).r; float k = pow(1.0 - d, 1.4) * smoothstep(0.22, 0.85, a * 0.68 + b * 0.32 + (1.0 - d) * 0.25) * vHow.x; vec3 up = vec3(0.0, 1.0, 0.0); vec3 E = probeE(vW, up) * 0.62 + probeE(vW, -up) * 0.38; gl_FragColor = vec4(E * vec3(0.96, 0.98, 1.0) * k, k); }`;
 export const DUST_VERT = /* glsl */`attribute float aSeed; varying float vA; uniform float uPx;
 ${COMMON.replace(/gl_FragCoord\.xy/g, 'vec2(0.0)').replace(/vec3 bump[\s\S]*?\n}\n/, '')}
 void main() { vec3 p = position; float t = uTime * 0.05; p += vec3(sin(t * 1.3 + aSeed * 40.0), sin(t + aSeed * 71.0) * 0.6, cos(t * 0.9 + aSeed * 23.0)) * 0.35; vec3 s = (uShadowM * vec4(p, 1.0)).xyz; float lit = step(s.z - 0.004, textureLod(uShadow, s.xy, 0.0).r); vec4 m = viewMatrix * vec4(p, 1.0); vec3 d = normalize(p - uEye); float ph = 0.12 + pow(max(dot(d, uSunDir), 0.0), 5.0) * 1.8; float z = -m.z; vA = lit * ph * smoothstep(0.25, 0.8, z) * (0.4 + aSeed) * min(1.0, 2.2 / z); gl_Position = projectionMatrix * m; gl_PointSize = clamp(uPx * (0.0016 + 0.002 * aSeed) / z, 1.0, 7.0); }`;

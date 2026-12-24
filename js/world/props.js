@@ -265,6 +265,30 @@ export const PROP_TYPES = {
     cyl(g, 0.02, 0.28, '#c8ccd0', 0, 0.85, -0.18); box(g, 0.6, 0.5, 0.02, '#dceef8', 0, 1.25, -0.24, { metalness: 0.1, roughness: 0.15 });
     box(g, 0.08, 0.18, 0.08, '#7fbfa0', 0.35, 0.85, -0.1);
   } },
+
+  // ---------- 스팀 세차장 ----------
+  washcar: { name: '자동차', build(g) {
+    box(g, 1.76, 0.62, 4.1, '#2272cf', 0, 0.28, 0, { metalness: 0.3, roughness: 0.25 }); box(g, 1.5, 0.52, 2.4, '#22303a', 0, 0.9, -0.4, { roughness: 0.15 }); box(g, 1.44, 0.06, 2.2, '#14171a', 0, 1.42, -0.45);
+    for (const sx of [-1, 1]) for (const z of [1.21, -1.39]) { const w = cyl(g, 0.334, 0.22, '#1b1d1f', sx * 0.8, 0.224, z); w.rotation.z = Math.PI / 2; const h = cyl(g, 0.2, 0.23, '#b9bec2', sx * 0.8, 0.219, z, { metalness: 0.7, roughness: 0.3 }); h.rotation.z = Math.PI / 2; }
+    box(g, 1.0, 0.3, 0.04, '#17191b', 0, 0.42, 2.05); for (const sx of [-1, 1]) { box(g, 0.34, 0.06, 0.04, '#fff6d8', sx * 0.62, 0.78, 2.04); box(g, 0.34, 0.07, 0.04, '#b3211c', sx * 0.62, 0.8, -2.04); }
+  } },
+  steamer: { name: '스팀 세차기', build(g) {
+    box(g, 0.66, 0.84, 0.74, '#c4cacd', 0, 0.12, 0, { metalness: 0.6, roughness: 0.35 }); box(g, 0.6, 0.34, 0.02, '#22313a', 0, 0.58, 0.375); cyl(g, 0.05, 0.18, '#8f979f', -0.18, 0.96, -0.2);
+    const d = cyl(g, 0.07, 0.02, '#f4f6f6', 0.17, 0.78, 0.39); d.rotation.x = Math.PI / 2; box(g, 0.1, 0.05, 0.02, '#c43b2c', -0.02, 0.8, 0.39);
+  } },
+  gearrack: { name: '보호 장비 걸이', build(g) {
+    for (const sx of [-1, 1]) box(g, 0.04, 1.9, 0.04, '#8f979f', sx * 0.88); box(g, 1.8, 0.03, 0.36, '#b9c0c7', 0, 1.87, 0); box(g, 1.1, 0.03, 0.36, '#b9c0c7', -0.32, 0.14, 0);
+    box(g, 0.42, 1.1, 0.03, '#22324a', -0.52, 0.55, 0.14); box(g, 0.16, 0.34, 0.06, '#b8221c', -0.08, 1.34, 0.14); for (const sx of [-0.6, -0.44]) box(g, 0.1, 0.34, 0.22, '#1c1f22', sx, 0.17, 0.06); box(g, 0.48, 1.42, 0.02, '#cfe0e6', 0.6, 0.42, 0.03, { roughness: 0.1 });
+  } },
+  matrack: { name: '발판 세척대', build(g) {
+    table(g, 1.6, 0.7, 0.78, '#c4cacd', '#8f979f'); for (const sx of [-1, 1]) box(g, 0.04, 0.8, 0.04, '#8f979f', sx * 0.76, 0.78, -0.28); box(g, 1.56, 0.03, 0.03, '#8f979f', 0, 1.52, -0.22); for (const x of [-0.52, 0]) box(g, 0.44, 0.6, 0.02, '#1b1d1f', x, 0.88, -0.21);
+  } },
+  washbench: { name: '걸레·세제 작업대', build(g) {
+    table(g, 1.6, 0.7, 0.86, '#c4cacd', '#8f979f'); ['#2f6fc0', '#e2b62c', '#6d7378'].forEach((c, i) => box(g, 0.24, 0.12, 0.18, c, -0.56 + i * 0.32, 0.86, 0)); ['#4aa3d6', '#2f3438', '#57b487'].forEach((c, i) => cyl(g, 0.04, 0.22, c, 0.36 + i * 0.15, 0.86, 0));
+  } },
+  keydesk: { name: '고객 접수대', build(g) {
+    box(g, 1.4, 0.98, 0.54, '#dfe3e1'); box(g, 1.44, 0.04, 0.62, '#c9a878', 0, 0.98, 0); box(g, 0.4, 0.26, 0.03, '#22282b', 0.42, 1.12, -0.1); box(g, 0.6, 0.34, 0.02, '#f4f6f6', -0.29, 1.02, -0.27);
+  } },
 };
 
 export const PROP_CATEGORIES = [
@@ -274,6 +298,7 @@ export const PROP_CATEGORIES = [
   ['도서관', ['bookshelf', 'returnbox', 'loandesk', 'bookcart', 'readingtable']],
   ['학교 행정실', ['copier', 'mailbox', 'phone', 'visitordesk']],
   ['급식실', ['servingline', 'stove', 'preptable', 'trayrack', 'dishwasher', 'handwash']],
+  ['스팀 세차장', ['washcar', 'steamer', 'gearrack', 'matrack', 'washbench', 'keydesk']],
 ];
 
 export function buildProp(type) {

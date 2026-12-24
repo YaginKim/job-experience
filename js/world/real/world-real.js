@@ -13,6 +13,10 @@ import { buildCampus } from './cafe-outside.js';
 import { drawMealAtlas } from './meal-atlas.js';
 import { buildYard } from './meal-outside.js';
 import { drawLibAtlas, loadLibArt } from './lib-atlas.js';
+import { drawWashAtlas } from './wash-atlas.js';
+import { buildRamp } from './wash-outside.js';
+import { CarSkin } from './car-skin.js';
+import { createSteam } from './steam.js';
 import { loadLight } from './light-store.js';
 import { createSound } from './sound.js';
 import * as SH from './shaders.js';
@@ -28,7 +32,7 @@ const PREF = 'jobx.view';
 const prefs = () => { try { return { quality: 'auto', sway: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(PREF) || '{}') }; } catch { return { quality: 'auto', sway: true }; } };
 
 /** What only the browser needs for each room: its printed sheet and the view outside. */
-const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt } };
+const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp } };
 
 export function canRunReal() {
   try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; }
@@ -68,7 +72,10 @@ export function createRealWorld(container, job) {
     uPR: { value: tiny3() }, uPG: { value: tiny3() }, uPB: { value: tiny3() }, uLM: { value: null }, uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 }, uReflLod: { value: 5 },
     uDyn: { value: new THREE.Vector4() }, uDynTopM: { value: new THREE.Matrix4() }, uDynSunM: { value: new THREE.Matrix4() }, uDynTop: { value: null }, uDynSun: { value: null },
     uLines: { value: [0, 1, 2, 3].map(i => new THREE.Vector4(...(room.lines[i] || [0, 0, 0, 0]))) }, uMural: { value: [0, 1, 2].map(i => new THREE.Vector4(...(room.mural?.[i] || [0, 0, 0, 0]))) }, uAdapt: { value: null }, uKey: { value: 0.98 }, uPx: { value: 720 },
+    uCarTex: { value: null }, uCarAt: { value: new THREE.Vector4() }, uCarHi: { value: new THREE.Vector4() },
   };
+  // the car to be washed carries its own picture of dirt and water
+  let skin = null; if (room.car) { skin = new CarSkin(); const t = new THREE.DataTexture(skin.data, 512, 512, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uCarTex.value = t; U.uCarAt.value.set(room.car.x, room.car.z, Math.cos(room.car.ry), Math.sin(room.car.ry)); } else { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; U.uCarTex.value = t; }
   const flatLight = () => { const v = new Uint32Array(3).fill(rgb9e5(0.16, 0.15, 0.13)); const t = new THREE.DataArrayTexture(v, 1, 1, 3); t.format = THREE.RGBFormat; t.type = THREE.UnsignedInt5999Type; t.needsUpdate = true; return t; };
   U.uLM.value = flatLight();
 
@@ -86,10 +93,14 @@ export function createRealWorld(container, job) {
   // Seen only by the mirror: below the floor there is nothing, so rays that miss the room get the light at the foot of the wall.
   const skirt = new THREE.Group(); skirt.visible = false; scene.add(skirt); const skirtM = new THREE.ShaderMaterial({ vertexShader: SH.VERT, fragmentShader: SH.SKIRT_FRAG, defines: defs, uniforms: U, side: THREE.DoubleSide });
   for (const [x0, z0, x1, z1] of [[-60, -60, -W / 2, 60], [W / 2, -60, 60, 60], [-W / 2, -60, W / 2, -D / 2], [-W / 2, D / 2, W / 2, 60]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const m = new THREE.Mesh(g, skirtM); m.frustumCulled = false; skirt.add(m); }
-  const gl = { p: [], n: [], i: [] }; for (const w of room.windows) { const b = gl.p.length / 3; for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { gl.p.push(w.o[0] + w.e1[0] * a, w.o[1] + w.e2[1] * c, w.o[2] + w.e1[2] * a); gl.n.push(...w.n); } gl.i.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-  for (const s of room.panes || []) { const b = gl.p.length / 3; const c = Math.cos(s.ry); const i = Math.sin(s.ry); const g = s.geo; for (let k = 0; k < g.p.length; k += 3) { gl.p.push(g.p[k] * c + g.p[k + 2] * i + s.x, g.p[k + 1], -g.p[k] * i + g.p[k + 2] * c + s.z); gl.n.push(g.n[k] * c + g.n[k + 2] * i, g.n[k + 1], -g.n[k] * i + g.n[k + 2] * c); } for (const k of g.idx) gl.i.push(k + b); }
-  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gl.p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(gl.n, 3)); gg.setIndex(gl.i);
-  const glass = add(gg, new THREE.ShaderMaterial({ vertexShader: SH.VERT, fragmentShader: SH.GLASS_FRAG, defines: defs, uniforms: U, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); glass.renderOrder = 10;
+  const gl = { p: [], n: [], i: [] }; for (const w of room.windows) { if (w.open) continue; const b = gl.p.length / 3; for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { gl.p.push(w.o[0] + w.e1[0] * a, w.o[1] + w.e2[1] * c, w.o[2] + w.e1[2] * a); gl.n.push(...w.n); } gl.i.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  const pane = (s, gl) => { const b = gl.p.length / 3; const c = Math.cos(s.ry); const i = Math.sin(s.ry); const g = s.geo; for (let k = 0; k < g.p.length; k += 3) { gl.p.push(g.p[k] * c + g.p[k + 2] * i + s.x, g.p[k + 1], -g.p[k] * i + g.p[k + 2] * c + s.z); gl.n.push(g.n[k] * c + g.n[k + 2] * i, g.n[k + 1], -g.n[k] * i + g.n[k + 2] * c); } for (const k of g.idx) gl.i.push(k + b); };
+  for (const s of room.panes || []) if (!s.tint) pane(s, gl);
+  const toGlass = (gl, tint = 0) => { const gg = new THREE.BufferGeometry(); const n = gl.p.length / 3; gg.setAttribute('position', new THREE.Float32BufferAttribute(gl.p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(gl.n, 3)); const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c[i * 3] = tint; gg.setAttribute('aCol', new THREE.BufferAttribute(c, 3)); gg.setIndex(gl.i); return gg; };
+  const glassMat = new THREE.ShaderMaterial({ vertexShader: SH.VERT, fragmentShader: SH.GLASS_FRAG, defines: defs, uniforms: U, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); const glass = add(toGlass(gl), glassMat); glass.renderOrder = 10;
+  const tinted = new THREE.Group(); scene.add(tinted); const carMat = glassMat.clone(); carMat.uniforms = U; carMat.side = THREE.FrontSide; const workGlass = new Map(); // car windows, each on its own so that the far ones are drawn first
+  for (const s of (room.panes || []).filter(p => p.tint)) { const q = { p: [], n: [], i: [] }; pane(s, q); const m = new THREE.Mesh(toGlass(q, s.tint), carMat); m.frustumCulled = false; m.renderOrder = 9; tinted.add(m); if (s.prop) workGlass.set(s.prop, m); m.userData.mid = q.p.reduce((a, v, i) => { a[i % 3] += v / (q.p.length / 3); return a; }, [0, 0, 0]); }
+  const steam = createSteam({ THREE, SH, U, defs, layer: MARKS }); scene.add(steam.mesh);
   let dust = null;
   function setDust(n) { if (dust) { scene.remove(dust); dust.geometry.dispose(); dust.material.dispose(); dust = null; } if (!n) return; const p = new Float32Array(n * 3); const s = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - 0.5) * (W - 0.6); p[i * 3 + 1] = 0.1 + Math.random() * (H - 0.6); p[i * 3 + 2] = (Math.random() - 0.5) * (D - 0.6); s[i] = Math.random(); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(s, 1)); dust = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: SH.DUST_VERT, fragmentShader: SH.DUST_FRAG, defines: defs, uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); dust.frustumCulled = false; dust.renderOrder = 11; dust.layers.set(MARKS); scene.add(dust); }
 
@@ -104,14 +115,14 @@ export function createRealWorld(container, job) {
     sunCam.left = b.min.x; sunCam.right = b.max.x; sunCam.bottom = b.min.y; sunCam.top = b.max.y; sunCam.near = -b.max.z - 0.5; sunCam.far = -b.min.z + 0.5; sunCam.updateProjectionMatrix();
     const ew = b.max.x - b.min.x; const eh = b.max.y - b.min.y; const h = Math.min(size, Math.ceil(size * eh / ew / 16) * 16); shadowRT?.dispose(); shadowRT?.depthTexture?.dispose();
     shadowRT = new THREE.WebGLRenderTarget(size, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); shadowRT.depthTexture = new THREE.DepthTexture(size, h, THREE.UnsignedIntType);
-    const keep = scene.overrideMaterial; scene.overrideMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); const vis = [sky, outside, glass].map(o => [o, o.visible]); vis.forEach(([o]) => { o.visible = false; }); sunCam.layers.set(0); cap.visible = true;
+    const keep = scene.overrideMaterial; scene.overrideMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); const vis = [sky, outside, glass, tinted, steam.mesh].map(o => [o, o.visible]); vis.forEach(([o]) => { o.visible = false; }); sunCam.layers.set(0); cap.visible = true;
     renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.render(scene, sunCam); scene.overrideMaterial.dispose(); scene.overrideMaterial = keep; cap.visible = false; vis.forEach(([o, v]) => { o.visible = v; });
     U.uShadow.value = shadowRT.depthTexture; U.uShadowPx.value.set(1 / ew, 1 / eh); U.uShadowRange.value = sunCam.far - sunCam.near;
     U.uShadowM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(sunCam.projectionMatrix).multiply(sunCam.matrixWorldInverse);
   }
 
   // ---------------------------------------------------------------- light switch state and baked light
-  let lampOn = false; let lampK = 0; let dayK = 1; let flicker = 0; let sets = null; let grid = null; let mixed = -1; let soft = 0; // soft: how much the direct sun is dimmed for a close-up, so colours and print stay readable
+  let lampOn = !!room.lampsOn; let lampK = lampOn ? 1 : 0; let dayK = 1; let flicker = lampOn ? 2 : 0; let sets = null; let grid = null; let mixed = -1; let soft = 0; // soft: how much the direct sun is dimmed for a close-up, so colours and print stay readable
   function applyMix() { // sunlight sets × daylight + lamp set × lamps
     const s = dayK; U.uSunE.value.set(...SUN_E).multiplyScalar(s * 0.86 * (1 - soft)); U.uDay.value = s; U.uMix.value.set(s, s, lampK); U.uLamp.value = lampK * 0.62 + 0.0;
     const tag = Math.round(s * 400) * 1000 + Math.round(lampK * 400); if (!sets || tag === mixed) return; mixed = tag; const n = grid[0] * grid[1] * grid[2]; const tex = [U.uPR.value, U.uPG.value, U.uPB.value];
@@ -125,7 +136,7 @@ export function createRealWorld(container, job) {
   }
 
   // the room seen from its middle, for reflections on everything but the floor
-  const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); const cubeCam = new THREE.CubeCamera(0.05, 200, cubeRT); cubeCam.position.copy(U.uEnvPos.value); cubeCam.children.forEach(c => c.layers.enable(FLOOR)); U.uEnv.value = null; let envDirty = 1;
+  const cubeRT = new THREE.WebGLCubeRenderTarget(room.envRes || 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); const cubeCam = new THREE.CubeCamera(0.05, 200, cubeRT); cubeCam.position.copy(U.uEnvPos.value); cubeCam.children.forEach(c => c.layers.enable(FLOOR)); U.uEnv.value = null; let envDirty = 1;
   const blank = new THREE.WebGLCubeRenderTarget(4, { type: THREE.HalfFloatType }); U.uEnv.value = U.uGlass.value = blank.texture;
   const glassRT = room.mirror ? new THREE.WebGLCubeRenderTarget(768, { type: THREE.HalfFloatType }) : null; const glassCam = glassRT && new THREE.CubeCamera(0.1, 200, glassRT); if (glassCam) { glassCam.position.copy(U.uGlassPos.value); glassCam.children.forEach(c => c.layers.enable(FLOOR)); }
   function drawGlass() { const e = U.uEye.value.clone(); const r = U.uReflOn.value; U.uGlass.value = blank.texture; U.uGlassOn.value = 0; U.uReflOn.value = 0; U.uEye.value.copy(glassCam.position); glassCam.update(renderer, scene); U.uGlass.value = glassRT.texture; U.uGlassOn.value = 1; U.uEye.value.copy(e); U.uReflOn.value = r; }
@@ -159,8 +170,12 @@ export function createRealWorld(container, job) {
     setDust(q.dust); if (!shadowRT || shadowRT.width !== q.shadow) drawShadow(q.shadow); resize(); envDirty = Math.max(envDirty, 1);
   }
 
+  let puffAt = 0;
   function draw(dt) {
-    renderer.info.reset(); camera.updateMatrixWorld(); U.uEye.value.setFromMatrixPosition(camera.matrixWorld); if (envDirty > 0) { drawEnv(); if (glassCam && envDirty === 0) drawGlass(); } focus?.view?.before();
+    if (skin) { if (!skin.prepare(focus?.view ? 14 : 5)) { /* still measuring the car */ } if (skin.dirty) { skin.dirty = false; U.uCarTex.value.needsUpdate = true; } }
+    if (room.steam?.length && !focus?.view && q.dust && t > puffAt) { puffAt = t + 0.16; for (const s of room.steam) steam.puff(s, [(Math.random() - 0.5) * 0.05, 0.42, (Math.random() - 0.5) * 0.05], { size: 0.07, grow: 0.34, life: 2.6, alpha: 0.13 }); } steam.tick(dt, camera);
+    renderer.info.reset(); camera.updateMatrixWorld(); if (tinted.children.length) for (const m of tinted.children) { const p = m.userData.mid; m.renderOrder = 9 - Math.min(0.9, Math.hypot(p[0] - camera.position.x, p[1] - camera.position.y, p[2] - camera.position.z) * 0.05); }
+    U.uEye.value.setFromMatrixPosition(camera.matrixWorld); if (envDirty > 0) { drawEnv(); if (glassCam && envDirty === 0) drawGlass(); } focus?.view?.before();
     if (refl) {
       const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); mirror.position.set(camera.position.x, -camera.position.y, camera.position.z); mirror.rotation.set(-e.x, e.y, -e.z, 'YXZ'); mirror.projectionMatrix.copy(camera.projectionMatrix); mirror.projectionMatrixInverse.copy(camera.projectionMatrixInverse); mirror.updateMatrixWorld();
       const real = U.uEye.value.clone(); U.uEye.value.copy(mirror.position); U.uRefl.value = null; // a texture cannot be read while it is drawn into
@@ -207,12 +222,13 @@ export function createRealWorld(container, job) {
   function openTask(id, cfg) {
     const o = propAt.get(id); if (!o || focus) return null; if (back) { camera.position.copy(back.p); camera.quaternion.copy(back.r); camera.fov = back.f; back.res(); back = null; } const at = room.props.findIndex(p => p.id === id); const away = [];
     const view = createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry, sunDir: SUN_DIR, camera, mirror, size: () => size, inside: (x, z) => Math.abs(x) < W / 2 - 0.12 && Math.abs(z) < D / 2 - 0.12 }, { x: o.x, z: o.z, ry: room.props[at].ry }, cfg);
-    room.props.forEach((p, i) => { const b = p.geo.bounds(); const r = Math.min(b[3] - b[0], b[5] - b[2]) / 2; if (i === at) { if (cfg.gone) { propMeshes[i + 1].visible = false; away.push(propMeshes[i + 1]); } if (cfg.clear) { hidden.set(i + 1, ['work']); remesh(i + 1); } } else if (cfg.also?.includes(p.type)) { hidden.set(i + 1, ['work']); remesh(i + 1); } else if (p.type !== 'door' && p.type !== 'whiteboard' && view.inWay(p.x, p.z, r)) { propMeshes[i + 1].visible = false; away.push(propMeshes[i + 1]); } });
+    room.props.forEach((p, i) => { const b = p.geo.bounds(); const r = Math.min(b[3] - b[0], b[5] - b[2]) / 2; if (i === at) { if (cfg.gone) { propMeshes[i + 1].visible = false; away.push(propMeshes[i + 1]); } if (cfg.clear) { hidden.set(i + 1, ['work']); remesh(i + 1); if (workGlass.has(id)) { workGlass.get(id).visible = false; away.push(workGlass.get(id)); } } } else if (cfg.also?.includes(p.type)) { hidden.set(i + 1, ['work']); remesh(i + 1); } else if (p.type !== 'door' && p.type !== 'whiteboard' && view.inWay(p.x, p.z, r)) { propMeshes[i + 1].visible = false; away.push(propMeshes[i + 1]); } });
+    Object.assign(view, { steam, skin, /** heights of the car to be done next, or nothing */ band: (a = 0, b = 0, k = 0) => U.uCarHi.value.set(a, b, k, 0), refresh: () => { envDirty = Math.max(envDirty, 1); }, windows: tinted });
     drawShadow(q.shadow); ring.visible = false; setMarkers([]); target = null; interact = 0;
     focus = { t0: performance.now(), ms: 900, fromP: camera.position.clone(), fromQ: camera.quaternion.clone(), fromF: camera.fov, toP: view.eye, toQ: view.quat, view, dist: view.dist };
     view.ready = new Promise((r) => { focus.resolve = r; });
     view.close = () => new Promise((res) => {
-      if (focus?.view !== view) { res(); return; }
+      U.uCarHi.value.set(0, 0, 0, 0); steam.clear(); if (focus?.view !== view) { res(); return; }
       away.forEach((m) => { m.visible = true; }); for (const i of [...hidden.keys()]) { hidden.delete(i); remesh(i); } view.dispose(); const p = camera.position.clone(); const r = camera.quaternion.clone(); const f = camera.fov; focus = null; camera.rotation.order = 'YXZ'; poseCamera(0); drawShadow(q.shadow);
       back = { t0: performance.now(), ms: 650, p, r, f, res }; setMarkers(activeIds);
     });
@@ -228,7 +244,7 @@ export function createRealWorld(container, job) {
   }
   function stepLamps(dt) {
     const goal = lampOn ? 1 : 0; if (room.warm) { lampK += (goal - lampK) * (1 - Math.exp(-dt * (lampOn ? 3.2 : 7))); if (Math.abs(goal - lampK) < 0.003) lampK = goal; } else if (lampOn && flicker < 1.1) { flicker += dt; const s = flicker; lampK = s < 0.12 ? 0 : s < 0.2 ? 0.55 : s < 0.42 ? 0.06 : s < 0.5 ? 0.75 : s < 0.62 ? 0.25 : Math.min(1, 0.7 + (s - 0.62) * 0.7); } else lampK += (goal - lampK) * (1 - Math.exp(-dt * (lampOn ? 4 : 18))); if (Math.abs(goal - lampK) < 0.003) lampK = goal;
-    const dg = lampOn ? room.night ?? 0.1 : 1; const was = dayK; dayK += (dg - dayK) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(dg - dayK) < 0.004) dayK = dg; if (was !== dayK || lampK !== stepLamps.last) { envDirty = Math.max(envDirty, 1); stepLamps.settle = 2; } else if (stepLamps.settle > 0) { stepLamps.settle--; envDirty = Math.max(envDirty, 1); } stepLamps.last = lampK; U.uKey.value = 0.98 * (1 - (room.dim || 0) * (1 - lampK)); applyMix(); if (!room.warm) sound.hum(lampK);
+    const dg = lampOn ? room.night ?? 0.1 : 1; const was = dayK; dayK += (dg - dayK) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(dg - dayK) < 0.004) dayK = dg; if (was !== dayK || lampK !== stepLamps.last) { envDirty = Math.max(envDirty, 1); stepLamps.settle = 2; } else if (stepLamps.settle > 0) { stepLamps.settle--; envDirty = Math.max(envDirty, 1); } stepLamps.last = lampK; U.uKey.value = 0.98 * (room.key || 1) * (1 - (room.dim || 0) * (1 - lampK)); applyMix(); if (!room.warm) sound.hum(lampK);
   }
   let wall = performance.now();
   function update(dt) {
@@ -252,7 +268,7 @@ export function createRealWorld(container, job) {
     poseCamera(real);
     if (back) { const k = Math.min(1, (now - back.t0) / back.ms); const e = 1 - (1 - k) ** 3; camera.position.lerpVectors(back.p, camera.position.clone(), e); camera.quaternion.slerpQuaternions(back.r, camera.quaternion.clone(), e); camera.fov = back.f + (walkFov() - back.f) * e; camera.updateProjectionMatrix(); mFinal.uniforms.uLens.value = lensNow() * e; mFinal.uniforms.uFocus.value.y = 0; if (k >= 1) { const r = back.res; back = null; resize(); r(); } }
     stepLamps(real); for (const s of markers.values()) s.position.y = s.userData.y + Math.sin(t * 2.4) * 0.035;
-    target = pickTarget(job.place.props, activeIds, player.x, player.z, head.rotation.y); if (target) { const p = propAt.get(target).prop; const f = footprint(p); ring.position.set(p.x, 0.012, p.z); ring.scale.setScalar(Math.max(f.maxX - f.minX, f.maxZ - f.minZ) / 1.2 + 0.28); ring.visible = true; } else ring.visible = false;
+    target = pickTarget(job.place.props, activeIds, player.x, player.z, head.rotation.y); if (target) { const p = propAt.get(target).prop; const f = footprint(p); ring.position.set(p.x, 0.012, p.z); ring.scale.setScalar(Math.max(f.maxX - f.minX, f.maxZ - f.minZ) / 1.2 + 0.28); ring.visible = p.type !== 'washcar'; /* a ring as long as a car would only be in the way */ } else ring.visible = false;
     { const dx = room.sw.x - player.x; const dz = room.sw.z - player.z; const l = Math.hypot(dx, dz); const facing = (-Math.sin(head.rotation.y) * dx - Math.cos(head.rotation.y) * dz) / (l || 1); interact = l > 1.6 || facing < 0.55 ? 0 : facing > 0.955 ? 2 : 1; if (interact === 2) ring.visible = false; }
     draw(real); watchSpeed();
   }
@@ -266,12 +282,13 @@ export function createRealWorld(container, job) {
     /** Something to press that is not a task: the light switch. `first` = looked at squarely, so it comes before a task nearby. */
     getInteract: () => (interact ? { first: interact === 2, label: lampOn ? '불 끄기' : '불 켜기', act: () => api.toggleLamps() } : null),
     toggleLamps(v = !lampOn) { lampOn = v; flicker = 0; sound.click(v); }, lampsOn: () => lampOn,
+    /** The state of the car, for the tasks and for testing. */ skin,
     settings: {
       get: () => ({ ...pref, level: api.level }), levels: [['auto', '자동'], ['high', '높음'], ['mid', '보통'], ['low', '가벼움']],
       set(k, v) { pref[k] = v; try { localStorage.setItem(PREF, JSON.stringify({ quality: pref.quality, sway: pref.sway })); } catch { /* private mode */ } if (k === 'quality') { setLevel(v === 'auto' ? startLevel() : v); perf.skip = 30; perf.n = perf.sum = 0; } else mFinal.uniforms.uLens.value = lensNow(); },
     },
     debug: { renderer, camera, head, player, U, room, get size() { return size; }, get fps() { return perf; }, drawEnv: () => { envDirty = 2; } },
-    dispose() { dead = true; stop.now = true; focus?.view?.dispose(); ro.disconnect(); controls.dispose(); sound.dispose(); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); for (const x of [main, refl, beam, ...down, ...up, ...adapt, shadowRT, cubeRT, glassRT, blank, atlas, noise, markTex, U.uLM.value, U.uPR.value, U.uPG.value, U.uPB.value]) { x?.depthTexture?.dispose(); x?.dispose?.(); } renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); },
+    dispose() { dead = true; stop.now = true; focus?.view?.dispose(); ro.disconnect(); controls.dispose(); sound.dispose(); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); for (const x of [main, refl, beam, ...down, ...up, ...adapt, shadowRT, cubeRT, glassRT, blank, atlas, noise, markTex, U.uCarTex.value, U.uLM.value, U.uPR.value, U.uPG.value, U.uPB.value]) { x?.depthTexture?.dispose(); x?.dispose?.(); } renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); },
   };
   const startLevel = () => (isTouch() ? 'mid' : 'high'); const stop = { now: false };
   applyMix(); setLevel(pref.quality === 'auto' ? startLevel() : pref.quality); const ro = new ResizeObserver(() => { if (!dead) resize(); }); ro.observe(container); poseCamera(0);

@@ -46,6 +46,15 @@ export const HANDSON_KITS = {
   'meal-serve': '급식실 · 배식하기 (대화 + 배식)',
   'meal-milk': '급식실 · 쏟아진 우유 치우기',
   'meal-dish': '급식실 · 식판 세척',
+  'wash-gear': '스팀 세차장 · 보호 장비 착용',
+  'wash-steamer': '스팀 세차장 · 스팀 세차기 준비',
+  'wash-steam': '스팀 세차장 · 겉면 스팀 세차',
+  'wash-wax': '스팀 세차장 · 물기 닦고 물 왁스',
+  'wash-wheel': '스팀 세차장 · 바퀴 닦기',
+  'wash-inside': '스팀 세차장 · 실내 청소',
+  'wash-mat': '스팀 세차장 · 발판 세척',
+  'wash-lost': '스팀 세차장 · 차 안의 지갑 찾기 (대화 + 보관)',
+  'wash-check': '스팀 세차장 · 마지막 점검과 차 전달 (대화 + 열쇠)',
   'off-copy': '학교 행정도우미 · 가정통신문 복사',
   'off-mail': '학교 행정도우미 · 우편물 분류',
   'off-phone': '학교 행정도우미 · 학부모 전화 응대 (대화 + 전화 메모)',
@@ -59,7 +68,7 @@ export const HANDSON_KITS = {
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
 /** 직접 해 보기 장면 중 업무의 '순서 단계'를 장면 속 목록(책, 서류)으로 쓰는 것 */
 export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart', 'off-file']);
 

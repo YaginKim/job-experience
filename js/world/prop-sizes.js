@@ -40,4 +40,10 @@ export const PROP_SIZES = {
   dishwasher: [1.4, 0.8],
   handwash: [1, 0.5],
   buckets: [0.8, 0.8],
+  washcar: [1.86, 4.2],
+  steamer: [0.8, 0.8],
+  gearrack: [1.8, 0.45],
+  matrack: [1.6, 0.7],
+  washbench: [1.6, 0.7],
+  keydesk: [1.4, 0.6],
 };
