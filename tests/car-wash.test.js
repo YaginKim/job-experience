@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { CarSkin, carHull, SKIN } from '../js/world/real/car-skin.js';
 import { CAR, carBody } from '../js/world/real/wash-car.js';
 import { CAR_NO } from '../js/world/real/wash-layout.js';
+import * as SH from '../js/world/real/shaders.js';
 import { Geo } from '../js/world/real/geo.js';
 import { HANDSON_KITS, normalizeContent } from '../js/core/content.js';
 import { hasKit, hasRealKit } from '../js/handson/stage.js';
@@ -36,4 +37,8 @@ test('세차장 업무마다 두 가지 화면이 있고, 차 번호는 한 가�
   const job = normalizeContent(JSON.parse(readFileSync(new URL('../content/content.json', import.meta.url), 'utf8'))).jobs.find(j => j.id === 'carwash');
   assert.equal(job.tasks.length, 9); for (const t of job.tasks) { assert.ok(HANDSON_KITS[t.handson.kit], t.name); assert.ok(hasKit(t.handson.kit) && hasRealKit(t.handson.kit), t.name); }
   for (const f of ['wash-lost', 'wash-check']) assert.ok(readFileSync(new URL(`../js/handson/kits/${f}.js`, import.meta.url), 'utf8').includes(CAR_NO), f);
+});
+
+test('점을 옮기는 셰이더(_VERT)는 화면 미분 함수를 쓰지 않는다', () => {
+  const bad = Object.entries(SH).filter(([k, v]) => k.endsWith('VERT') && /\b(fwidth|dFdx|dFdy)\b|gl_FragCoord/.test(v)).map(([k]) => k); assert.deepEqual(bad, []);
 });

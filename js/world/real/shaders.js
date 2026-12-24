@@ -270,7 +270,7 @@ export const STEAM_FRAG = /* glsl */`varying vec2 vQ; varying vec4 vHow; varying
 ${COMMON}
 void main() { float d = dot(vQ, vQ) * 4.0; if (d > 1.0) discard; float a = texture2D(uNoise, vQ * 0.32 + vHow.zw).g, b = texture2D(uNoise, vQ * 0.85 + vHow.wz * 1.7).r; float k = pow(1.0 - d, 1.4) * smoothstep(0.22, 0.85, a * 0.68 + b * 0.32 + (1.0 - d) * 0.25) * vHow.x; vec3 up = vec3(0.0, 1.0, 0.0); vec3 E = probeE(vW, up) * 0.62 + probeE(vW, -up) * 0.38; gl_FragColor = vec4(E * vec3(0.96, 0.98, 1.0) * k, k); }`;
 export const DUST_VERT = /* glsl */`attribute float aSeed; varying float vA; uniform float uPx;
-${COMMON.replace(/gl_FragCoord\.xy/g, 'vec2(0.0)').replace(/vec3 bump[\s\S]*?\n}\n/, '')}
+${COMMON.replace(/gl_FragCoord\.xy/g, 'vec2(0.0)').replace(/vec3 bump[\s\S]*?\n}\n/, '').replace(/float beads[^\n]*\n/, '')}
 void main() { vec3 p = position; float t = uTime * 0.05; p += vec3(sin(t * 1.3 + aSeed * 40.0), sin(t + aSeed * 71.0) * 0.6, cos(t * 0.9 + aSeed * 23.0)) * 0.35; vec3 s = (uShadowM * vec4(p, 1.0)).xyz; float lit = step(s.z - 0.004, textureLod(uShadow, s.xy, 0.0).r); vec4 m = viewMatrix * vec4(p, 1.0); vec3 d = normalize(p - uEye); float ph = 0.12 + pow(max(dot(d, uSunDir), 0.0), 5.0) * 1.8; float z = -m.z; vA = lit * ph * smoothstep(0.25, 0.8, z) * (0.4 + aSeed) * min(1.0, 2.2 / z); gl_Position = projectionMatrix * m; gl_PointSize = clamp(uPx * (0.0016 + 0.002 * aSeed) / z, 1.0, 7.0); }`;
 export const DUST_FRAG = /* glsl */`varying float vA; uniform vec3 uSunE; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(uSunE * vA * smoothstep(1.0, 0.2, d) * 0.22, 1.0); }`;
 
