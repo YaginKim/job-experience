@@ -64,6 +64,10 @@ export const HANDSON_KITS = {
   'off-parcel': '학교 행정도우미 · 과학실 택배 확인',
   'off-sick': '학교 행정도우미 · 아픈 학생 도와주기 (대화 + 보건실 안내)',
   'off-notice': '학교 행정도우미 · 공지 게시',
+  'off-doc': '학교 행정도우미 · 컴퓨터로 문서 작성 (사무보조)',
+  'off-staple': '학교 행정도우미 · 서류 묶기와 낱장 정리 (사무보조)',
+  'off-news': '학교 행정도우미 · 신문과 우편물 정리 (사무보조)',
+  'off-tidy': '학교 행정도우미 · 비품 채우고 정리정돈 (사무보조)',
 };
 
 // Scenes that start with a conversation: the customer's words and the reply buttons

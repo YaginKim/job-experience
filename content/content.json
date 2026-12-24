@@ -1679,11 +1679,11 @@
       "name": "학교 행정도우미",
       "emoji": "🏫",
       "color": "#3f7d4e",
-      "summary": "학교 행정실에서 복사, 전화, 방문객 안내, 서류 정리를 맡아요. 개인정보는 소중하게!",
+      "summary": "학교 행정실에서 문서 작성, 복사, 전화, 방문객 안내, 서류 정리를 맡아요. 사무보조원이 하는 일도 함께 해 봐요. 개인정보는 소중하게!",
       "role": "학교 행정도우미",
       "dayStart": "08:30",
       "dayEnd": "11:30",
-      "realMinutes": 8,
+      "realMinutes": 10,
       "hidden": false,
       "place": {
         "width": 12,
@@ -1770,6 +1770,38 @@
             "z": -4.4,
             "rot": 0,
             "label": "택배 상자"
+          },
+          {
+            "id": "p_pc",
+            "type": "computer",
+            "x": 3.4,
+            "z": -2,
+            "rot": 0,
+            "label": "사무용 컴퓨터"
+          },
+          {
+            "id": "p_work",
+            "type": "table",
+            "x": -3.2,
+            "z": -1.6,
+            "rot": 0,
+            "label": "서류 작업대"
+          },
+          {
+            "id": "p_news",
+            "type": "shelf",
+            "x": -5.72,
+            "z": 2.2,
+            "rot": 90,
+            "label": "신문대와 우편물함"
+          },
+          {
+            "id": "p_supply",
+            "type": "cabinet",
+            "x": 5.65,
+            "z": 1.5,
+            "rot": -90,
+            "label": "비품함"
           },
           {
             "id": "p_plant",
@@ -2137,6 +2169,118 @@
           "handson": {
             "kit": "off-notice"
           }
+        },
+        {
+          "id": "t10",
+          "name": "컴퓨터로 문서 작성",
+          "desc": "메모를 보고 가정통신문을 써요.",
+          "prop": "p_pc",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-doc"
+          }
+        },
+        {
+          "id": "t11",
+          "name": "서류 묶기와 낱장 정리",
+          "desc": "2장씩 묶고, 묶인 서류는 한 장씩 정리해요.",
+          "prop": "p_work",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "손재주",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-staple"
+          }
+        },
+        {
+          "id": "t12",
+          "name": "신문과 우편물 정리",
+          "desc": "누구나 쉽게 찾아 볼 수 있게 제자리에 두어요.",
+          "prop": "p_news",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-news"
+          }
+        },
+        {
+          "id": "t13",
+          "name": "비품 채우고 정리정돈",
+          "desc": "모자란 비품을 채우고 쓴 물건을 제자리에 놓아요.",
+          "prop": "p_supply",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "책임감",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "off-tidy"
+          }
         }
       ],
       "dialogue": [
@@ -2149,7 +2293,7 @@
         {
           "id": "d_i2",
           "speaker": "행정실장님",
-          "text": "행정실은 학교가 잘 돌아가도록 뒤에서 받쳐 주는 곳이에요. 서류, 전화, 방문객까지 모두 여기를 거쳐요.",
+          "text": "행정실은 학교가 잘 돌아가도록 뒤에서 받쳐 주는 곳이에요. 서류, 전화, 방문객까지 모두 여기를 거쳐요. 문서를 쓰고 사무실을 정리하는 사무보조원 일도 함께 해 볼 거예요.",
           "audio": ""
         },
         {
@@ -2202,8 +2346,8 @@
         "책임감"
       ],
       "info": {
-        "does": "학교의 문서, 예산, 시설, 민원 업무를 처리해서 선생님과 학생이 교육 활동에 집중할 수 있게 도와요.",
-        "path": "교육행정직 공무원 시험이나 교육공무직 채용으로 일할 수 있어요. 컴퓨터활용능력, 워드프로세서 자격증이 도움이 돼요.",
+        "does": "학교의 문서, 예산, 시설, 민원 업무를 처리해서 선생님과 학생이 교육 활동에 집중할 수 있게 도와요. 사무보조원은 간단한 문서를 쓰고, 서류를 복사하거나 파쇄하고, 사무실을 정리정돈해요.",
+        "path": "교육행정직 공무원 시험이나 교육공무직 채용으로 일할 수 있어요. 사무보조원은 컴퓨터와 복사기를 다룰 줄 알고, 규칙을 잘 지키고 정리정돈을 좋아하면 잘 맞아요. 컴퓨터활용능력, 워드프로세서 자격증이 도움이 돼요.",
         "related": "교육행정공무원, 사무보조원, 비서, 총무 사무원"
       },
       "reflection": [

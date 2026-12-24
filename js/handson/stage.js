@@ -391,6 +391,10 @@ const KITS = {
   'off-parcel': () => import('./kits/off-parcel.js'),
   'off-sick': () => import('./kits/off-sick.js'),
   'off-notice': () => import('./kits/off-notice.js'),
+  'off-doc': () => import('./kits/off-doc.js'),
+  'off-staple': () => import('./kits/off-staple.js'),
+  'off-news': () => import('./kits/off-news.js'),
+  'off-tidy': () => import('./kits/off-tidy.js'),
 };
 export const hasKit = id => !!KITS[id];
 
