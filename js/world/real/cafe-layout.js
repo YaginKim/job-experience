@@ -12,7 +12,7 @@ export const CAFE_SHEETS = {
   cards: [2248, 1036, 1200, 600], // 8 × 4 postcards
   beans: [3456, 1036, 300, 400], tea: [3764, 1036, 300, 400], carton: [3456, 1444, 260, 360], soy: [3724, 1444, 260, 360],
   tags: [2248, 1644, 800, 120], books: [2248, 1772, 1000, 256], trash: [3256, 1812, 300, 200], notice: [3564, 1812, 300, 220],
-  fern: [1864, 1553, 376, 376],
+  fern: [1864, 1553, 376, 376], bakery: [1864, 1936, 376, 108],
 };
 export function csheet(name, u0 = 0, v0 = 0, u1 = 1, v1 = 1) {
   const [x, y, w, h] = CAFE_SHEETS[name]; const [W, H] = CAFE_ATLAS;

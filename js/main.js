@@ -1,4 +1,4 @@
-import { normalizeContent, bgmTracks } from './core/content.js';
+import { normalizeContent, bgmTracks, jobsInside, jobsToPick } from './core/content.js';
 import { formatKoreanClock, parseHM } from './core/time.js';
 import {
   createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
@@ -11,6 +11,7 @@ import { runTask } from './ui/minigames.js';
 import { hasRealKit, hush } from './handson/stage.js';
 import { renderReport } from './ui/report.js';
 import { isTouch } from './world/controls.js';
+import { pickTarget } from './world/walk.js';
 import { isAdmin, setupAdminLogin } from './admin/auth.js';
 
 const $ = id => document.getElementById(id);
@@ -41,12 +42,13 @@ function renderSelect() {
   const c = app.content;
   $('site-title').textContent = c.title;
   document.title = c.title;
-  const jobs = c.jobs.filter(j => !j.hidden);
+  const jobs = jobsToPick(c);
   $('job-grid').innerHTML = jobs.map(j => `
     <button class="job-card" style="--c:${esc(j.color)}" data-id="${esc(j.id)}">
       <span class="emoji">${esc(j.emoji)}</span>
       <h2>${esc(j.name)}</h2>
       <p>${esc(j.summary)}</p>
+      ${jobsInside(c, j).map(d => `<span class="inside">${esc(d.emoji)} ${esc(j.place.props.find(p => p.id === d.entry.prop).label)} 앞에서 <b>${esc(d.name)}</b> 체험도 할 수 있어요</span>`).join('')}
       <span class="meta"><span>🕘 ${esc(j.dayStart)}~${esc(j.dayEnd)} · 업무 ${j.tasks.length}개</span><span class="go">체험하기 →</span></span>
     </button>`).join('') || '<p class="loading">아직 등록된 직업이 없어요.</p>';
   $('job-grid').querySelectorAll('.job-card').forEach(b => b.addEventListener('click', () => {
@@ -63,7 +65,7 @@ function toast(msg) {
 
 /** The realistic view when the workplace asks for it and the device can draw it; the simple one otherwise. */
 async function openWorld(box, job) {
-  if (['real', 'cafe', 'meal', 'lib', 'wash'].includes(job.place.look)) {
+  if (['real', 'cafe', 'meal', 'lib', 'wash', 'bakery'].includes(job.place.look)) {
     try {
       const { createRealWorld, canRunReal } = await import('./world/real/world-real.js');
       if (canRunReal()) return createRealWorld(box, job);
@@ -84,12 +86,24 @@ function renderViewSettings(world) {
   box.querySelectorAll('[data-sway]').forEach(b => b.addEventListener('click', () => { world.settings.set('sway', b.dataset.sway === 'true'); renderViewSettings(world); }));
 }
 
-export async function play(job, { onExit, content = app.content } = {}) {
+/** Dark cloth over the screen while the student goes from one workplace to another. */
+const curtain = {
+  async drop(text) { const c = $('curtain'); c.querySelector('span').textContent = text; c.classList.add('on'); await new Promise((r) => { setTimeout(r, 380); }); },
+  lift() { setTimeout(() => $('curtain').classList.remove('on'), 350); },
+};
+
+/**
+ * Starts a workday. resume = { game, at } goes on with a day that was left standing (its clock did not run meanwhile).
+ * host = { job, game, at, onExit } is the workplace this one was entered from: it waits, and leaving here leads back to it.
+ */
+export async function play(job, { onExit, content = app.content, resume = null, host = null } = {}) {
   showScreen('game'); bgm('job', content, job);
   document.activeElement?.blur?.();
   $('pause').classList.add('hidden');
-  const game = createGame(job);
-  const world = await openWorld($('world'), job);
+  const game = resume?.game || createGame(job);
+  const world = await openWorld($('world'), resume?.at ? { ...job, place: { ...job.place, spawn: resume.at } } : job); curtain.lift();
+  const doors = new Map(jobsInside(content, job).map(j => [j.entry.prop, { label: `${j.name} 직업체험하기`, short: '체험하기', act: () => enter(j) }])); // ways through to another job, and back
+  const out = host && job.place.props.find(p => p.type === 'door'); if (out) doors.set(out.id, { label: `${host.job.name} 업무로 돌아가기`, short: '돌아가기', act: () => leave() });
   const propIds = new Set(job.place.props.map(p => p.id));
   const s = { job, game, world, busy: 0, paused: false, ended: false, raf: 0, last: 0, onExit };
   app.session = s;
@@ -152,7 +166,7 @@ export async function play(job, { onExit, content = app.content } = {}) {
     $('memo-list').querySelectorAll('[data-direct]').forEach(b => b.addEventListener('click', () => {
       const t = job.tasks.find(x => x.id === b.dataset.direct); if (t) doTask(t);
     }));
-    world.setActiveProps([...new Set(avail.filter(located).map(t => t.prop))]);
+    s.active = [...new Set(avail.filter(located).map(t => t.prop))]; world.setActiveProps(s.active);
   }
 
   let hudTimer = 0;
@@ -169,20 +183,32 @@ export async function play(job, { onExit, content = app.content } = {}) {
       checkEnd();
     }
     world.update(running ? dt : 0);
-    const target = running ? world.getTarget() : null;
+    let target = running ? world.getTarget() : null; let door = null;
+    if (running && doors.size) { const p = world.getPlayer(); const near = pickTarget(job.place.props, new Set([...s.active, ...doors.keys()]), p.x, p.z, p.yaw); if (doors.has(near)) { door = doors.get(near); target = null; } }
     const tasks = target ? tasksAt(target) : [];
     if (tasks.length) {
       $('prompt-text').textContent = tasks[0].name + (tasks.length > 1 ? ` 외 ${tasks.length - 1}개` : '');
     }
-    const thing = running ? world.getInteract?.() : null; const extra = thing && (thing.first || !tasks.length) ? thing : null;
+    const thing = running ? world.getInteract?.() : null; const extra = thing && (thing.first || (!tasks.length && !door)) ? thing : door;
     if (extra) $('prompt-text').textContent = extra.label;
     $('prompt').classList.toggle('hidden', !tasks.length && !extra);
     $('btn-act').disabled = !tasks.length && !extra;
-    $('btn-act').textContent = extra ? extra.label : tasks.length ? tasks[0].name.slice(0, 6) : '업무';
+    $('btn-act').textContent = extra ? extra.short || extra.label : tasks.length ? tasks[0].name.slice(0, 6) : '업무';
     s.currentTasks = tasks; s.extra = extra;
   }
 
   function act() { if (s.extra) s.extra.act(); else if (s.currentTasks?.length) doTask(s.currentTasks[0]); }
+
+  const here = () => { const p = world.getPlayer(); return { x: p.x, z: p.z, rot: p.yaw * 180 / Math.PI }; };
+  /** Leaves without a report. In a job entered from another one the day is kept, to go on with later. */
+  function leave() { if (s.gone || (s.busy && !s.paused)) return; s.gone = true; if (host) (host.game.inside ||= {})[job.id] = { game, at: here() }; cleanup(); exit(); }
+
+  /** Goes through to a job inside this one. This day stands still until the student comes back. */
+  async function enter(inner) {
+    if (s.busy || s.ended || s.gone) return; s.gone = true; s.busy += 1; world.controls.setEnabled(false); $('prompt').classList.add('hidden');
+    const at = here(); await curtain.drop(`${inner.emoji} ${inner.name} 체험하러 가는 중… (${job.name} 업무는 멈춰 있어요)`); cleanup();
+    await play(inner, { content, resume: game.inside?.[inner.id] || null, host: { job, game, at, onExit } });
+  }
 
   function checkEnd() { if (!s.ended && !s.busy && isDayOver(game)) endDay(); }
 
@@ -195,7 +221,8 @@ export async function play(job, { onExit, content = app.content } = {}) {
     if (job.outro.length) await playLines(job, job.outro);
     const sum = summarize(game);
     cleanup();
-    renderReport($('screen-report'), job, sum, { onAgain: () => exit() });
+    if (host) delete host.game.inside?.[job.id]; // done: next time it starts afresh
+    renderReport($('screen-report'), job, sum, { onAgain: () => exit(), again: host ? `${host.job.name} 업무로 돌아가기` : '' });
     showScreen('report', content);
   }
 
@@ -221,7 +248,8 @@ export async function play(job, { onExit, content = app.content } = {}) {
   $('btn-pause').onclick = () => setPaused(true);
   $('btn-resume').onclick = () => setPaused(false);
   $('btn-endday').onclick = () => { setPaused(false); endDay(); };
-  $('btn-quit').onclick = () => { cleanup(); exit(); };
+  $('btn-quit').textContent = host ? `${host.job.name} 업무로 돌아가기` : '직업 선택으로';
+  $('btn-quit').onclick = () => leave();
 
   function cleanup() {
     cancelAnimationFrame(s.raf);
@@ -232,13 +260,15 @@ export async function play(job, { onExit, content = app.content } = {}) {
     world.dispose();
     app.session = null;
   }
-  function exit() { if (onExit) onExit(); else { showScreen('select'); } }
+  async function exit() {
+    if (host) { await curtain.drop(`${host.job.emoji} ${host.job.name}`); play(host.job, { content, onExit: host.onExit, resume: { game: host.game, at: host.at } }); } else if (onExit) onExit(); else showScreen('select');
+  }
 
   renderHud();
   s.raf = requestAnimationFrame(frame);
   if (!isTouch()) $('click-hint').classList.remove('hidden');
-  await busy(() => playLines(job, job.intro));
-  if (world.getInteract && app.session === s) toast('💡 출입문 옆 스위치로 불을 켜고 끌 수 있어요');
+  if (!resume) await busy(() => playLines(job, job.intro));
+  if (resume && app.session === s) toast(`▶ ${job.name} 업무를 이어서 해요. 그동안 시간은 멈춰 있었어요`); else if (world.getInteract && app.session === s) toast('💡 출입문 옆 스위치로 불을 켜고 끌 수 있어요');
   if (app.session !== s) return;
   const first = newlyAppeared(game);
   renderHud();

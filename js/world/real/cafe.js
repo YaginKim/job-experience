@@ -4,10 +4,11 @@ import { Geo, MAT, surf, hex } from './geo.js';
 import { walls, wallSheet, propOutline, placeKey } from './workshop.js';
 import { csheet, ART } from './cafe-layout.js';
 import * as P from './cafe-props.js';
+import { cafeOven, cafeOvenGlass, CAFE_OVEN } from './bakery-props.js';
 
 const { K } = P;
 export const H = 3;
-export const VERSION = 'cafe-1'; // raise when the model or the light changes
+export const VERSION = 'cafe-2'; // raise when the model or the light changes
 const deg = Math.PI / 180;
 
 // A low sun to the south-west: it comes in through the glass, runs along the floor and climbs the north wall.
@@ -129,10 +130,11 @@ export function describe(place, sizeOf = () => [0.8, 0.6]) {
     st.at(sw.x, sw.y, sw.z, () => { st.box(0.125, 0.125, 0.012, 0, -0.0625, 0.006, K.white, { bev: 0.004 }); for (const q of [-0.026, 0.026]) st.at(q, 0, 0.0125, () => st.box(0.044, 0.088, 0.008, 0, -0.044, 0, K.white, { bev: 0.003 }), 0, 0.05); st.box(0.02, 0.0035, 0.002, -0.026, -0.036, 0.0175, surf('#ffb04a', 0.4, 0, MAT.GLOW), { bev: 0 }); }, sw.ry); }
 
   // ---- props, with a different table and chairs at each number
-  const cache = new Map(); const build = (t, size) => { if (!cache.has(t)) cache.set(t, P.buildCafeProp(t, size)); return cache.get(t); }; let nTable = 0;
+  const cache = new Map(); const build = (t, size) => { if (!cache.has(t)) cache.set(t, t === 'cafeoven' ? (() => { const g = new Geo(); cafeOven(g); return g; })() : P.buildCafeProp(t, size)); return cache.get(t); }; let nTable = 0;
   const props = place.props.map((p) => {
     let { x, z } = p; let type = p.type; if (type === 'cafetable') { const k = nTable++ % 3; if (k) type = `cafetable#${k}`; }
     if (p.type === 'door' || p.type === 'whiteboard') { if (Math.abs(z) > D / 2 - 0.4) z = Math.sign(z) * (D / 2 - 0.045); else if (Math.abs(x) > W / 2 - 0.4) x = Math.sign(x) * (W / 2 - 0.045); }
+    if (p.type === 'cafeoven') { panes.push({ x, z, ry: p.rot * deg, geo: cafeOvenGlass(), tint: 0.14 }); const a = p.rot * deg; const b = CAFE_OVEN.d / 2 + 0.03; st.at(x - Math.sin(a) * b, 1.98, z - Math.cos(a) * b, () => { st.box(0.98, 0.33, 0.022, 0, -0.165, 0.011, K.walnut, { bev: 0.004, max: 0.4 }); st.print(0.94, 0.27, 0, 0, 0.0226, csheet('bakery'), 0.5); }, a); } // the way into the bakery
     if (p.type === 'pastry') panes.push({ prop: p.id, x, z, ry: p.rot * deg, geo: caseGlass() });
     return { id: p.id, type, x, z, ry: p.rot * deg, geo: build(type, sizeOf(p.type)) };
   });

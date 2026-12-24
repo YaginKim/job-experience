@@ -286,6 +286,25 @@ export const PROP_TYPES = {
   washbench: { name: '걸레·세제 작업대', build(g) {
     table(g, 1.6, 0.7, 0.86, '#c4cacd', '#8f979f'); ['#2f6fc0', '#e2b62c', '#6d7378'].forEach((c, i) => box(g, 0.24, 0.12, 0.18, c, -0.56 + i * 0.32, 0.86, 0)); ['#4aa3d6', '#2f3438', '#57b487'].forEach((c, i) => cyl(g, 0.04, 0.22, c, 0.36 + i * 0.15, 0.86, 0));
   } },
+  // ---------- 제빵실 ----------
+  cafeoven: { name: '카페 오븐', build(g) {
+    box(g, 0.9, 0.7, 0.7, '#aeb6ba'); box(g, 0.9, 0.78, 0.7, '#c4cacd', 0, 0.72, 0); box(g, 0.6, 0.5, 0.02, '#8a4a20', -0.08, 0.84, 0.36, { emissive: '#a5521c', emissiveIntensity: 0.6 }); box(g, 0.6, 0.03, 0.05, '#dfe3e5', -0.08, 1.38, 0.38); box(g, 0.14, 0.56, 0.02, '#23272a', 0.36, 0.82, 0.36);
+  } },
+  deckoven: { name: '3단 데크 오븐', build(g) {
+    box(g, 1.34, 1.72, 0.92, '#c4cacd'); for (let i = 0; i < 3; i++) { box(g, 0.92, 0.2, 0.02, '#7a3d18', -0.13, 0.46 + i * 0.4, 0.47, { emissive: '#a5521c', emissiveIntensity: 0.5 }); box(g, 0.92, 0.03, 0.05, '#c5281f', -0.13, 0.43 + i * 0.4, 0.5); box(g, 0.26, 0.3, 0.02, '#23272a', 0.5, 0.42 + i * 0.4, 0.47); }
+  } },
+  floormixer: { name: '반죽기', build(g) {
+    box(g, 0.48, 0.09, 0.62, '#cdd5d9'); box(g, 0.24, 0.95, 0.2, '#cdd5d9', 0, 0.09, -0.2); box(g, 0.34, 0.28, 0.62, '#cdd5d9', 0, 0.97, 0); cyl(g, 0.16, 0.3, '#dfe3e5', 0, 0.44, 0.12, {}, 0.19); cyl(g, 0.2, 0.18, '#eef2f3', 0, 0.75, 0.12, { transparent: true, opacity: 0.35 }, 0.13);
+  } },
+  scaletable: { name: '계량 작업대', build(g) {
+    table(g, 1.8, 0.8, 0.86, '#c4cacd', '#8f979f'); box(g, 0.28, 0.11, 0.3, '#f3f3f0', 0, 0.86, 0.12); cyl(g, 0.1, 0.1, '#dfe3e5', 0, 0.97, 0.12, {}, 0.16); ['#c9a063', '#7fa9c9', '#6b3a20'].forEach((c, i) => cyl(g, 0.06, 0.16, c, -0.62 + i * 0.16, 0.86, -0.1));
+  } },
+  pantable: { name: '패닝 작업대', build(g) {
+    table(g, 1.8, 0.8, 0.86, '#c4cacd', '#8f979f'); box(g, 0.58, 0.02, 0.38, '#26241f', 0.05, 0.86, 0.08); for (let i = 0; i < 8; i++) cyl(g, 0.03, 0.045, '#f7f1e6', -0.15 + (i % 4) * 0.133, 0.88, i < 4 ? 0 : 0.165, {}, 0.04);
+  } },
+  packtable: { name: '포장 작업대', build(g) {
+    table(g, 1.8, 0.7, 0.86, '#c4cacd', '#8f979f'); for (let i = 0; i < 4; i++) box(g, 0.176, 0.05, 0.1, '#c69a68', -0.4 + i * 0.26, 0.86, 0.05); box(g, 0.6, 0.02, 0.4, '#e3e6e6', -0.42, 0.86, -0.1);
+  } },
   keydesk: { name: '고객 접수대', build(g) {
     box(g, 1.4, 0.98, 0.54, '#dfe3e1'); box(g, 1.44, 0.04, 0.62, '#c9a878', 0, 0.98, 0); box(g, 0.4, 0.26, 0.03, '#22282b', 0.42, 1.12, -0.1); box(g, 0.6, 0.34, 0.02, '#f4f6f6', -0.29, 1.02, -0.27);
   } },
@@ -299,6 +318,7 @@ export const PROP_CATEGORIES = [
   ['학교 행정실', ['copier', 'mailbox', 'phone', 'visitordesk']],
   ['급식실', ['servingline', 'stove', 'preptable', 'trayrack', 'dishwasher', 'handwash']],
   ['스팀 세차장', ['washcar', 'steamer', 'gearrack', 'matrack', 'washbench', 'keydesk']],
+  ['제빵실', ['deckoven', 'floormixer', 'scaletable', 'pantable', 'packtable', 'cafeoven']],
 ];
 
 export function buildProp(type) {

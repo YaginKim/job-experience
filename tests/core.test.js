@@ -109,7 +109,7 @@ test('shipped content.json is valid and every task is reachable', async () => {
   const r = validateContent(c);
   assert.deepEqual(r.errors, []);
   assert.deepEqual(r.warnings, []);
-  assert.deepEqual(c.jobs.map(j => j.id), ['assembly', 'cafe', 'library', 'schooloffice', 'cafeteria', 'carwash']);
+  assert.deepEqual(c.jobs.map(j => j.id), ['assembly', 'cafe', 'baker', 'library', 'schooloffice', 'cafeteria', 'carwash']);
   for (const j of c.jobs) {
     for (const p of j.place.props) {
       assert.ok(Math.abs(p.x) <= j.place.width / 2 && Math.abs(p.z) <= j.place.depth / 2, `${j.id}/${p.id} outside room`);

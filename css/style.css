@@ -124,6 +124,11 @@ body.in-game .admin-btn, body.in-admin .admin-btn, body:not(.in-menu) .sound-btn
 .click-hint { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: rgba(20, 24, 33, .6); color: #fff; font-size: 14px; pointer-events: none; }
 @keyframes pop { from { transform: translate(-50%, -8px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 
+/* going through to a job inside another one */
+.curtain { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: #17120e; color: #ffe9cf; font-size: 22px; font-weight: 700; text-align: center; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+.curtain.on { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+.job-card .inside { font-size: 13px; line-height: 1.45; padding: 7px 10px; border-radius: 9px; background: #fff3e2; color: #7a4a1c; }
+
 .touch-only { display: none; }
 body.touch .touch-only { display: block; }
 body.touch .crosshair, body.touch .prompt kbd { display: none; }

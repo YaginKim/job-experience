@@ -145,6 +145,7 @@ function tabBasic(j) {
       ${field('하루 시작 시각', input('dayStart', j.dayStart, { type: 'time' }))}
       ${field('하루 끝 시각', input('dayEnd', j.dayEnd, { type: 'time' }))}
       ${field('실제 플레이 시간 (분)', input('realMinutes', j.realMinutes, { type: 'number', attrs: 'min="2" max="40" step="1"' }))}
+      ${field('들어가는 곳', `<select data-act-change="entry"><option value="">직업 선택 화면</option>${S.content.jobs.filter(o => o.id !== j.id).map(o => `<optgroup label="${esc(o.name)} 안에서">${o.place.props.map(p => `<option value="${esc(o.id)}|${esc(p.id)}" ${j.entry?.job === o.id && j.entry?.prop === p.id ? 'selected' : ''}>${esc(o.name)} · ${esc(p.label || p.type)} 앞</option>`).join('')}</optgroup>`).join('')}</select>`)}
       <label class="field"><span>학생 화면에서 숨기기</span><input type="checkbox" data-path="hidden" ${j.hidden ? 'checked' : ''} data-rerender style="width:22px;height:22px" /></label>
       ${field('소개 (카드에 보여요)', `<textarea data-path="summary">${esc(j.summary)}</textarea>`, true)}
     </div></div>
@@ -173,8 +174,8 @@ function tabPlace(j) {
       ${field('벽 색', input('place.wall', p.wall, { type: 'color' }))}
       ${field('바닥 무늬', styleSelect('place.floorStyle', FLOOR_STYLES, p.floorStyle))}
       ${field('벽 모양', styleSelect('place.wallStyle', WALL_STYLES, p.wallStyle))}
-      ${field('화면 방식', styleSelect('place.look', { '': '기본', real: '사실적 (보호작업장)', cafe: '사실적 (카페)', meal: '사실적 (급식실)', lib: '사실적 (도서관)', wash: '사실적 (스팀 세차장)' }, p.look))}
-    </div>${p.look ? '<p class="hint">사실적인 화면은 늦은 오후의 보호작업장 건물, 교내 카페, 이른 아침의 급식실, 점심시간의 이음 도서관, 지하 스팀 세차장 가운데 하나로 보여요. 소품을 옮기면 처음 열 때 빛을 다시 계산해서, 잠깐 거칠게 보였다가 또렷해져요. 바닥 무늬와 벽 모양은 기본 화면에서만 쓰여요.</p>' : ''}<p class="hint">무늬는 고른 색을 바탕으로 그려져요. 위쪽 [▶ 미리 플레이]로 바로 확인할 수 있어요.</p></div>
+      ${field('화면 방식', styleSelect('place.look', { '': '기본', real: '사실적 (보호작업장)', cafe: '사실적 (카페)', meal: '사실적 (급식실)', lib: '사실적 (도서관)', wash: '사실적 (스팀 세차장)', bakery: '사실적 (제빵실)' }, p.look))}
+    </div>${p.look ? '<p class="hint">사실적인 화면은 늦은 오후의 보호작업장 건물, 교내 카페, 이른 아침의 급식실, 점심시간의 이음 도서관, 지하 스팀 세차장, 카페 뒤 제빵실 가운데 하나로 보여요. 소품을 옮기면 처음 열 때 빛을 다시 계산해서, 잠깐 거칠게 보였다가 또렷해져요. 바닥 무늬와 벽 모양은 기본 화면에서만 쓰여요.</p>' : ''}<p class="hint">무늬는 고른 색을 바탕으로 그려져요. 위쪽 [▶ 미리 플레이]로 바로 확인할 수 있어요.</p></div>
     <div class="panel"><h3>평면도</h3>
       <p class="hint">오른쪽에서 소품을 고른 뒤 평면도를 클릭하면 놓여요. 놓인 소품은 끌어서 옮기고, 클릭해서 이름·방향을 바꿔요. 소품의 굵은 선이 앞면이에요. 노란 소품은 업무가 있는 곳, 파란 원은 시작 위치예요.</p>
       <div class="plan-wrap">
@@ -383,6 +384,7 @@ function bind() {
     const el = e.target;
     const act = el.dataset.actChange;
     if (act === 'rename-id') return renameJobId(el);
+    if (act === 'entry') { const [a, b] = el.value.split('|'); job().entry = { job: a || '', prop: b || '' }; markDirty(); render(); return; }
     if (act === 'correct') { const t = job().tasks[+el.dataset.i]; t.choice.options.forEach((o, k) => { o.correct = k === +el.dataset.k; }); markDirty(); return; }
     if (act === 'music-add') return addTracks([...el.files]);
     if (act === 'upload') return uploadAudio(+el.dataset.i, el.files[0]);
@@ -521,7 +523,7 @@ function renameJobId(el) {
   const j = job(); const v = el.value.trim();
   if (!/^[a-zA-Z0-9_-]+$/.test(v)) { alert('영문, 숫자, -, _ 만 쓸 수 있어요.'); el.value = j.id; return; }
   if (S.content.jobs.some(x => x !== j && x.id === v)) { alert('이미 있는 ID예요.'); el.value = j.id; return; }
-  j.id = v; S.jobId = v; markDirty(); render();
+  for (const o of S.content.jobs) if (o.entry?.job === j.id) o.entry.job = v; j.id = v; S.jobId = v; markDirty(); render();
 }
 
 function addJob() {
@@ -540,7 +542,7 @@ function addJob() {
 function copyJob(j) {
   const c = clone(j);
   c.id = uniqueId(`${j.id}_`, new Set(S.content.jobs.map(x => x.id)));
-  c.name = `${j.name} (복사본)`;
+  c.name = `${j.name} (복사본)`; c.entry = { job: '', prop: '' }; // one door leads to one job
   c.dialogue.forEach(d => { if (String(d.audio).startsWith('pending:')) d.audio = ''; });
   S.content.jobs.splice(S.content.jobs.indexOf(j) + 1, 0, normalizeJob(c));
   S.jobId = c.id; markDirty(); render();

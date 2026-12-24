@@ -55,6 +55,15 @@ export const HANDSON_KITS = {
   'wash-mat': '스팀 세차장 · 발판 세척',
   'wash-lost': '스팀 세차장 · 차 안의 지갑 찾기 (대화 + 보관)',
   'wash-check': '스팀 세차장 · 마지막 점검과 차 전달 (대화 + 열쇠)',
+  'bread-gear': '제빵실 · 위생 준비',
+  'bread-weigh': '제빵실 · 재료 계량 (저울 읽기)',
+  'bread-sift': '제빵실 · 가루 체 치기',
+  'bread-mix': '제빵실 · 반죽하기 (반죽기)',
+  'bread-pan': '제빵실 · 패닝하기 (짤주머니)',
+  'bread-bake': '제빵실 · 오븐에 굽기',
+  'bread-cool': '제빵실 · 꺼내서 식히기',
+  'bread-pack': '제빵실 · 머핀 고르고 포장하기 (대화 + 이름표)',
+  'bread-clean': '제빵실 · 작업대 청소',
   'off-copy': '학교 행정도우미 · 가정통신문 복사',
   'off-mail': '학교 행정도우미 · 우편물 분류',
   'off-phone': '학교 행정도우미 · 학부모 전화 응대 (대화 + 전화 메모)',
@@ -72,7 +81,7 @@ export const HANDSON_KITS = {
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'bread-pack', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
 /** 직접 해 보기 장면 중 업무의 '순서 단계'를 장면 속 목록(책, 서류)으로 쓰는 것 */
 export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart', 'off-file']);
 
@@ -117,6 +126,7 @@ export function normalizeJob(j) {
     dayEnd: j.dayEnd || '12:00',
     realMinutes: Number(j.realMinutes) > 0 ? Number(j.realMinutes) : 8,
     hidden: !!j.hidden,
+    entry: { job: j.entry?.job || '', prop: j.entry?.prop || '' }, // a job that is entered from inside another one: which job, and at which of its props
     place: {
       width: Number(place.width) > 0 ? Number(place.width) : 12,
       depth: Number(place.depth) > 0 ? Number(place.depth) : 10,
@@ -167,6 +177,11 @@ export function bgmTracks(content, place) {
   return (ids || []).map(id => content?.music?.tracks.find(t => t.id === id)).filter(Boolean);
 }
 
+/** The jobs that are entered at a prop inside this one (the bakery behind the café's oven). */
+export const jobsInside = (content, job) => (content?.jobs || []).filter(j => !j.hidden && j.id !== job.id && j.entry?.job === job.id && job.place.props.some(p => p.id === j.entry.prop));
+/** The jobs on the selection screen: those that are not entered from inside another visible one. */
+export const jobsToPick = content => content.jobs.filter(j => !j.hidden && !content.jobs.some(o => !o.hidden && jobsInside(content, o).includes(j)));
+
 function dupes(ids) {
   const seen = new Set(); const out = new Set();
   for (const id of ids) { if (seen.has(id)) out.add(id); seen.add(id); }
@@ -194,6 +209,7 @@ export function validateContent(content) {
       if (t.type === 'handson' && !HANDSON_KITS[t.handson?.kit]) warnings.push(`${where} 업무 "${t.name}"의 직접 해 보기 장면이 없습니다. 길게 누르기로 대신 진행됩니다.`);
       if (t.type === 'sequence' && (t.sequence?.steps || []).length < 2) warnings.push(`${where} 업무 "${t.name}"의 순서 단계가 2개 미만입니다.`);
     }
+    if (job.entry?.job) { const host = jobs.find(j => j.id === job.entry.job); if (!host || !host.place?.props?.some(p => p.id === job.entry.prop)) warnings.push(`${where} 들어가는 문으로 고른 소품이 없습니다. 직업 선택 화면에서 바로 들어가게 됩니다.`); }
     for (const ref of [...(job.intro || []), ...(job.outro || [])]) if (!lines.has(ref)) warnings.push(`${where} 시작/마무리 대사(${ref})가 없습니다.`);
   }
   return { ok: errors.length === 0, errors, warnings };

@@ -2,7 +2,7 @@
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function renderReport(root, job, summary, { onAgain }) {
+export function renderReport(root, job, summary, { onAgain, again = '' }) {
   const pct = summary.maxScore ? Math.round((summary.score / summary.maxScore) * 100) : 0;
   const skills = Object.entries(summary.skills).sort((a, b) => b[1].max - a[1].max);
   const best = skills.filter(([, v]) => v.max).map(([k, v]) => [k, v.got / v.max]).sort((a, b) => b[1] - a[1])[0];
@@ -43,7 +43,7 @@ export function renderReport(root, job, summary, { onAgain }) {
   <div class="report-actions">
     <button class="btn primary" id="rp-image">🖼 이미지로 저장</button>
     <button class="btn" id="rp-print">🖨 인쇄 / PDF 저장</button>
-    <button class="btn" id="rp-again">다른 직업 체험하기</button>
+    <button class="btn" id="rp-again">${esc(again || '다른 직업 체험하기')}</button>
   </div>`;
   root.scrollTop = 0;
   root.querySelector('#rp-print').addEventListener('click', () => window.print());

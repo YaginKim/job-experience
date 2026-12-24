@@ -46,4 +46,10 @@ export const PROP_SIZES = {
   matrack: [1.6, 0.7],
   washbench: [1.6, 0.7],
   keydesk: [1.4, 0.6],
+  cafeoven: [0.9, 0.75],
+  deckoven: [1.35, 0.95],
+  floormixer: [0.7, 0.8],
+  scaletable: [1.8, 0.8],
+  pantable: [1.8, 0.8],
+  packtable: [1.8, 0.7],
 };

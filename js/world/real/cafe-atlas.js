@@ -32,6 +32,7 @@ export function drawCafeAtlas(art = {}) {
     spaced('메뉴', w / 2, 104, F(70, 700), '#f3ead6', 26); x.strokeStyle = 'rgba(243,234,214,.6)'; x.lineWidth = 3; x.beginPath(); x.moveTo(90, 138); x.lineTo(w - 90, 138); x.stroke();
     MENU.forEach(([n, p], i) => { const cx = i % 2; const y = 222 + (i >> 1) * 100; const a = 90 + cx * 540; text(n, a, y, F(50, 600), '#f3ead6'); text(p, a + 470, y, F(46, 600), '#e9b98a', 'right'); });
     text('따뜻하게  ·  차갑게  고를 수 있어요', 90, 540, F(34, 500), '#b9cbb4'); text('오트 · 두유로 바꿀 수 있어요', 90, 592, F(34, 500), '#b9cbb4'); leaf(1060, 596, 90, 0.5, '#7fa27a'); leaf(1060, 596, 78, -0.3, '#8fb388'); leaf(1060, 596, 70, 1.2, '#6d9169'); });
+  on('bakery', (w, h) => { fill('#6b4226', 0, 0, w, h); spaced('제과제빵사 체험', w / 2, 50, F(39, 800), '#fdeccb', 1); spaced('오븐 앞에서 시작해요', w / 2, 90, F(26, 700), '#f3c98d', 1); });
   on('pickup', (w, h) => { fill('#f4e7cf', 0, 0, w, h); spaced('픽업대', w / 2, 84, F(66, 700), '#55321f', 14); });
   on('open', (w, h) => { walnut(w, h, '#6a4127'); spaced('영업 중', w / 2, 112, F(62, 700), '#f7ecd8', 8); text('14:00 - 17:00', w / 2, 164, F(34, 600), '#e9c8a0', 'center'); });
   on('logo', (w, h) => { fill('#f2e8d6', 0, 0, w, h); x.strokeStyle = '#55321f'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, h / 2, 84, 0, 7); x.stroke(); text('포딩', w / 2, 112, F(62, 800), '#55321f', 'center'); text('카페', w / 2, 152, F(30, 700), '#8a5a3b', 'center'); });
