@@ -57,6 +57,12 @@ body.in-game .admin-btn, body.in-admin .admin-btn, body:not(.in-menu) .sound-btn
 .start-btn:hover { background: #ffd853; }
 .start-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #d99a10, 0 8px 14px rgba(90, 70, 10, .26); }
 .start-btn:focus-visible { outline: 4px solid #2767b8; outline-offset: 5px; }
+.start-full { margin-top: clamp(0px, .6vh, 6px); padding: 10px 22px 11px; border: 2px solid rgba(39, 103, 184, .35); border-radius: 999px; background: rgba(255, 255, 255, .88); color: #24558f; font-size: 17px; font-weight: 800; cursor: pointer; }
+.start-full:hover { background: #fff; } .start-full:focus-visible { outline: 4px solid #2767b8; outline-offset: 3px; } [data-full][hidden] { display: none !important; }
+.start-turn { display: none; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .7); color: #24558f; font-size: 15px; font-weight: 700; }
+@media (orientation: portrait) and (max-width: 640px) { body.touch .start-turn { display: block; } }
+@media (max-height: 480px) { .start-mid { inset: 0 0 5vh; gap: 7px; } .start-title { width: min(92vw, 100vh); } .start-ver { padding: 5px 14px 6px; } .start-btn { margin-top: 0; } .start-full { padding: 6px 18px 7px; font-size: 15px; } }
+.full-steps { margin: 0 0 16px; padding-left: 1.3em; text-align: left; font-size: 17px; line-height: 1.7; } #full-help { z-index: 90; }
 .start-by { position: absolute; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 4px 12px 5px; border-radius: 999px; background: rgba(255, 255, 255, .82); color: #24558f; font-size: 14px; font-weight: 700; line-height: 1.3; }
 .cloud { position: absolute; width: calc(var(--w) * 1vmax); left: var(--x); top: var(--y); fill: #fff; opacity: var(--o, .9); animation: drift var(--t) ease-in-out infinite alternate; }
 .c1 { --w: 17; --x: 4%; --y: 9%; --t: 17s; } .c2 { --w: 11; --x: 22%; --y: 2%; --t: 23s; --o: .65; } .c3 { --w: 20; --x: 74%; --y: 13%; --t: 20s; } .c4 { --w: 10; --x: 89%; --y: 44%; --t: 15s; --o: .75; } .c5 { --w: 13; --x: -3%; --y: 47%; --t: 21s; --o: .75; }
@@ -272,7 +278,7 @@ body.touch .prompt { bottom: 250px; font-size: 15px; }
 /* 사실적인 화면의 업무: 3D 작업장이 그대로 비쳐 보여요 */
 #handson.real { background: none; transform: none; }
 body.in-task .hud { visibility: hidden; }
-#handson .hs-tag { font-size: 21px; font-weight: 800; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: rgba(24, 20, 16, .78); stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
+#handson .hs-tag { font-size: var(--tag, 21px); font-weight: 800; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: rgba(24, 20, 16, .78); stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
 #handson.real .hs-float { paint-order: stroke; stroke: rgba(255, 253, 246, .92); stroke-width: 9px; stroke-linejoin: round; }
 #handson.real .hs-zone { fill: rgba(255, 214, 64, .13); stroke: #ffd23f; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .6)); }
 #handson.shake .hs-svg { animation: hs-shake .3s ease; }
@@ -282,6 +288,14 @@ body.in-task .hud { visibility: hidden; }
 #handson.dragging, #handson.dragging * { cursor: grabbing !important; }
 #handson .hs-top { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); pointer-events: none; }
 #handson .hs-title { display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255, 253, 248, .92); font-weight: 800; color: #5a3b28; box-shadow: var(--shadow); }
+#handson .hs-full { display: none; pointer-events: auto; padding: 9px 16px; border: 2px solid #e2d5c1; border-radius: 999px; background: rgba(255, 253, 248, .97); box-shadow: 0 6px 18px rgba(40, 30, 20, .25); font-size: 15px; font-weight: 800; color: #1f55b8; white-space: nowrap; cursor: pointer; }
+#handson .hs-zoom { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 4; display: none; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255, 253, 248, .92); box-shadow: 0 6px 18px rgba(40, 30, 20, .25); }
+body.touch #handson .hs-zoom, #handson.zoomed .hs-zoom { display: flex; }
+#handson .hs-zoom button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #eaf1ff; color: #1f55b8; font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; } #handson .hs-zoom button:disabled { opacity: .35; cursor: default; }
+#handson .hs-zoom span { font-size: 13px; font-weight: 800; color: #4a3b2e; }
+#handson.zoomed .hs-svg { cursor: grab; }
+#handson:has(.hs-result) .hs-zoom { display: none !important; }
+#handson .hs-need { display: inline-block; margin: 5px 3px 0; padding: 1px 9px; border-radius: 9px; background: #fff0d6; color: #7a3a10; font-size: .92em; white-space: nowrap; } #handson .hs-need.ok { background: #e2f4e7; color: #22683e; }
 #handson .hs-sheet { position: absolute; top: 14px; left: 14px; width: min(300px, 34vw); max-height: calc(100% - 150px); overflow: auto; padding: 14px 16px 12px; background: #fff6b8; border-radius: 4px 4px 4px 18px; box-shadow: 0 10px 24px rgba(60, 40, 10, .22); transform: rotate(-1.5deg); font-size: clamp(13px, 1.55vw, 17px); color: #4a3b1f; cursor: pointer; }
 #handson .hs-sheet::before { content: ''; position: absolute; top: -8px; left: 50%; width: 70px; height: 18px; margin-left: -35px; background: rgba(255, 255, 255, .55); transform: rotate(2deg); }
 #handson .hs-sheet b { display: block; margin-bottom: 6px; font-size: 1.05em; }
@@ -397,9 +411,15 @@ body.in-task .hud { visibility: hidden; }
 @media (max-width: 640px) { .mu-places > div { grid-template-columns: 1fr; gap: 2px; } .mu-head { grid-template-columns: 1fr 1fr; } }
 .mu-head .field { min-width: 0; }
 .mu-head .field input { width: 100%; min-width: 0; }
+/* 휴대폰 가로: 멈춤 카드의 버튼을 설정 옆에 두어 바로 보이게 */
+@media (max-height: 560px) and (min-width: 600px) {
+  #pause { padding: 10px; } #pause .card { width: min(780px, 100%); max-height: calc(100vh - 20px); padding: 16px 20px; grid-template-columns: 1fr 230px; gap: 8px 22px; align-items: start; }
+  #pause h2 { grid-column: 1; grid-row: 1; margin: 0; } #sound-settings { grid-column: 1; grid-row: 2 / span 3; } #pause #view-settings { grid-column: 1; grid-row: 5; } #pause .card > .btn { grid-column: 2; }
+}
 /* 멈춤 화면의 버튼을 대사 상자가 가리지 않게 */
 body:has(#pause:not(.hidden)) #dialogue { visibility: hidden; }
 
 /* 좁은 화면: 안내·선택지 칸이 '업무 그만하기' 자리를 비켜요 (위 규칙을 덮어쓰도록 맨 아래에 둬요) */
 @media (max-width: 1150px) { #handson .hs-hint, #handson .hs-choices { --shift: 0; left: 14px; right: 200px; width: auto; } }
 @media (max-width: 640px) { #handson .hs-hint, #handson .hs-choices { right: 14px; bottom: 74px; } }
+@media (orientation: portrait) and (max-width: 640px) { body.touch #handson .hs-top { left: auto; right: 12px; transform: none; } body.touch #handson .hs-title { display: none; } body.touch #handson .hs-full { display: block; } #handson .hs-zoom { top: auto; right: auto; left: 14px; bottom: 14px; transform: none; flex-direction: row; padding: 2px 4px; } #handson .hs-say { max-width: 60vw; } }

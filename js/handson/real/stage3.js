@@ -96,9 +96,9 @@ export function openReal(task, world, setup) {
     view, lens: view.lens, table: setup.view.table ?? 0, wall: setup.view.wall ?? 0, v3, front: v3.clone().set(0, 0, 1), up: v3.clone().set(0, 1, 0),
     parts: new Set(), part: o => new Part(st, o), press: (corners, obj, o) => new Spot(st, corners, obj, o),
     /** Another camera position at the same place. */
-    async aim(v, ms) { st.stopGuide(); st.clearZones(); if (v.table != null) st.table = v.table; if (v.wall != null) st.wall = v.wall; const done = st.view.aim(v, ms); for (const p of st.parts) { if (p.p) Object.assign(p, pick(st.lens.project(p.p))); p.apply(); } await done; },
+    async aim(v, ms) { st.stopGuide(); st.clearZones(); st.zoom.reset(ms); if (v.table != null) st.table = v.table; if (v.wall != null) st.wall = v.wall; const done = st.view.aim(v, ms); for (const p of st.parts) { if (p.p) Object.assign(p, pick(st.lens.project(p.p))); p.apply(); } await done; },
     /** Goes on at another prop; everything laid out so far is cleared away. False when there is no such prop. */
-    async move(id, v) { if (!id || !world.propLabel) return false; st.stopGuide(); st.clearZones(); for (const p of [...st.parts]) p.remove(); st.view.close(); const nv = world.openTask(id, v); if (!nv) return false; Object.assign(st, { view: nv, lens: nv.lens, table: v.table ?? 0, wall: v.wall ?? 0 }); await nv.ready; if (shut) await new Promise(() => {}); return true; },
+    async move(id, v) { if (!id || !world.propLabel) return false; st.stopGuide(); st.clearZones(); for (const p of [...st.parts]) p.remove(); st.view.close(); const nv = world.openTask(id, v); if (!nv) return false; Object.assign(st, { view: nv, lens: nv.lens, table: v.table ?? 0, wall: v.wall ?? 0 }); st.zoom.reset(1); st.zoom.again(); await nv.ready; if (shut) await new Promise(() => {}); return true; },
     propOf: type => world.propOf?.(type),
     /** Something that just stands there. */
     put: (geo, at = [0, 0, 0], rot = [0, 0, 0], opt = {}) => st.view.mesh(typeof geo === 'function' ? draw(geo) : geo, { ...opt, at, rot }),
@@ -108,5 +108,6 @@ export function openReal(task, world, setup) {
     xy: at => pick(st.lens.project(at)),
     async close() { shut = true; document.body.classList.remove('in-task'); const back = st.view.close(); await end(); await back; },
   });
+  st.zoom.again();
   return st;
 }

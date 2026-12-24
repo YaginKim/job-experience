@@ -52,7 +52,12 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
   }
   const ticks = new Set(); let move = null; let k = lens.k; // k = half the height of the picture at 1 m
 
+  let part = { s: 1, x: 800, y: 450 }; // the part of the task picture on the screen: see handson/zoom.js
   const view = {
+    crop(v) { part = v; },
+    /** Lets the camera draw only the enlarged part, so it is as sharp as the whole. */
+    frame(cam, w, h) { if (part.s < 1.001) { if (cam.view?.enabled) cam.clearViewOffset(); return; } const k = Math.min(w / 1600, h / 900); const a = w / part.s; const b = h / part.s; cam.setViewOffset(w, h, w / 2 + (part.x - 800) * k - a / 2, h / 2 + (part.y - 450) * k - b / 2, a, b); },
+    get closer() { return part.s; },
     root, lens, eye, quat: pose.quaternion.clone(), dist: Math.hypot(...cfg.look.map((v, i) => v - cfg.eye[i])), mesh, group, sheet, glass, GLASS,
     zoomAt(x, y, half) { Object.assign(zoom, { x, y, half }); }, zoomOn(v) { zoom.on = v; zoom.mat.uniforms.uOn.value = v ? 1 : 0; },
     fovNow: () => Math.atan(camera.aspect >= 16 / 9 ? k : k * 16 / 9 / camera.aspect) * 360 / Math.PI, fit(cam) { cam.fov = view.fovNow(); },
@@ -73,7 +78,7 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
         zoomCam.position.copy(camera.position); zoomCam.quaternion.copy(camera.quaternion); zoomCam.fov = camera.fov; zoomCam.aspect = w / h; zoomCam.near = 0.04; zoomCam.far = 100; zoomCam.setViewOffset(w, h, cx - e, cy - e, e * 2, e * 2); zoomCam.updateMatrixWorld(); renderer.setRenderTarget(zoom.rt); renderer.clear(); renderer.render(scene, zoomCam);
       }
     },
-    dispose() { scene.remove(root); for (const o of own) o.dispose(); for (const l of [top, sun]) { l.rt.depthTexture.dispose(); l.rt.dispose(); } depthMat.dispose(); U.uDyn.value.set(0, 0, 0, 0); U.uDynTop.value = U.uDynSun.value = null; ticks.clear(); },
+    dispose() { camera.clearViewOffset(); scene.remove(root); for (const o of own) o.dispose(); for (const l of [top, sun]) { l.rt.depthTexture.dispose(); l.rt.dispose(); } depthMat.dispose(); U.uDyn.value.set(0, 0, 0, 0); U.uDynTop.value = U.uDynSun.value = null; ticks.clear(); },
   };
   return view;
 }

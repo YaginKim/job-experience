@@ -145,7 +145,7 @@ export function createRealWorld(container, job) {
   const camera = new THREE.PerspectiveCamera(72, 1, 0.04, 260); camera.rotation.order = 'YXZ'; camera.layers.enable(FLOOR); camera.layers.enable(MARKS);
   const mirror = new THREE.PerspectiveCamera(); mirror.rotation.order = 'YXZ'; mirror.layers.set(0);
   function resize() {
-    const w = Math.max(2, container.clientWidth); const h = Math.max(2, container.clientHeight); const s = Math.min(Math.max(q.min, Math.min(window.devicePixelRatio || 1, q.dpr)), Math.sqrt(q.px / (w * h))); const a = Math.max(2, Math.round(w * s)); const b = Math.max(2, Math.round(h * s)); size = [a, b];
+    const w = Math.max(2, container.clientWidth); const h = Math.max(2, container.clientHeight); const s = Math.min(Math.max(q.min, Math.min(window.devicePixelRatio || 1, w * h < 450000 ? q.dpr * 1.4 : q.dpr)), Math.sqrt(q.px / (w * h))); const a = Math.max(2, Math.round(w * s)); const b = Math.max(2, Math.round(h * s)); size = [a, b];
     renderer.setSize(a, b, false); camera.aspect = w / h; camera.fov = walkFov(); if (focus?.view) focus.view.fit(camera); camera.updateProjectionMatrix(); for (const t of [main, refl, beam, ...down, ...up]) { t?.depthTexture?.dispose(); t?.dispose(); }
     main = new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, samples: q.msaa, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); main.depthTexture = new THREE.DepthTexture(a, b, THREE.UnsignedIntType);
     refl = q.refl ? new THREE.WebGLRenderTarget(Math.round(a * q.refl), Math.round(b * q.refl), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }) : null; U.uRefl.value = refl?.texture || null; U.uReflOn.value = refl ? 1 : 0; U.uReflLod.value = 6;
@@ -234,7 +234,7 @@ export function createRealWorld(container, job) {
   function update(dt) {
     if (dead) return; const now = performance.now(); const real = Math.min(0.1, (now - wall) / 1000); wall = now; t += real; U.uTime.value = t;
     if (focus?.view) {
-      const k = Math.min(1, (now - focus.t0) / focus.ms); const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; camera.position.lerpVectors(focus.fromP, focus.toP, e); camera.quaternion.slerpQuaternions(focus.fromQ, focus.toQ, e); camera.fov = focus.fromF + (focus.view.fovNow() - focus.fromF) * e; camera.updateProjectionMatrix(); U.uPx.value = size[1] / (2 * Math.tan(camera.fov * Math.PI / 360));
+      const k = Math.min(1, (now - focus.t0) / focus.ms); const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; camera.position.lerpVectors(focus.fromP, focus.toP, e); camera.quaternion.slerpQuaternions(focus.fromQ, focus.toQ, e); camera.fov = focus.fromF + (focus.view.fovNow() - focus.fromF) * e; camera.updateProjectionMatrix(); focus.view.frame(camera, ...size); U.uPx.value = size[1] * focus.view.closer / (2 * Math.tan(camera.fov * Math.PI / 360));
       mFinal.uniforms.uLens.value = lensNow() * (1 - e); mFinal.uniforms.uFocus.value.set(focus.view.dist, 0.9 * e); pace *= Math.exp(-real * 6); vx = vz = 0;
       soft = Math.max(soft, 0.62 * e); focus.view.tick(real, t); stepLamps(real); draw(real); if (k >= 1 && focus.resolve) { focus.resolve(); focus.resolve = null; } watchSpeed(); return;
     }

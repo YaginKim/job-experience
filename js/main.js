@@ -6,6 +6,7 @@ import {
 import { playLines, cancelDialogue, audioSrc } from './ui/dialogue.js';
 import { playBgm } from './ui/bgm.js';
 import { renderSound, setupSoundButton } from './ui/sound.js';
+import { setupFullscreen } from './ui/fullscreen.js';
 import { runTask } from './ui/minigames.js';
 import { hasRealKit, hush } from './handson/stage.js';
 import { renderReport } from './ui/report.js';
@@ -247,7 +248,7 @@ export async function play(job, { onExit, content = app.content } = {}) {
 // ---------------------------------------------------------------- boot
 async function boot() {
   if (isTouch()) document.body.classList.add('touch');
-  $('btn-start').addEventListener('click', () => showScreen('select')); soundCard = setupSoundButton();
+  $('btn-start').addEventListener('click', () => showScreen('select')); soundCard = setupSoundButton(); setupFullscreen();
   setupAdminLogin(async () => {
     const { openAdmin } = await import('./admin/editor.js');
     openAdmin();

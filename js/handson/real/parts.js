@@ -6,7 +6,7 @@ import { S } from '../../world/real/workshop-props.js';
 import { partsBin, binPile, parts, screw, bolt, crate, trolley, clipboard } from '../../world/real/task-props.js';
 import { draw, paper, FONT } from './stage3.js';
 
-const HALF = Math.PI / 2; const DECK = 0.64; const BZ = 0.6; const BX = 0.47;
+const HALF = Math.PI / 2; const DECK = 0.64; const BZ = 0.6; const BX = 0.6;
 const CELLS = [1.15, 0.65].flatMap(y => [-0.59, -0.31, -0.03, 0.25].map(x => [x, y]));
 const COLOR = { base: S.blue, pole: S.yellow, motor: S.blue, blade: S.green, guard: S.yellow, screw: S.blue, bolt: S.red, red: S.red };
 // one piece as it lies on top of its heap: [how to draw it, where (from the bin), how it is turned, how it is carried, where it ends up in the basket]
@@ -22,15 +22,16 @@ const ONE = {
 };
 const ORDER = BINS.filter(b => b.need);
 
-export const setup = { icon: '🧺', sheet: '부품 챙기는 순서', steps: STEPS, view: { eye: [-0.12, 1.42, 2.05], look: [-0.12, 1.0, 0.2], fov: 41, table: DECK, wall: 0.5, clear: true, room: [-1.1, 0.4, 1, 2.6], center: [0, 0.8, 0.35], ext: 1.2 } };
+export const setup = { icon: '🧺', sheet: '부품 챙기는 순서', steps: STEPS, view: { eye: [0.05, 1.36, 2.05], look: [0.05, 0.88, 0.2], fov: 35, table: DECK, wall: 0.5, clear: true, room: [-1.1, 0.4, 1, 2.6], center: [0, 0.8, 0.35], ext: 1.2 } };
 
-const plate = t => (x, w, h) => { x.fillStyle = '#f4f2ea'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f2a33'; x.textAlign = 'center'; x.font = FONT(t.length > 6 ? 42 : 52, 800); x.fillText(t, w / 2, h / 2 + 18); };
+// a name plate as wide as its bin: one big line, or two for names with a note in brackets
+const plate = t => (x, w, h) => { x.fillStyle = '#fffefa'; x.fillRect(0, 0, w, h); x.fillStyle = '#10181f'; x.textAlign = 'center'; const [a, b] = t.split(/\s*\(/); if (!b) { x.font = FONT(112, 900); x.fillText(a, w / 2, h / 2 + 40); return; } x.font = FONT(84, 900); x.fillText(a, w / 2, 78); x.font = FONT(66, 900); x.fillStyle = b.startsWith('빨') ? '#c0392b' : '#1769a8'; x.fillText(b.replace(')', ''), w / 2, 148); };
 
 export async function run(task, st) {
   const V = st.view; const bins = shuffle(CELLS).map((c, i) => ({ ...BINS[i], x: c[0], y: c[1], got: 0, n: 0 }));
   for (const b of bins) {
     const g = draw((q) => { partsBin(q, COLOR[b.key]); binPile[b.key](q); }); const at = [b.x, b.y + 0.055, 0.05]; const rot = [0.24, 0, 0];
-    st.put(g, at, rot); st.put(paper(0.2, 0.05), [b.x, b.y + 0.055 - 0.18 * Math.sin(0.24) + 0.04, 0.05 + 0.1865 * Math.cos(0.24) + 0.012], rot, { paper: V.sheet(400, 100, plate(b.name)) });
+    st.put(g, at, rot); st.put(paper(0.262, 0.095), [b.x, b.y + 0.055 - 0.18 * Math.sin(0.24) + 0.032, 0.05 + 0.1865 * Math.cos(0.24) + 0.012], rot, { paper: V.sheet(480, 174, plate(b.name)) });
   }
   st.put(g => trolley(g, 0.42, 0.36, [0.24, DECK]), [BX, 0, BZ]); st.put(g => crate(g, 0.37, 0.17, 0.31, S.grey), [BX, DECK, BZ]);
 
@@ -50,11 +51,14 @@ export async function run(task, st) {
 
   // ---------------------------------------------------------------- 1) 지시서
   st.step(0); st.allow('sheet'); st.hint('먼저 <em>작업지시서</em>를 눌러 무엇을 몇 개 챙길지 읽어요'); st.guide('tap', board);
-  await st.tap(board.el); st.stopGuide(); board.lock();
+  await st.tap(board.el); st.stopGuide(); board.lock(); st.allow();
+  await st.aim({ eye: [CL[0] - 0.02, CL[1] + 0.1, CL[2] + 0.66], look: [CL[0], CL[1] - 0.025, CL[2]], fov: 36 }, 800); // close enough to read on a phone
   for (lit = 0; lit < ORDER.length; lit++) { order.redraw(); await sleep(230); } lit = -1; order.redraw();
+  board.unlock('sheet'); st.allow('sheet'); st.hint('무엇을 몇 개 챙길지 읽었나요? <em>다 읽었으면</em> 지시서를 한 번 더 눌러요'); await st.tap(board.el); board.lock(); st.allow(); await st.aim({ ...setup.view }, 700);
 
   // ---------------------------------------------------------------- 2) 담기
-  st.step(1); st.allow('part'); st.hint('지시서를 보며 부품을 <em>수량대로</em> 바구니에 담아요<small>나사는 4개! 비슷하지만 다른 부품도 있어요</small>');
+  const need = () => st.hint(`부품을 <em>수량대로</em> 바구니에 담아요<br>${ORDER.map((b) => { const n = got[b.key] || 0; return `<span class="hs-need${n >= b.need ? ' ok' : ''}">${n >= b.need ? '✔ ' : ''}${b.name} ${n}/${b.need}</span>`; }).join('')}`);
+  st.step(1); st.allow('part'); need();
   const to = st.xy([BX, DECK + 0.16, BZ]); st.guide('drag', bins.find(b => b.key === 'base').piece, to); let over = false;
   await new Promise((res) => {
     const finished = () => ORDER.every(o => (got[o.key] || 0) >= o.need);
@@ -65,7 +69,7 @@ export async function run(task, st) {
           await st.drag(p, { zones: [{ ...to, r: 165 }], cancel: () => over }); if (over) return; st.stopGuide();
           const why = !b.need ? b.msg : b.got >= b.need ? `<b>${b.name}</b>은(는) ${b.need}개만 필요해요. 남는 부품은 선반에 그대로 둬요` : '';
           if (why) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${why}</span>`, 2200); await p.to(home, 420, ease.back); continue; }
-          b.got += 1; got[b.key] = b.got; order.redraw(); p.lock(); const [q, r] = ONE[b.key][4]; const k = b.key === 'screw' ? (b.got - 1) * 0.022 : 0;
+          b.got += 1; got[b.key] = b.got; order.redraw(); need(); p.lock(); const [q, r] = ONE[b.key][4]; const k = b.key === 'screw' ? (b.got - 1) * 0.022 : 0;
           const was = p; was.hop([BX + q[0] - k, DECK + q[1], BZ + q[2] - k * 0.4], 380, 0.14, { rx: r[0], ry: r[1] + k * 30, rz: r[2] }).then(() => sfx.clink());
           if (finished()) { over = true; await sleep(420); res(); return; }
           p = spawn(b);

@@ -5,13 +5,14 @@ import { STEPS } from '../kits/lib-poster.js';
 import { shuffle, score } from '../kits/common.js';
 import { surf } from '../../world/real/geo.js';
 import { wasteBin } from '../../world/real/meal-tools.js';
+import { L } from '../../world/real/lib-props.js';
 import { pushPin, spiritLevel } from '../../world/real/lib-tools.js';
 import { board, fit, draw, DARK } from './lib/lib.js';
 
-const BY = 1.55; const BZ = -0.0235; const PW = 0.32; const PH = 0.44; const SLOTS = [-0.46, 0, 0.46]; const BIN = [0.78, 0, 0.2]; const SHOW = [-0.86, 1.12, 0.55];
+const BY = 1.55; const BZ = -0.0235; const PW = 0.32; const PH = 0.44; const SLOTS = [-0.46, 0, 0.46]; const BIN = [0.98, 0.62, 0.2]; const SHOW = [-0.47, 1.12, 0.45];
 const md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`; const day = n => new Date(Date.now() + n * 86400000);
 const PAPER = surf('#f6f3ea', 0.8);
-export const setup = { icon: '📌', sheet: '포스터 게시 순서', steps: STEPS, view: { eye: [0.08, 1.45, 1.8], look: [0.12, 1.09, 0], fov: 62, table: 0.3, wall: 0.0, clear: true, room: [-1.4, -0.2, 1.6, 2.2], center: [0, 1.2, 0.4], ext: 1.4 } };
+export const setup = { icon: '📌', sheet: '포스터 게시 순서', steps: STEPS, view: { eye: [0.14, 1.5, 1.72], look: [0.14, 1.38, 0], fov: 41, table: 0.3, wall: 0.0, clear: true, room: [-1.4, -0.2, 1.6, 2.2], center: [0, 1.2, 0.4], ext: 1.4 } };
 
 function poster(st, o, at, obj) {
   const p = st.part({ geo: g => g.box(PW, PH, 0.0015, 0, -PH / 2, 0, PAPER, { bev: 0 }), at, obj, min: 110, carry: { lift: 0.02 } });
@@ -19,7 +20,7 @@ function poster(st, o, at, obj) {
     x.fillStyle = o.color; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(w * 0.72, h * 0.55, w * 0.42, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.arc(w * 0.2, h * 0.7, w * 0.25, 0, 7); x.fill();
     x.fillStyle = '#fff'; x.fillRect(w * 0.07, h * 0.06, w * 0.86, h * 0.2); fit(x, o.title, w / 2, h * 0.13, h * 0.06, 900, '#21302a', w * 0.8); fit(x, o.sub, w / 2, h * 0.215, h * 0.035, 800, '#6b7680', w * 0.8);
     x.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 5; i++) { x.fillRect(w * (0.2 + i * 0.13), h * (0.42 + (i % 2) * 0.04), w * 0.08, h * 0.16); }
-    x.fillStyle = '#fff'; x.fillRect(w * 0.07, h * 0.78, w * 0.86, h * 0.16); fit(x, '기간', w / 2, h * 0.81, h * 0.03, 800, '#6b7680', w * 0.6); fit(x, `~ ${o.until}까지`, w / 2, h * 0.885, h * 0.05, 900, '#c0392b', w * 0.8);
+    x.fillStyle = '#fff'; x.fillRect(w * 0.04, h * 0.69, w * 0.92, h * 0.25); fit(x, '행사 기간', w / 2, h * 0.735, h * 0.045, 800, '#4c5760', w * 0.6); fit(x, `${o.until}까지`, w / 2, h * 0.855, h * 0.13, 900, '#c0392b', w * 0.88);
   }, { parent: p.node, at: [0, 0, 0.0009], rough: 0.7 });
   return p;
 }
@@ -28,7 +29,7 @@ export async function run(task, st) {
   const today = new Date();
   st.put(g => g.box(1.4, 0.75, 0.001, 0, -0.375, 0, surf('#5c7a4e', 0.9, 0), { bev: 0 }), [0, BY, -0.0262]); // the felt, lit like the posters so its colour reads in this close view
   board(st, 0.5, 0.07, 500, (x, w, h) => { x.fillStyle = DARK; x.fillRect(0, 0, w, h); fit(x, `행사 게시판 · 오늘은 ${md(today)}`, w / 2, h / 2, h * 0.5, 900, '#fff', w * 0.92); }, { at: [0, BY + 0.285, BZ + 0.003], rough: 0.5 });
-  st.put(g => wasteBin(g, -1), BIN); board(st, 0.26, 0.06, 360, (x, w, h) => { x.fillStyle = '#2f6fb5'; x.fillRect(0, 0, w, h); fit(x, '종이 재활용', w / 2, h / 2, h * 0.6, 900, '#fff', w * 0.9); }, { at: [BIN[0] - 0.06, 0.47, BIN[2] + 0.182], rot: [0, -0.32, 0], rough: 0.5 });
+  st.put(g => wasteBin(g, -1), BIN); st.put(g => { g.cyl(0.18, BIN[1] - 0.03, 0, 0, 0, L.dark, { seg: 24 }); g.cyl(0.2, 0.03, 0, BIN[1] - 0.03, 0, L.oak, { seg: 28 }); }, [BIN[0], 0, BIN[2]]); board(st, 0.26, 0.06, 360, (x, w, h) => { x.fillStyle = '#2f6fb5'; x.fillRect(0, 0, w, h); fit(x, '종이 재활용', w / 2, h / 2, h * 0.6, 900, '#fff', w * 0.9); }, { at: [BIN[0] - 0.06, BIN[1] + 0.45, BIN[2] + 0.182], rot: [0, -0.32, 0], rough: 0.5 });
   const olds = shuffle([{ title: '그림책 읽어 주기', sub: '매주 토요일', until: md(day(12)), old: false, color: '#f0a830' }, { title: '가을 시 낭송회', sub: '어린이 열람실', until: md(day(-5)), old: true, color: '#c8553d' }, { title: '도서관 견학', sub: '단체 신청', until: md(day(30)), old: false, color: '#4f9a5a' }]);
   const gap = olds.findIndex(o => o.old); const pins = [];
   const pinAt = (x, y, k, parent) => { const m = st.view.mesh(draw(g => pushPin(g, k)), { parent, at: [x, y, 0.0015] }); pins.push(m); return m; };
@@ -36,10 +37,10 @@ export async function run(task, st) {
 
   // ---------------------------------------------------------------- 1) 지난 포스터
   st.step(0); st.allow('poster'); st.hint(`오늘은 <em>${md(today)}</em>이에요. <em>기간이 끝난 포스터</em>를 떼어 <em>종이 재활용</em>에 넣어요`);
-  const bz = [{ ...st.xy([BIN[0], 0.62, BIN[2]]), r: 150 }]; st.zone('bin', bz[0].x, bz[0].y, 80, 50); let removed = false;
+  const bz = [{ ...st.xy([BIN[0], BIN[1] + 0.62, BIN[2]]), r: 150 }]; st.zone('bin', bz[0].x, bz[0].y, 80, 50); let removed = false;
   parts.forEach(async (p, i) => { if (olds[i].old) return; for (;;) { await st.drag(p, { zones: bz, cancel: () => removed }); if (removed) return; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 포스터는 <b>${olds[i].until}까지</b>라서 아직 행사 기간이에요. 떼면 안 돼요!</span>`, 2400); await p.to({ at: p.home, rx: 0, ry: 0, rz: 0 }, 320, ease.back); } });
   await st.drag(parts[gap], { zones: bz }); removed = true; parts.forEach(p => p.lock()); st.zone('bin');
-  const op = parts[gap]; await op.to({ at: [BIN[0], 0.78, BIN[2]], rx: -0.4, ry: 0, rz: 0.3 }, 220); sfx.snap(); await op.to({ at: [BIN[0], 0.42, BIN[2]] }, 180); op.hide();
+  const op = parts[gap]; await op.to({ at: [BIN[0], BIN[1] + 0.78, BIN[2]], rx: -0.4, ry: 0, rz: 0.3 }, 220); sfx.snap(); await op.to({ at: [BIN[0], BIN[1] + 0.42, BIN[2]] }, 180); op.hide();
   // ---------------------------------------------------------------- 2) 새 포스터
   st.step(1); const tilt = (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.07);
   const np = poster(st, { title: '겨울 독서 축제', sub: '책 읽고 도장 받기', until: md(day(40)), color: '#2f6fb5' }, SHOW, 'newp'); np.set({ ry: 0.45, rx: -0.1 }); st.allow('newp');

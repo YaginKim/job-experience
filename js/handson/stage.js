@@ -4,6 +4,7 @@
 
 import { envBus } from '../core/volume.js';
 import { quitButton } from '../ui/quit.js';
+import { setupZoom } from './zoom.js';
 
 export const W = 1600;
 export const H = 900;
@@ -108,7 +109,7 @@ export function openStage({ title, sheet, steps, real = false }) {
       <defs></defs><g class="hs-scene"></g><g class="hs-zones"></g><g class="hs-fx"></g>
       <g class="hs-hand" style="display:none"><g class="hs-hand-in"><circle r="26" fill="#fff" opacity=".55"/><text y="22" x="-6" font-size="64" text-anchor="middle">👆</text></g></g>
     </svg>
-    <div class="hs-top"><span class="hs-title">${esc(title)}</span></div>
+    <div class="hs-top"><span class="hs-title">${esc(title)}</span><button type="button" class="hs-full" data-full="⛶ 가로로 크게 보기">⛶ 가로로 크게 보기</button></div>
     <aside class="hs-sheet"><b>📝 ${esc(sheet || '순서')}</b><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></aside>
     <div class="hs-hint"><span class="hs-hint-text"></span></div>
     <div class="hs-toast hidden"></div>`;
@@ -124,6 +125,7 @@ export function openStage({ title, sheet, steps, real = false }) {
   const handIn = svg.querySelector('.hs-hand-in');
   const items = [...root.querySelectorAll('.hs-sheet li')];
   const hintEl = root.querySelector('.hs-hint-text');
+  let mine = null; const zoom = setupZoom({ root, svg, W, H, onView: v => mine?.view?.crop?.(v) }); // the 3D room is cropped along with the picture
   const toastEl = root.querySelector('.hs-toast');
   root.querySelector('.hs-sheet').addEventListener('click', (e) => {
     const s = e.currentTarget;
@@ -303,7 +305,7 @@ export function openStage({ title, sheet, steps, real = false }) {
 
   /** the result card; resolves when the student presses 확인 */
   function result({ head, rows, quality }) {
-    finishSheet(); stopGuide(); clearZones(); hush(); hint('잘했어요!');
+    finishSheet(); stopGuide(); clearZones(); hush(); hint('잘했어요!'); zoom.reset();
     const card = document.createElement('div');
     card.className = 'hs-result';
     card.innerHTML = `<h2>${head}</h2><table>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
@@ -317,11 +319,11 @@ export function openStage({ title, sheet, steps, real = false }) {
     stopGuide();
     root.classList.remove('in');
     await sleep(250);
-    root.remove();
+    zoom.end(); root.remove();
   }
 
-  return live = {
-    root, svg, scene, defs: svg.querySelector('defs'), fx,
+  return mine = live = {
+    zoom, root, svg, scene, defs: svg.querySelector('defs'), fx,
     point, step, hint, wrong, allow, toast, zone, clearZones, guide, stopGuide,
     tap, drag, hold, floatText, sparkle, result, close,
     get mistakes() { return mistakes; },
