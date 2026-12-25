@@ -22,7 +22,7 @@ const ONE = {
 };
 const ORDER = BINS.filter(b => b.need);
 
-export const setup = { icon: '🧺', sheet: '부품 챙기는 순서', steps: STEPS, view: { eye: [0.05, 1.36, 2.05], look: [0.05, 0.88, 0.2], fov: 35, table: DECK, wall: 0.5, clear: true, room: [-1.1, 0.4, 1, 2.6], center: [0, 0.8, 0.35], ext: 1.2 } };
+export const setup = { icon: '🧺', sheet: '부품 챙기는 순서', steps: STEPS, view: { eye: [0.05, 1.36, 2.05], look: [0.04, 0.94, 0.2], fov: 38, table: DECK, wall: 0.5, clear: true, room: [-1.1, 0.4, 1, 2.6], center: [0, 0.8, 0.35], ext: 1.2 } };
 
 // a name plate as wide as its bin: one big line, or two for names with a note in brackets
 const plate = t => (x, w, h) => { x.fillStyle = '#fffefa'; x.fillRect(0, 0, w, h); x.fillStyle = '#10181f'; x.textAlign = 'center'; const [a, b] = t.split(/\s*\(/); if (!b) { x.font = FONT(112, 900); x.fillText(a, w / 2, h / 2 + 40); return; } x.font = FONT(84, 900); x.fillText(a, w / 2, 78); x.font = FONT(66, 900); x.fillStyle = b.startsWith('빨') ? '#c0392b' : '#1769a8'; x.fillText(b.replace(')', ''), w / 2, 148); };

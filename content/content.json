@@ -130,6 +130,14 @@
             "label": "포장대"
           },
           {
+            "id": "p_boxes",
+            "type": "boxbench",
+            "x": 6.5,
+            "z": 3.36,
+            "rot": -90,
+            "label": "종이상자 작업대"
+          },
+          {
             "id": "p_pallet",
             "type": "pallet",
             "x": 4,
@@ -378,6 +386,41 @@
           },
           "handson": {
             "kit": "fac-inspect"
+          }
+        },
+        {
+          "id": "t10",
+          "name": "종이상자 만들기",
+          "desc": "인쇄된 종이판을 접고 붙여서 물건을 담을 종이상자를 만들어요.",
+          "prop": "p_boxes",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "완성된 선풍기를 포장해요. 순서대로 눌러 보세요.",
+            "steps": [
+              "상자 접기",
+              "제품 넣기",
+              "완충재 채우기",
+              "설명서 넣기",
+              "테이프로 봉하기",
+              "라벨 붙이기"
+            ]
+          },
+          "handson": {
+            "kit": "fac-box"
           }
         },
         {
@@ -5172,6 +5215,456 @@
       ]
     },
     {
+      "id": "caregiver",
+      "name": "간병보조원",
+      "emoji": "🏥",
+      "color": "#2f6fa8",
+      "summary": "햇살이 드는 병실! 환자의 식사와 옷 갈아입기, 침대와 휠체어 이동을 조심조심 도와드려요.",
+      "role": "간병보조원",
+      "dayStart": "11:00",
+      "dayEnd": "14:00",
+      "realMinutes": 10,
+      "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
+      "place": {
+        "width": 8.8,
+        "depth": 7.2,
+        "floor": "#d9d3c5",
+        "wall": "#f4efe2",
+        "floorStyle": "ceramic",
+        "wallStyle": "paint",
+        "look": "care",
+        "spawn": {
+          "x": 2.5,
+          "z": 2.5,
+          "rot": 48
+        },
+        "props": [
+          {
+            "id": "p_hook",
+            "type": "carehook",
+            "x": 4.22,
+            "z": -1.45,
+            "rot": 270,
+            "label": "앞치마 걸이"
+          },
+          {
+            "id": "p_cart",
+            "type": "mealcart",
+            "x": 2,
+            "z": -3.2,
+            "rot": 0,
+            "label": "배식 수레"
+          },
+          {
+            "id": "p_bed1",
+            "type": "bedauto",
+            "x": -2.55,
+            "z": -2.48,
+            "rot": 0,
+            "label": "김순자 할머니 침대 (전동)"
+          },
+          {
+            "id": "p_bed2",
+            "type": "bedhand",
+            "x": 0.35,
+            "z": -2.48,
+            "rot": 0,
+            "label": "박만수 할아버지 침대 (수동)"
+          },
+          {
+            "id": "p_linen",
+            "type": "linen",
+            "x": 3.42,
+            "z": -3.34,
+            "rot": 0,
+            "label": "환자복 장"
+          },
+          {
+            "id": "p_chair",
+            "type": "chairspot",
+            "x": 2.55,
+            "z": 0.1,
+            "rot": 270,
+            "label": "휠체어 자리"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 2.45,
+            "z": 3.55,
+            "rot": 180,
+            "label": "병실 문"
+          }
+        ]
+      },
+      "dialogue": [
+        {
+          "id": "d_i1",
+          "speaker": "수간호사님",
+          "text": "안녕하세요! 오늘 함께 일할 간병보조원이군요. 여기는 푸른숲 병원 301호 병실이에요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "수간호사님",
+          "text": "간병보조원은 환자의 식사, 옷 갈아입기, 이동을 도와드려요. 약과 주사, 치료는 간호사가 해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "수간호사님",
+          "text": "몸이 불편한 분들이니 먼저 인사하고, 천천히 조심조심 움직여요. 할 일은 오른쪽 위 메모에 있어요!",
+          "audio": ""
+        },
+        {
+          "id": "d_gown",
+          "speaker": "수간호사님",
+          "text": "박만수 할아버지 옷에 국이 묻었어요. 새 환자복을 가져다드릴래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_walk",
+          "speaker": "수간호사님",
+          "text": "김순자 할머니가 창가에서 햇볕을 쬐고 싶어 하세요. 휠체어로 모셔다드려요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "수간호사님",
+          "text": "수고했어요! 세심하게 도와드려서 환자분들이 아주 편안해하세요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "수간호사님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
+      ],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "confused-crush"
+      ],
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "일할 준비하기",
+          "desc": "손을 소독하고 마스크와 앞치마를 입어요.",
+          "prop": "p_hook",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "청결",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-ready"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "식판 찾아 나르기",
+          "desc": "이름표를 확인하고 흘리지 않게 옮겨요.",
+          "prop": "p_cart",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-tray"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "식사 준비해 드리기",
+          "desc": "인사하고 침대 식탁에 식사를 차려요.",
+          "prop": "p_bed1",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "친절함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "김순자 할머니가 침대에 앉아 계세요. 식사를 드리기 전에 어떻게 할까요?",
+            "options": [
+              {
+                "text": "\"할머니, 안녕하세요! 점심 식사 가져왔어요. 지금 드시겠어요?\" 하고 여쭤본다",
+                "correct": true,
+                "feedback": "맞아요! 먼저 인사하고 여쭤보면 할머니 마음이 편해지세요."
+              },
+              {
+                "text": "말없이 식판을 툭 놓고 간다",
+                "correct": false,
+                "feedback": "놀라실 수 있어요. 상냥하게 인사하고 드려요."
+              },
+              {
+                "text": "\"빨리 드세요!\" 하고 재촉한다",
+                "correct": false,
+                "feedback": "급하게 드시면 목에 걸릴 수 있어요. 천천히 드시게 해요."
+              },
+              {
+                "text": "내가 먼저 한 숟가락 먹어 본다",
+                "correct": false,
+                "feedback": "환자의 음식이에요. 손대지 않아요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-meal"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "식판 치우기",
+          "desc": "드신 양을 적고, 식탁을 깨끗이 닦아요.",
+          "prop": "p_bed1",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-clear"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "새 환자복 가져다드리기",
+          "desc": "맞는 크기를 찾고, 입던 옷은 세탁함에 넣어요.",
+          "prop": "p_linen",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "청결",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "d_gown",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-gown"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "손잡이로 침대 세우기",
+          "desc": "손잡이를 오른쪽으로 돌려 세우고 왼쪽으로 돌려 눕혀요.",
+          "prop": "p_bed2",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "조심성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-crank"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "리모컨으로 침대 움직이기",
+          "desc": "머리, 다리, 높이 단추를 눌러 편하게 해 드려요.",
+          "prop": "p_bed1",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "조심성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-remote"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "휠체어에 앉혀 드리기",
+          "desc": "휠체어를 펴고 브레이크를 잠근 뒤 모셔요.",
+          "prop": "p_bed1",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "안전",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "할머니를 휠체어로 옮겨 드리려고 해요. 어떻게 말씀드릴까요?",
+            "options": [
+              {
+                "text": "\"할머니, 휠체어로 옮겨 드릴게요. 하나, 둘, 셋 하면 같이 일어나요.\"",
+                "correct": true,
+                "feedback": "좋아요! 미리 말씀드리고 함께 움직이면 안전해요."
+              },
+              {
+                "text": "말없이 뒤에서 번쩍 안는다",
+                "correct": false,
+                "feedback": "갑자기 안으면 놀라서 넘어지실 수 있어요."
+              },
+              {
+                "text": "\"혼자 해 보세요.\" 하고 지켜본다",
+                "correct": false,
+                "feedback": "다리에 힘이 없으셔서 위험해요. 옆에서 받쳐 드려요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-chair"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "창가로 모셔다드리기",
+          "desc": "브레이크를 풀고 천천히 밀어요.",
+          "prop": "p_chair",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "안전",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "d_walk",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "care-walk"
+          }
+        }
+      ],
+      "competencies": [
+        "친절함",
+        "청결",
+        "조심성",
+        "안전"
+      ],
+      "info": {
+        "does": "병원이나 요양원에서 몸이 불편한 환자와 어르신을 도와요. 식사를 가져다드리고 치우고, 새 환자복을 챙기고, 침대를 세우거나 휠체어로 이동하는 것을 도와드려요.",
+        "path": "침대와 휠체어 쓰는 방법을 배우고, 환자를 배려하는 마음이 있으면 시작할 수 있어요. 약과 주사, 치료는 하지 않아요. 이상한 점이 있으면 바로 간호사에게 알려요. 친절하고 조심성이 많으면 잘 맞아요.",
+        "related": "요양보호사 보조, 병원 환자 이송원, 병동 도우미, 휠마스터, 복지관 도우미"
+      },
+      "reflection": [
+        "몸이 불편한 분을 도와드릴 때 가장 조심한 것은 무엇이었나요?",
+        "환자분께 인사하고 여쭤보는 일은 나에게 잘 맞았나요?"
+      ]
+    },
+    {
       "id": "respect",
       "name": "직장 내 괴롭힘 대처하기",
       "emoji": "🛡️",
@@ -5346,7 +5839,7 @@
         {
           "id": "t2",
           "name": "하지 말라고 말하기",
-          "desc": "숨을 고르고 또렷하게 말한 뒤 자리를 벗어나요.",
+          "desc": "숨을 고르고 또렷하게 말한 뒤, 동료가 있는 곳으로 가요.",
           "prop": "p_desk",
           "type": "handson",
           "minutes": 15,

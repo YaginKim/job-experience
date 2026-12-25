@@ -2,6 +2,7 @@
 // Each builder draws around the origin: floor at y = 0, front towards +Z.
 import { Geo, MAT, surf, seeded } from './geo.js';
 import { sheet } from './atlas-layout.js';
+import { benchGoods, blankPile, flatPile } from './box-parts.js';
 import { FAN, fanBase, fanPole, fanMotor, fanBlades, fanGuard } from './fan-parts.js';
 
 const { PAINT, CARTON, WOOD, METAL, RUBBER, FABRIC, GLOW } = MAT;
@@ -205,6 +206,12 @@ const P = {
     g.rod([-0.76, 1.46, -0.36], [0.76, 1.46, -0.36], 0.014, S.steel); g.at(-0.5, 1.46, -0.36, () => g.lathe([[0.03, 0], [0.12, 0], [0.12, 1.0], [0.03, 1.0]], 0, 0, 0, surf('#d9dfe0', 0.3), { seg: 26 }), 0, 0, -Math.PI / 2);
     for (let i = 0; i < 9; i++) g.box(0.9, 0.007, 0.5, 0.1 + Math.sin(i * 2.3) * 0.012, 0.214 + i * 0.0075, -0.02, i % 3 ? S.carton : S.cartonDk, { bev: 0.001 });
     carton(g, 0.36, 0.34, 0.36, -0.5, 0.212, 0, { art: 'fanbox' });
+  },
+
+  /** where cardboard boxes are folded and glued */
+  boxbench(g) {
+    frameTable(g, 1.8, 0.9, 0.82); g.part('work', () => benchGoods(g, 0.82));
+    g.at(-0.38, 0.212, 0, () => blankPile(g, 22, 4)); g.at(0.52, 0.212, 0.02, () => flatPile(g, 16, 0.92, true)); carton(g, 0.24, 0.18, 0.16, 0.76, 0.212, 0.2, { art: 'cartonB' });
   },
 
   pallet(g) {

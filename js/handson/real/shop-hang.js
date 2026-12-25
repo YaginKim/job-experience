@@ -5,7 +5,7 @@ import { score } from '../kits/common.js';
 import { Cloth, P, S, SIZES, board, draw, fit, isIt, paw, pull, sort, topSheets, warn } from './lib/shop.js';
 
 const R = P.RAIL; const TOP = 0.92; const AT = [0, TOP + 0.003, 1.02]; const SIZE = 2; const SEC = [-0.82, -0.26, 0.3, 0.84]; const TW = 1.36;
-export const setup = { icon: '👔', sheet: '셔츠 거는 순서', steps: STEPS, view: { eye: [0, 1.86, 1.78], look: [0, 0.94, 1.12], fov: 53, table: TOP, wall: 0.45, clear: true, room: [-1.3, 0.4, 1.3, 2.6], center: [0, 1.1, 0.8], ext: 1.35 } };
+export const setup = { icon: '👔', sheet: '셔츠 거는 순서', steps: STEPS, view: { eye: [0, 1.86, 1.78], look: [0, 0.94, 1.2], fov: 57, table: TOP, wall: 0.45, clear: true, room: [-1.3, 0.4, 1.3, 2.6], center: [0, 1.1, 0.8], ext: 1.35 } };
 /** Front of a shirt laid flat: collar, button band, pocket. */
 const front = (dye) => (g) => { for (const s of [-1, 1]) g.skin((u, v) => { const a = v * 0.9 - 0.2; return [s * (0.012 + 0.07 * u + 0.012 * v), 0.009 + 0.008 * Math.sin(Math.min(1, u + 0.15) * 3), -0.315 + 0.05 * a + 0.035 * v * (1 - u)]; }, 8, 6, P.cloth('#a87c5e'), { two: true }); g.box(0.03, 0.0018, 0.58, 0, 0.0052, 0.03, dye, { bev: 0 }); for (let i = 0; i < 6; i++) g.cyl(0.0055, 0.0024, 0, 0.0068, -0.24 + i * 0.1, S.tag, { seg: 16 }); g.box(0.1, 0.0016, 0.115, 0.115, 0.0052, -0.12, dye, { bev: 0 }); g.box(0.102, 0.002, 0.014, 0.115, 0.0056, -0.176, dye, { bev: 0 }); };
 

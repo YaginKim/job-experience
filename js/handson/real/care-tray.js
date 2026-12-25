@@ -1,0 +1,18 @@
+// 식판 찾아 나르기 (사실적인 화면): 이름표 확인 → 식판 꺼내기 → 흘리지 않게 천천히 나르기.
+import { sfx, sleep, anim } from '../stage.js';
+import { STEPS } from '../kits/care-tray.js';
+import { score } from '../kits/common.js';
+import { B, P, PATIENTS, T, board, draw, fit, myHand, pull, slowly, tapOne, warn } from './lib/care.js';
+
+const C = P.CART; const ME = PATIENTS[0]; const START = [-0.1, 0.98, 2.25]; const LEN = 1.25; const behind = x => ({ eye: [START[0] - x + 0.98, 1.6, 2.3], look: [START[0] - x - 1.0, 0.72, 2.2], fov: 58, table: 0.94, wall: 0.4 });
+export const setup = { icon: '🍱', sheet: '식판 나르는 순서', steps: STEPS, view: { eye: [0.36, 1.56, 1.58], look: [0.1, 0.84, 0.0], fov: 50, table: 0.94, wall: 0.4, clear: true, center: [0, 0.8, 0.4], ext: 1.3 } };
+
+export async function run(task, st) {
+  const V = st.view; const order = board(st, 0.36, 0.25, 640, (x, W, H) => { x.fillStyle = '#fffef6'; x.fillRect(0, 0, W, H); x.fillStyle = '#2f8a62'; x.fillRect(0, 0, W, H * 0.24); fit(x, '이 식판을 찾아요', W / 2, H * 0.13, H * 0.15, 800, '#fff', W * 0.9); fit(x, `${ME.bed}번 침대 · ${ME.name}`, W / 2, H * 0.44, H * 0.2, 800, '#23303a', W * 0.92); fit(x, `식사: ${ME.meal}`, W / 2, H * 0.76, H * 0.24, 800, '#8a5fb0', W * 0.9); }, { at: [0, C.h + 0.16, 0.16], rot: [-0.22, 0, 0] }); st.put(g => { g.box(0.38, 0.27, 0.012, 0, -0.135, -0.008, B.wood, { bev: 0.003 }); g.box(0.38, 0.02, 0.09, 0, -0.14, -0.03, B.wood, { bev: 0.003 }); }, [0, C.h + 0.16, 0.16], [-0.22, 0, 0]); void order;
+  const trays = PATIENTS.map((p, i) => { const q = st.part({ geo: g => { P.mealTray(g, { kind: p.meal }); P.mealCard(g, i); }, at: [0, C.y[i], C.z], obj: 'tray', min: 96 }); return { p: q, ok: i === 0, why: p.meal === ME.meal ? `죽은 맞지만 <b>${p.name}</b> 님 식판이에요. 이름까지 꼭 확인해요` : `<b>${p.bed}번 ${p.name}</b> 님의 ${p.meal} 식판이에요. 식사가 바뀌면 위험해요` }; });
+  st.step(0); st.hint(`식판의 <em>이름표</em>를 보고 <em>${ME.bed}번 ${ME.name}</em> 님 식판을 눌러요 <small>침대 번호, 이름, 식사를 모두 확인해요</small>`); await tapOne(st, trays, 'tray'); const me = trays[0].p; trays.forEach(q => q.p.lock()); st.floatText(me.x, me.y - 60, '딱 맞아요!'); sfx.ok(); await sleep(400);
+  st.step(1); const hands = [-1, 1].map(s => V.mesh(draw(g => myHand(g, s, T.skin, B.apron, 1.0, 1.9)), { parent: me.node, at: [s * 0.225, -0.012, 0.1], rot: [0.1, s * 0.2, s * -0.9] })); const y = C.y[0]; await pull(st, { from: [0, y + 0.05, C.z + 0.16], to: [0, y + 0.12, C.z + 0.62], obj: 'out', min: 200, zone: [110, 60], sound: 'tap', hint: '두 손으로 식판 <em>양쪽</em>을 잡고 <em>천천히</em> 꺼내요', step: (k) => { me.set({ at: [0, y + 0.07 * k, C.z + 0.46 * k] }); } }); await me.hop([0.1, 1.05, 1.0], 500, 0.04);
+  st.step(2); await st.aim(behind(0), 900); me.set({ at: START, ry: Math.PI / 2 }); me.node.rotation.y = Math.PI / 2; const show = (x, v) => { me.node.position.set(START[0] - x, START[1] + Math.abs(Math.sin(x * 5)) * 0.008, START[2] - x * 0.02); me.node.rotation.set(0, Math.PI / 2, Math.sin(x * 9) * 0.02 * Math.min(1, v * 2)); };
+  for (let leg = 0; leg < 2; leg++) { if (leg) await st.aim(behind(LEN), 800); await slowly(st, { at: [START[0] - leg * LEN, START[1], START[2]], len: LEN, show: (x, v) => show(x + leg * LEN, v), speed: 0.6, sound: false, tip: '국이 넘치지 않게 식판을 <em>평평하게</em> 들고 <em>천천히</em> 걸어요 <small>위쪽으로 살살 끌어요</small>', scare: () => { warn(st, '앗, <b>국이 출렁</b>거려요! 천천히 걸어요', 1800); } }); } sfx.great(); const e = st.xy([START[0] - LEN * 2, 1.1, START[2]]); st.sparkle(e.x, e.y, 10); st.floatText(e.x, e.y - 90, '흘리지 않았어요!'); await sleep(1000); void hands; void anim;
+  await st.result({ head: '식판을 잘 옮겼어요! 🍱', rows: [['확인한 것', '침대 번호, 이름, 식사(밥·죽)'], ['나르는 방법', '두 손으로, 평평하게, 천천히'], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) };
+}

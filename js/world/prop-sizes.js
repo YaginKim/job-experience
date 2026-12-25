@@ -19,6 +19,7 @@ export const PROP_SIZES = {
   partsbin: [1.6, 0.5],
   inspection: [1.2, 0.7],
   packing: [1.6, 0.8],
+  boxbench: [1.8, 0.9],
   pallet: [1.2, 1],
   cafecounter: [2.2, 0.7],
   espresso: [1.4, 0.7],
@@ -86,4 +87,10 @@ export const PROP_SIZES = {
   reception: [1.75, 0.65],
   posechair: [1.25, 1.25],
   interview: [2.1, 3.1],
+  carehook: [1.35, 0.35],
+  mealcart: [0.7, 0.72],
+  linen: [1.9, 0.48],
+  bedauto: [1.02, 2.14],
+  bedhand: [1.02, 2.14],
+  chairspot: [0.95, 1.25],
 };

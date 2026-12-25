@@ -155,6 +155,11 @@ export const PROP_TYPES = {
     box(g, 0.45, 0.3, 0.35, '#d7b47e', -0.4, 0.85, 0); box(g, 0.2, 0.12, 0.2, '#a3a9b0', 0.35, 0.85, 0.1);
     cyl(g, 0.07, 0.05, '#b48a4a', 0.55, 0.85, -0.2);
   } },
+  boxbench: { name: '종이상자 작업대', build(g) {
+    table(g, 1.8, 0.9, 0.85, '#e7e3d6', '#5f9d86');
+    box(g, 0.8, 0.02, 0.34, '#c9a26b', -0.08, 0.85, 0.05); box(g, 0.34, 0.08, 0.8, '#b98e5f', 0.68, 0.85, 0); box(g, 0.4, 0.07, 0.34, '#d7b47e', -0.68, 0.85, 0.05);
+    cyl(g, 0.05, 0.08, '#f0efe9', 0.3, 0.85, -0.32);
+  } },
   buckets: { name: '원료 통', build(g) {
     for (const [x, z] of [[-0.2, -0.18], [0.17, -0.2], [-0.04, 0.19]]) { cyl(g, 0.132, 0.37, '#e07a1f', x, 0, z, {}, 0.156); cyl(g, 0.146, 0.07, '#2c6e50', x, 0.1, z); }
   } },
@@ -413,6 +418,24 @@ export const PROP_TYPES = {
   interview: { name: '면접 책상', build(g) {
     box(g, 2, 0.032, 0.75, '#c79f70', 0, 0.708, -0.55); for (const a of [-0.92, 0.92]) box(g, 0.04, 0.71, 0.65, '#c79f70', a, 0, -0.55); for (const a of [-0.5, 0.5]) chair(g, a, -1.27, 0, '#4f6b80'); for (const a of [-0.72, 0, 0.72]) chair(g, a, 0.95, Math.PI, '#4f6b80');
   } },
+  carehook: { name: '앞치마 걸이와 거울', build(g) {
+    box(g, 0.56, 1.56, 0.03, '#c79f6c', 0.36, 0.32, -0.14); box(g, 0.5, 1.5, 0.01, '#cfdde2', 0.36, 0.35, -0.12); box(g, 0.5, 0.07, 0.02, '#c79f6c', -0.42, 1.74, -0.15); box(g, 0.5, 0.86, 0.03, '#7fb1dc', -0.42, 0.74, -0.08); box(g, 0.26, 0.02, 0.18, '#c79f6c', -0.06, 1.04, -0.05); cyl(g, 0.036, 0.2, '#f4f5f4', -0.1, 1.06, 0);
+  } },
+  mealcart: { name: '배식 수레', build(g) {
+    box(g, 0.02, 1.04, 0.66, '#c4cacd', -0.29, 0.14, 0); box(g, 0.02, 1.04, 0.66, '#c4cacd', 0.29, 0.14, 0); box(g, 0.63, 0.03, 0.69, '#c4cacd', 0, 1.18, 0); box(g, 0.6, 0.03, 0.66, '#c4cacd', 0, 0.12, 0); for (const y of [0.28, 0.5, 0.72, 0.94]) { box(g, 0.42, 0.015, 0.31, '#f1ead8', 0, y, 0.12); cyl(g, 0.06, 0.05, '#ffffff', -0.11, y + 0.012, 0.18); cyl(g, 0.06, 0.045, '#ffffff', 0.06, y + 0.012, 0.18); }
+  } },
+  linen: { name: '환자복 장과 세탁 수레', build(g) {
+    box(g, 1.32, 1.85, 0.02, '#f0ece1', -0.28, 0, -0.22); for (const a of [-0.93, 0.37]) box(g, 0.025, 1.85, 0.46, '#d9c3a0', a, 0, 0); for (const y of [0.06, 0.42, 0.84, 1.28, 1.83]) box(g, 1.3, 0.025, 0.44, '#d9c3a0', -0.28, y, 0); for (const y of [0.87, 1.31]) for (const a of [-0.7, -0.28, 0.14]) box(g, 0.3, 0.18, 0.24, '#a9c6e0', a, y, 0.03); box(g, 0.4, 0.78, 0.36, '#3f6f9f', 0.75, 0.09, 0);
+  } },
+  bedauto: { name: '전동 침대', build(g) {
+    box(g, 0.98, 0.06, 2, '#f0ece1', 0, 0.4, 0); box(g, 0.98, 0.62, 0.035, '#d9c3a0', 0, 0.36, -1.03); box(g, 0.98, 0.42, 0.035, '#d9c3a0', 0, 0.36, 1.03); for (const a of [-0.38, 0.38]) for (const b of [-0.78, 0.78]) cyl(g, 0.03, 0.4, '#c4cacd', a, 0, b); box(g, 0.9, 0.13, 1.9, '#f6f7f7', 0, 0.46, 0); box(g, 1, 0.1, 1.2, '#dcd6e4', 0, 0.56, 0.36); box(g, 0.6, 0.1, 0.38, '#f3f5f7', 0, 0.59, -0.75); for (const a of [-0.48, 0.48]) box(g, 0.02, 0.34, 1.3, '#dde1e3', a, 0.46, -0.08, { transparent: true, opacity: 0.55 }); box(g, 0.03, 0.19, 0.09, '#e8923a', 0.5, 0.72, 0.1);
+  } },
+  bedhand: { name: '손으로 돌리는 침대', build(g) {
+    box(g, 0.98, 0.06, 2, '#f0ece1', 0, 0.4, 0); box(g, 0.98, 0.62, 0.035, '#d9c3a0', 0, 0.36, -1.03); box(g, 0.98, 0.42, 0.035, '#d9c3a0', 0, 0.36, 1.03); for (const a of [-0.38, 0.38]) for (const b of [-0.78, 0.78]) cyl(g, 0.03, 0.4, '#c4cacd', a, 0, b); box(g, 0.9, 0.13, 1.9, '#f6f7f7', 0, 0.46, 0); box(g, 1, 0.1, 1.2, '#dcd6e4', 0, 0.56, 0.36); box(g, 0.6, 0.1, 0.38, '#f3f5f7', 0, 0.59, -0.75); for (const a of [-0.48, 0.48]) box(g, 0.02, 0.34, 1.3, '#dde1e3', a, 0.46, -0.08, { transparent: true, opacity: 0.55 }); for (const a of [-0.2, 0.2]) box(g, 0.02, 0.02, 0.16, '#c4cacd', a, 0.33, 1.1);
+  } },
+  chairspot: { name: '휠체어 자리', build(g) {
+    box(g, 0.9, 0.004, 1.2, '#e4e7e7'); smallChair(g, 0, 0, -0.05);
+  } },
   keydesk: { name: '고객 접수대', build(g) {
     box(g, 1.4, 0.98, 0.54, '#dfe3e1'); box(g, 1.44, 0.04, 0.62, '#c9a878', 0, 0.98, 0); box(g, 0.4, 0.26, 0.03, '#22282b', 0.42, 1.12, -0.1); box(g, 0.6, 0.34, 0.02, '#f4f6f6', -0.29, 1.02, -0.27);
   } },
@@ -420,7 +443,7 @@ export const PROP_TYPES = {
 
 export const PROP_CATEGORIES = [
   ['공통', ['table', 'desk', 'chair', 'shelf', 'cabinet', 'box', 'plant', 'trash', 'sink', 'counter', 'computer', 'whiteboard', 'fridge', 'door']],
-  ['조립 작업장', ['workbench', 'conveyor', 'partsbin', 'inspection', 'packing', 'pallet', 'buckets']],
+  ['조립 작업장', ['workbench', 'conveyor', 'partsbin', 'inspection', 'packing', 'boxbench', 'pallet', 'buckets']],
   ['카페', ['cafecounter', 'espresso', 'pastry', 'cafetable']],
   ['도서관', ['bookshelf', 'returnbox', 'loandesk', 'bookcart', 'readingtable']],
   ['학교 행정실', ['copier', 'mailbox', 'phone', 'visitordesk']],
@@ -430,6 +453,7 @@ export const PROP_CATEGORIES = [
   ['휠체어 정비실', ['gearhook', 'toolwall', 'washbay', 'chairstand', 'pumpmat', 'parkrow', 'waitbench']],
   ['회사 사무실', ['mydesk', 'matedesk', 'talkset', 'pantry', 'infoboard', 'callspot']],
   ['면접실', ['stylemirror', 'packtable', 'introboard', 'waitrow', 'reception', 'posechair', 'interview']],
+  ['병실', ['carehook', 'mealcart', 'linen', 'bedauto', 'bedhand', 'chairspot']],
   ['의류 매장', ['hangwall', 'foldtable', 'tagtable', 'shopcounter', 'fitmirror', 'shopshelf']],
   ['제빵실', ['deckoven', 'floormixer', 'scaletable', 'pantable', 'packtable', 'cafeoven']],
 ];

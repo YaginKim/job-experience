@@ -9,8 +9,9 @@ import * as shop from './shop.js';
 import * as store from './store.js';
 import * as ward from './ward.js';
 import * as corp from './corp.js';
+import * as care from './care.js';
 
-const ROOMS = { real: workshop, cafe, meal, lib, wash, bakery, shop, store, ward, corp };
+const ROOMS = { real: workshop, cafe, meal, lib, wash, bakery, shop, store, ward, corp, care };
 export const isReal = look => Object.hasOwn(ROOMS, look || '');
 const of = place => ROOMS[place.look] || workshop;
 export const describe = (place, sizeOf) => of(place).describe(place, sizeOf);

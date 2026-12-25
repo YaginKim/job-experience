@@ -266,6 +266,14 @@ export class Geo {
     return this;
   }
 
+  /** Appends another Geo at the place where drawing is going on now: inside at() it moves and turns along (add() does not). */
+  stamp(o, x = 0, y = 0, z = 0) {
+    const base = this.count; const s = { c: [0, 0, 0], t: 0, r: 0, m: 0 };
+    for (let i = 0; i < o.count; i++) { s.c = [o.c[i * 3], o.c[i * 3 + 1], o.c[i * 3 + 2]]; s.t = o.m[i * 3]; s.r = o.m[i * 3 + 1]; s.m = o.m[i * 3 + 2]; this.vert(o.p[i * 3] + x, o.p[i * 3 + 1] + y, o.p[i * 3 + 2] + z, o.n[i * 3], o.n[i * 3 + 1], o.n[i * 3 + 2], o.uv[i * 2], o.uv[i * 2 + 1], s); }
+    for (let i = 0; i < o.idx.length; i++) this.idx.push(o.idx[i] + base);
+    return this;
+  }
+
   /** Appends another Geo through a placement. */
   add(o, x = 0, y = 0, z = 0, ry = 0) {
     const base = this.count; const c = Math.cos(ry); const s = Math.sin(ry);
