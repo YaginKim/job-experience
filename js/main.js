@@ -1,4 +1,5 @@
 import { normalizeContent, bgmTracks, jobsInside, jobsToPick } from './core/content.js';
+import { setCircleLabel } from './core/label.js';
 import { formatKoreanClock, parseHM } from './core/time.js';
 import {
   createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
@@ -65,7 +66,7 @@ function toast(msg) {
 
 /** The realistic view when the workplace asks for it and the device can draw it; the simple one otherwise. */
 async function openWorld(box, job) {
-  if (['real', 'cafe', 'meal', 'lib', 'wash', 'bakery', 'shop', 'store', 'ward', 'corp'].includes(job.place.look)) {
+  if (['real', 'cafe', 'meal', 'lib', 'wash', 'bakery', 'shop', 'store', 'ward', 'corp', 'care'].includes(job.place.look)) {
     try {
       const { createRealWorld, canRunReal } = await import('./world/real/world-real.js');
       if (canRunReal()) return createRealWorld(box, job);
@@ -193,7 +194,7 @@ export async function play(job, { onExit, content = app.content, resume = null, 
     if (extra) $('prompt-text').textContent = extra.label;
     $('prompt').classList.toggle('hidden', !tasks.length && !extra);
     $('btn-act').disabled = !tasks.length && !extra;
-    $('btn-act').textContent = extra ? extra.short || extra.label : tasks.length ? tasks[0].name.slice(0, 6) : '업무';
+    setCircleLabel($('btn-act'), extra ? extra.short || extra.label : tasks.length ? tasks[0].name : '업무'); // the whole name, in as many lines as the circle needs
     s.currentTasks = tasks; s.extra = extra;
   }
 
