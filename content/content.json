@@ -53,8 +53,7 @@
       }
     ],
     "select": [
-      "carousel-chords",
-      "half-time-pocket"
+      "carousel-chords"
     ],
     "report": [
       "end-credits-piano"
@@ -72,6 +71,10 @@
       "dayEnd": "17:00",
       "realMinutes": 8,
       "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
       "place": {
         "width": 14,
         "depth": 10,
@@ -636,6 +639,10 @@
       "dayEnd": "17:00",
       "realMinutes": 8,
       "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
       "place": {
         "width": 12,
         "depth": 10,
@@ -1577,7 +1584,7 @@
         "d_o2"
       ],
       "bgm": [
-        "dream-time"
+        "confused-crush"
       ],
       "competencies": [
         "위생 관념",
@@ -1607,6 +1614,10 @@
       "dayEnd": "12:00",
       "realMinutes": 8,
       "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
       "place": {
         "width": 14,
         "depth": 11,
@@ -2131,6 +2142,10 @@
       "dayEnd": "11:30",
       "realMinutes": 10,
       "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
       "place": {
         "width": 12,
         "depth": 10,
@@ -2812,6 +2827,10 @@
       "dayEnd": "13:00",
       "realMinutes": 8,
       "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
       "place": {
         "width": 14,
         "depth": 12,
@@ -3354,6 +3373,10 @@
       "dayEnd": "12:00",
       "realMinutes": 8,
       "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
       "place": {
         "width": 16,
         "depth": 13,
@@ -3776,7 +3799,7 @@
         "d_o2"
       ],
       "bgm": [
-        "messssss"
+        "half-time-pocket"
       ],
       "competencies": [
         "체력",
