@@ -202,6 +202,7 @@ export function openStage({ title, sheet, steps, real = false }) {
   const wants = new Set(); let helper = null; let lastGuide = null; let lastAt = -Infinity; let touched = performance.now();
   let guideRun = 0; let asked = false; let guidePaused = false; let showing = false;
   const busy = () => guidePaused || root.classList.contains('choosing') || !!root.querySelector('.hs-result');
+  const toWindow = p => new DOMPoint(p.x, p.y).matrixTransform(scene.getScreenCTM());
   const faceOf = q => q?.shape || q?.el || q;
   /** Would a finger at this spot of the window really get this thing? Things that may not be touched now let the press through (see allow). */
   function reaches(e, x, y) { const own = e.closest('[data-obj]') || e; for (const t of document.elementsFromPoint(x, y)) { if (own.contains(t)) return true; if (!svg.contains(t)) return false; const o = t.closest('[data-obj]'); if (!o || allowed.has(o.dataset.obj)) return false; } return false; }
@@ -248,13 +249,13 @@ export function openStage({ title, sheet, steps, real = false }) {
   const usable = (el) => { if (!el) return true; const e = faceOf(el); const o = e.closest('[data-obj]'); if (o && !allowed.has(o.dataset.obj)) return false; for (let n = e; n && n !== svg; n = n.parentNode) if (n.style?.pointerEvents === 'none') return false; if (el instanceof Element && el.childElementCount === 1 && el.firstElementChild.style.pointerEvents === 'none') return false; return e.isConnected && e.getBoundingClientRect().width > 0; };
   function next() {
     const h = helper?.(); if (h === false) return null; if (h) return h.kind ? h : { kind: 'tap', a: h };
-    for (const w of wants) { if ((w.ok && !w.ok()) || !usable(w.el)) continue; if (w.last && lastGuide) return { ...lastGuide, slow: w.slow }; return { kind: w.kind || 'tap', a: w.a || w.el, b: w.b, slow: w.slow }; }
+    for (const w of wants) { if ((w.ok && !w.ok()) || !usable(w.el)) continue; if (w.last && lastGuide) { const p = spotOf(lastGuide.a); const c = p && toWindow(p); const on = lastGuide.kind === 'turn' || (c && reaches(faceOf(w.el), c.x, c.y)); return { ...lastGuide, a: on ? lastGuide.a : w.el, slow: w.slow }; } /* the thing may have moved since then */ return { kind: w.kind || 'tap', a: w.a || w.el, b: w.b, slow: w.slow }; }
     return wants.size ? null : lastGuide;
   }
   const watch = setInterval(() => {
     if (!root.isConnected) { clearInterval(watch); return; } if (asked || showing || busy()) return;
     const w = next(); const mark = touched; if (!w || performance.now() - mark < (w.slow ? THINK : SOON)) return;
-    const p = spotOf(w.a); if (!p) return; const c = new DOMPoint(p.x, p.y).matrixTransform(scene.getScreenCTM()); if (c.x < 0 || c.y < 0 || c.x > innerWidth || c.y > innerHeight) zoom.reset(); // looked closer at another corner: show it whole again
+    const p = spotOf(w.a); if (!p) return; const c = toWindow(p); if (c.x < 0 || c.y < 0 || c.x > innerWidth || c.y > innerHeight) zoom.reset(); // looked closer at another corner: show it whole again
     const run = guideRun; const alive = () => run === guideRun && mark === touched && !busy(); showing = true; wave(w.kind, w.a, w.b, alive, w.ms, w.from).catch(e => console.error('hand', e)).then(() => { showing = false; if (!asked) hand.style.display = 'none'; });
   }, 150);
   const lift = () => { guidePaused = false; touched = performance.now(); };
