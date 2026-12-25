@@ -57,7 +57,7 @@ export async function run(task) {
     st.hint(n === 0 ? '맨 위 우편물의 <em>받는 사람</em>을 읽고, 분류함의 <em>알맞은 칸</em>에 넣어요' : `<em>${m.who}</em> — 어느 칸일까요? <small>${n + 1} / ${mail.length}</small>`);
     if (n === 0) st.guide('drag', HOME, { x: SX(SLOTS.indexOf(m.to)), y: SY(SLOTS.indexOf(m.to)) });
     for (;;) {
-      const z = await st.drag(p, { zones: SLOTS.map((_, i) => ({ x: SX(i), y: SY(i), r: 95 })) });
+      const z = await st.drag(p, { zones: SLOTS.map((_, i) => ({ x: SX(i), y: SY(i), r: 95 })), right: SLOTS.indexOf(m.to) });
       st.stopGuide();
       if (n === 0) st.step(1);
       if (SLOTS[z] === m.to) break;

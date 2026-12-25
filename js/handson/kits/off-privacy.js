@@ -71,7 +71,7 @@ export async function run(task) {
   await Promise.all(pieces.map(async (p, i) => {
     const d = docs[i];
     for (;;) {
-      const z = await st.drag(p, { zones });
+      const z = await st.drag(p, { zones, right: DEST.findIndex(q => q.k === d.go) });
       st.step(2);
       const to = DEST[z].k;
       if (to === d.go) break;

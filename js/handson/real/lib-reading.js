@@ -41,7 +41,7 @@ export async function run(task, st) {
   const counts = { cart: 0, bin: 0, lost: 0 }; st.guide('drag', parts[0], zones[0]);
   await Promise.all(parts.map(async (p, i) => {
     const it = items[i];
-    for (;;) { const z = await st.drag(p, { zones }); st.stopGuide(); if (keys[z] === it.to) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${DEST[keys[z]].name}이 아니에요. ${WHY[it.to]}</span>`, 2400); await p.to({ at: p.home }, 320, ease.back); }
+    for (;;) { const z = await st.drag(p, { zones, right: keys.indexOf(it.to) }); st.stopGuide(); if (keys[z] === it.to) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${DEST[keys[z]].name}이 아니에요. ${WHY[it.to]}</span>`, 2400); await p.to({ at: p.home }, 320, ease.back); }
     p.lock(); sfx.snap(); const n = counts[it.to]++;
     if (it.to === 'cart') { const c = Math.cos(-0.7); const s = Math.sin(-0.7); const lx = -0.2 + n * 0.12; await p.to({ at: [CART[0] + lx * c, 0.88, CART[2] - lx * s], rx: 0, ry: -0.7 + 0.1, rz: Math.PI / 2 }, 260); }
     else { const d = it.to === 'bin' ? BIN : LOST; await p.to({ at: [d[0], it.to === 'bin' ? 0.62 : 0.72, d[2]] }, 200); await p.to({ at: [d[0] + (n - 0.5) * 0.06, it.to === 'bin' ? 0.32 : 0.45, d[2]] }, 220); if (it.to === 'bin') p.hide(); }

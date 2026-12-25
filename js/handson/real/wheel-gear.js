@@ -25,7 +25,7 @@ export async function run(task, st) {
   const mid = p => [p.p[0] + (p.box[0] + p.box[3]) / 2, p.p[1] + (p.box[1] + p.box[4]) / 2, p.p[2]]; const homes = items.map(o => ({ at: [...o.p.p] }));
   for (const [i, o] of items.entries()) {
     st.step(i); st.allow('gear'); st.hint(o.tip); const y = M.y + M.h * o.to; const z = st.xy([M.x, y, M.z + 0.03]); st.zone('me', z.x, z.y, 95, 95); st.guide('drag', st.xy(mid(o.p)), z); let over = false; const left = items.slice(i);
-    await new Promise((res) => { left.forEach(async (q, k) => { for (;;) { await st.drag(q.p, { zones: [{ ...z, r: 175 }], anchor: () => st.xy(mid(q.p)), cancel: () => over }); if (over) return; if (!k) { over = true; res(); return; } warn(st, k === 2 || i === 1 ? items[2].why : items[1].why, 2600); await q.p.to(homes[i + k], 320); } }); });
+    await new Promise((res) => { left.forEach(async (q, k) => { for (;;) { await st.drag(q.p, { zones: [{ ...z, r: 175 }], anchor: () => st.xy(mid(q.p)), cancel: () => over, right: k ? -1 : 0, slow: true }); if (over) return; if (!k) { over = true; res(); return; } warn(st, k === 2 || i === 1 ? items[2].why : items[1].why, 2600); await q.p.to(homes[i + k], 320); } }); });
     st.stopGuide(); st.zone('me'); o.p.lock(); await o.p.to({ at: [M.x, y - (o.p.box[1] + o.p.box[4]) / 2 * K, M.z + 0.12], s: K }, 240); o.p.remove(); show(i + 1); sfx.snap(); st.sparkle(z.x, z.y); await sleep(420);
   }
   sfx.great(); const c = st.xy([M.x, M.y + M.h - 0.1, M.z]); st.floatText(c.x, c.y, '준비 완료!'); await sleep(900);

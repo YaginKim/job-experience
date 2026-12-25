@@ -1,6 +1,6 @@
 // Parts shared by the cafe scenes: the people, the speech bubble and the reply buttons,
 // and two hand moves (put a thing somewhere, rub a thing until it is clean).
-import { sfx, sleep, clamp, ease, W, H, homeOf, seatOf } from '../stage.js';
+import { sfx, sleep, clamp, ease, W, H, homeOf, seatOf, ANSWER } from '../stage.js';
 import { barDefs, backdrop, OUT } from './bar.js';
 
 export { barDefs, backdrop, OUT };
@@ -77,11 +77,12 @@ export function ask(st, choice, { who = '손님', onWrong } = {}) {
   box.innerHTML = `<div class="hs-ask">뭐라고 대답할까요?</div>${opts.map((o, i) => `<button type="button" data-i="${i}">${esc(o.text)}</button>`).join('')}<div class="hs-fb hidden"></div>`;
   st.root.appendChild(box);
   const fb = box.querySelector('.hs-fb');
-  let wrong = 0;
+  let wrong = 0; let since = performance.now(); // nobody has answered for a long while: the good answer lights up
+  const help = setInterval(() => { if (!box.isConnected || box.dataset.done) { clearInterval(help); return; } if (performance.now() - since > ANSWER) box.querySelectorAll('button').forEach((b) => { b.classList.toggle('help', !!opts[+b.dataset.i].correct); }); }, 300);
   return new Promise((res) => {
     box.addEventListener('click', async (e) => {
       const b = e.target.closest('button'); if (!b || b.disabled || box.dataset.done) return;
-      const o = opts[+b.dataset.i];
+      const o = opts[+b.dataset.i]; since = performance.now(); box.querySelectorAll('.help').forEach(x => x.classList.remove('help'));
       fb.className = `hs-fb ${o.correct ? 'ok' : 'no'}`; fb.textContent = o.feedback || (o.correct ? '좋아요!' : '다시 생각해 봐요.');
       if (!o.correct) {
         wrong += 1; st.addMistake(); sfx.no(); b.disabled = true; b.classList.add('bad'); onWrong?.(o);
@@ -122,7 +123,7 @@ export async function place(st, piece, { to, r = 90, hint, zone = [70, 50], from
  * `at()` is the spot (it may move). Let go away from the spot and the piece goes home.
  */
 export function rub(st, piece, { at, r = 90, need = 600, progress, home, keepOn = false, snap = false }) {
-  const el = piece.el; const h = home || homeOf(piece);
+  const el = piece.el; const h = home || homeOf(piece); const over = st.want({ el, kind: 'drag', a: piece, b: () => (snap ? at() : st.endOf(piece, at())) });
   return new Promise((res) => {
     let g = null; let done = false; let amt = 0; let last = null;
     const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - piece.x, dy: p.y - piece.y }; last = p; sfx.pick(); piece.grab?.(); st.stopGuide(); };
@@ -135,7 +136,7 @@ export function rub(st, piece, { at, r = 90, need = 600, progress, home, keepOn 
         amt += Math.hypot(p.x - last.x, p.y - last.y);
         piece.set({ r: Math.sin(amt / 28) * 10 });
         progress?.(clamp(amt / need, 0, 1));
-        if (amt >= need) { done = true; off(); sfx.ok(); if (!keepOn) piece.to({ ...h, r: 0 }, 360, ease.io); res(); }
+        if (amt >= need) { done = true; over(); off(); sfx.ok(); if (!keepOn) piece.to({ ...h, r: 0 }, 360, ease.io); res(); }
       }
       last = p;
     };
@@ -153,15 +154,15 @@ export async function choose(st, { right, wrongs = [], to, r = 90, hint, zone = 
   if (hint) st.hint(hint);
   st.zone('place', to.x, to.y, zone[0], zone[1]);
   let over = false;
-  const one = (piece) => st.drag(piece, { zones: [{ x: to.x, y: to.y, r }], cancel: () => over }).then(() => piece);
-  const watch = (w) => one(w.piece).then(async () => {
+  const one = (piece, o) => st.drag(piece, { zones: [{ x: to.x, y: to.y, r }], cancel: () => over, ...o }).then(() => piece);
+  const watch = (w) => one(w.piece, { right: -1 }).then(async () => {
     if (over) return new Promise(() => {});
     st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${w.msg}</span>`, 2000);
     await w.piece.to(w.home, 360, ease.back);
     return watch(w);
   });
   for (const w of wrongs) w.home = { ...homeOf(w.piece), r: 0 };
-  await Promise.race([one(right), ...wrongs.map(watch)]);
+  await Promise.race([one(right, { slow: wrongs.length > 0 }), ...wrongs.map(watch)]);
   over = true; st.zone('place'); st.stopGuide();
   await right.to(seatOf(to), 160, ease.out);
 }

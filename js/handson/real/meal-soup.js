@@ -36,7 +36,7 @@ export async function run(task, st) {
   st.step(1); st.allow('ladle'); st.hint('<em>주걱</em>을 국솥에 넣고 <em>빙글빙글 원을 그리며</em> 저어요. 멈추면 바닥에 눌어붙어요!'); const c = st.xy([0, L, 0]); st.guide('drag', st.xy([STAND.at[0], 0.7, STAND.at[2]]), st.xy([0.22, L, 0]));
   let gauge = 0.25; let turned = 0; let moved = 0; let burns = 0; let started = false; let dip = 0;
   await new Promise((res) => {
-    let g = null; let last = null; let inPot = false; let done = false;
+    let g = null; let last = null; let inPot = false; let done = false; st.help(() => ({ kind: 'turn', from: paddle, a: c, b: { x: c.x + 130, y: c.y } }));
     const off = follow(st, paddle.el, {
       down(p) { g = { x: p.x, y: p.y, dx: p.x - paddle.x, dy: p.y - paddle.y }; started = true; moved = performance.now(); st.stopGuide(); sfx.pick(); hold(true); },
       move(p) {

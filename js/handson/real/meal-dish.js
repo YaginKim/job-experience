@@ -28,7 +28,7 @@ export async function run(task, st) {
     const p = trays[i]; st.scene.appendChild(p.el); st.allow(`tray${i}`); p.el.setAttribute('data-obj', `tray${i}`);
     for (let stage = 0; stage < 3; stage++) {
       st.step(stage); st.hint([`<em>식판</em>을 <em>잔반통</em>으로 가져가 남은 음식을 털어요 <small>${i + 1} / ${trays.length}</small>`, '식판을 <em>애벌 세척대</em>에 놓아요', '헹군 식판을 <em>세척기</em> 칸에 꽂아요'][stage]); if (i === 0) st.guide('drag', p, zones[stage]);
-      for (;;) { const z = await st.drag(p, { zones }); st.stopGuide(); if (z === stage) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${WHY[stage]}</span>`, 2000); await p.to(stage === 0 ? p.rest : stage === 1 ? { at: [BIN[0], 0.82, BIN[2]], rx: 0, ry: 0, rz: 0 } : SINK, 320, ease.back); }
+      for (;;) { const z = await st.drag(p, { zones, right: stage, slow: false }); st.stopGuide(); if (z === stage) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${WHY[stage]}</span>`, 2000); await p.to(stage === 0 ? p.rest : stage === 1 ? { at: [BIN[0], 0.82, BIN[2]], rx: 0, ry: 0, rz: 0 } : SINK, 320, ease.back); }
       if (stage === 0) { // tipped over the bin, the food slides off
         await p.to({ at: [BIN[0] + 0.07, 0.83, BIN[2]], rz: 1.05, rx: 0, ry: 0 }, 240); sfx.thud(); V.root.attach(p.food); const f = p.food.position.clone(); const r = p.food.rotation.clone(); await anim(340, (t) => { const e = t * t; p.food.position.set(f.x + (BIN[0] - f.x) * t, f.y + (0.315 + i * 0.018 - f.y) * e, f.z + (BIN[2] - f.z) * t); p.food.rotation.set(r.x * (1 - t), r.y + t * i * 1.9, r.z * (1 - t)); p.food.scale.setScalar(1 - 0.32 * t); }, v => v); await p.to({ rz: 0.8 }, 80); await p.to({ rz: 1.05 }, 80); await p.to({ at: [BIN[0], 0.82, BIN[2]], rz: 0 }, 200);
       } else if (stage === 1) {
@@ -46,7 +46,7 @@ export async function run(task, st) {
 
   // ---------------------------------------------------------------- 5) 온도 확인
   st.step(4); st.allow('ok'); st.hint('헹굼 온도가 <em>80℃ 이상</em>이 되면 <em>온도 확인</em>을 눌러요 <small>뜨거운 물로 소독해요</small>'); let t = 60; let wait = 0; const heat = V.onTick((dt) => { wait += Math.min(dt, 0.1); if (wait < 0.18) return; wait = 0; if (t < 86) { t += 1; panel.redraw({ mode: '헹굼 (소독)', t, k: 0.5 + (t - 60) / 52, hot: t >= 80, lit: '온도 확인' }); } });
-  await new Promise((res) => { check.el.addEventListener('pointerdown', function h(e) { e.preventDefault(); if (t < 80) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">아직 <b>${t}℃</b>예요. <b>80℃ 이상</b>이 되어야 소독이 돼요. 조금 기다려요</span>`, 1800); return; } check.el.removeEventListener('pointerdown', h); res(); }); });
+  st.help(() => (t >= 80 ? check : false)); await new Promise((res) => { check.el.addEventListener('pointerdown', function h(e) { e.preventDefault(); if (t < 80) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">아직 <b>${t}℃</b>예요. <b>80℃ 이상</b>이 되어야 소독이 돼요. 조금 기다려요</span>`, 1800); return; } check.el.removeEventListener('pointerdown', h); res(); }); });
   heat(); motor.stop(); steam(); check.on(false); panel.redraw({ mode: '소독 완료 ✔', t, k: 1, hot: true }); await anim(500, (k) => { hood.position.y = DISH.base + 0.005 + UP * k; }, ease.io); puff(st, [DISH.x, DISH.base + 0.2, 0.2], 8, { size: 1.4 }); sfx.great(); const c = st.xy([DISH.x, DISH.base + 0.4, 0.2]); st.floatText(c.x, c.y, `${t}℃ 확인!`); await sleep(1100);
   await st.result({ head: '식판 세척 끝! 🍽', rows: [['씻은 식판', `${trays.length}개`], ['순서', '잔반 → 애벌 세척 → 세척기'], ['헹굼 온도', `${t}℃ (80℃ 이상 확인)`], ['실수', `${st.mistakes}번`]], quality: score(st) });
   await st.close(); return { quality: score(st) };

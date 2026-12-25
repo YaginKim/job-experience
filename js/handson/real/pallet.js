@@ -27,7 +27,7 @@ export async function run(task, st) {
   await Promise.all(pieces.map(async (p, i) => {
     const b = BOXES[i]; const home = p.home();
     for (;;) {
-      const z = await st.drag(p, { zones, wrongDrop: (at) => { if (zones[0].used && zones[1].used) return false; if (zones.slice(2).some(s => Math.hypot(at.x - s.x, at.y - s.y) < 92)) st.toast('<span class="hs-warn">아래층부터 채워요</span>', 1200); return false; } }); st.stopGuide();
+      const z = await st.drag(p, { zones, right: () => zones.findIndex((q, j) => !q.used && (b.heavy ? j < 2 : j > 1)), wrongDrop: (at) => { if (zones[0].used && zones[1].used) return false; if (zones.slice(2).some(s => Math.hypot(at.x - s.x, at.y - s.y) < 92)) st.toast('<span class="hs-warn">아래층부터 채워요</span>', 1200); return false; } }); st.stopGuide();
       if (z < 2 && !b.heavy) { st.addMistake(); sfx.no(); st.toast('<span class="hs-warn">가벼운 상자를 아래에 두면 위에 올린 무거운 상자에 찌그러져요. <b>무거운 상자</b>부터 아래층에!</span>', 2400); await p.to(home, 420, ease.back); continue; }
       zones[z].used = true; st.zone(`s${z}`); p.lock(); await p.to({ at: SLOTS[z], rx: 0, ry: (i - 1.5) * 0.02, rz: 0 }, 240, ease.io); sfx.thud(); placed += 1;
       if (placed === 2) { zones[2].used = false; zones[3].used = false; show(2); show(3); st.step(2); st.hint('이제 <em>가벼운 상자</em>를 <em>위층</em>에 올려요'); }

@@ -38,8 +38,8 @@ export async function run(task, st) {
   // ---------------------------------------------------------------- 1) 지난 포스터
   st.step(0); st.allow('poster'); st.hint(`오늘은 <em>${md(today)}</em>이에요. <em>기간이 끝난 포스터</em>를 떼어 <em>종이 재활용</em>에 넣어요`);
   const bz = [{ ...st.xy([BIN[0], BIN[1] + 0.62, BIN[2]]), r: 150 }]; st.zone('bin', bz[0].x, bz[0].y, 80, 50); let removed = false;
-  parts.forEach(async (p, i) => { if (olds[i].old) return; for (;;) { await st.drag(p, { zones: bz, cancel: () => removed }); if (removed) return; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 포스터는 <b>${olds[i].until}까지</b>라서 아직 행사 기간이에요. 떼면 안 돼요!</span>`, 2400); await p.to({ at: p.home, rx: 0, ry: 0, rz: 0 }, 320, ease.back); } });
-  await st.drag(parts[gap], { zones: bz }); removed = true; parts.forEach(p => p.lock()); st.zone('bin');
+  parts.forEach(async (p, i) => { if (olds[i].old) return; for (;;) { await st.drag(p, { zones: bz, cancel: () => removed, right: -1 }); if (removed) return; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 포스터는 <b>${olds[i].until}까지</b>라서 아직 행사 기간이에요. 떼면 안 돼요!</span>`, 2400); await p.to({ at: p.home, rx: 0, ry: 0, rz: 0 }, 320, ease.back); } });
+  await st.drag(parts[gap], { zones: bz, right: 0, slow: true }); removed = true; parts.forEach(p => p.lock()); st.zone('bin');
   const op = parts[gap]; await op.to({ at: [BIN[0], BIN[1] + 0.78, BIN[2]], rx: -0.4, ry: 0, rz: 0.3 }, 220); sfx.snap(); await op.to({ at: [BIN[0], BIN[1] + 0.42, BIN[2]] }, 180); op.hide();
   // ---------------------------------------------------------------- 2) 새 포스터
   st.step(1); const tilt = (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.07);
@@ -54,7 +54,7 @@ export async function run(task, st) {
   let rz = tilt; const R = st.xy([cx + PW / 2 + 0.06, cy, BZ]).x - C.x;
   const sync = () => { const s = Math.sin(-rz); handle.setAttribute('transform', `translate(${C.x + Math.cos(rz) * R} ${C.y + s * R})`); np.set({ rz }); vial.redraw(clamp(rz * 6, -1, 1), Math.abs(rz) < 0.025); }; sync();
   st.allow('handle'); st.hint('포스터가 기울었어요. 오른쪽 <em>손잡이</em>를 위아래로 움직여 <em>수평계 공기 방울</em>이 가운데 오게 해요'); st.guide('drag', { x: C.x + R, y: C.y + Math.sin(-rz) * R }, { x: C.x + R, y: C.y });
-  await new Promise((res) => {
+  st.help(() => ({ kind: 'drag', a: { x: C.x + R, y: C.y + Math.sin(-rz) * R }, b: { x: C.x + R, y: C.y } })); await new Promise((res) => {
     let g = false; const dn = (e) => { e.preventDefault(); try { handle.setPointerCapture(e.pointerId); } catch { /* ok */ } g = true; sfx.pick(); st.stopGuide(); };
     const mv = (e) => { if (!g) return; const p = st.point(e); rz = -clamp(Math.atan2(p.y - C.y, Math.max(40, p.x - C.x)), -0.35, 0.35); sync(); };
     const up = () => { if (!g) return; g = false; if (Math.abs(rz) < 0.025) { handle.removeEventListener('pointerdown', dn); handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); res(); } else st.toast('<span class="hs-warn">아직 기울었어요. 공기 방울이 <b>가운데 초록색</b>이 될 때 손을 떼요</span>', 1600); };

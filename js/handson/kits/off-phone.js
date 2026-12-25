@@ -72,7 +72,7 @@ export async function run(task) {
     FIELDS.forEach((f, i) => {
       chipsOf[i].forEach((v, j) => {
         const el = $(`#opC-${f.k}-${j}`);
-        el.addEventListener('pointerdown', (e) => {
+        if (v === f.right) st.want({ el, slow: true }); el.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           if (el.dataset.obj !== 'chip') return;
           if (v !== f.right) { st.addMistake(); sfx.no(); el.querySelector('rect').setAttribute('fill', '#fde3df'); st.toast(`<span class="hs-warn">학부모님 말을 다시 봐요. <b>${f.label}</b>이 달라요</span>`, 1600); return; }
@@ -112,7 +112,7 @@ export async function run(task) {
   st.hint('메모를 <em>2학년 3반</em> 담임 선생님 칸에 꽂아요');
   st.guide('drag', NOTE, { x: RACK[1].x, y: RACK_Y });
   for (;;) {
-    const z = await st.drag(note, { zones: RACK.map(r => ({ x: r.x, y: RACK_Y, r: 70 })) });
+    const z = await st.drag(note, { zones: RACK.map(r => ({ x: r.x, y: RACK_Y, r: 70 })), right: 1 });
     st.stopGuide();
     if (z === 1) break;
     st.addMistake(); sfx.no();

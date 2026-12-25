@@ -31,7 +31,7 @@ export async function run(task, st) {
   // ---------------------------------------------------------------- 1) 돋보기
   st.step(0); st.allow('lens'); st.hint('<em>돋보기</em>를 끌고 다니며 제품 3대를 꼼꼼히 살펴요<small>나사가 덜 조여진 곳을 찾아요</small>'); st.guide('drag', lens, st.xy([FX[0], T + 0.12, 0.1]));
   await new Promise((res) => {
-    const el = lens.el; let g = null; let dwell = 0; let last = 0; let done = false;
+    const el = lens.el; let g = null; let dwell = 0; let last = 0; let done = false; st.help(() => ({ kind: 'drag', a: () => ({ x: lens.x, y: lens.y }), b: { x: DEF.x, y: DEF.y + (last ? 0 : 60) }, slow: true }));
     const near = () => { const e = st.xy([lens.p[0] + R, lens.p[1], lens.p[2]]); V.zoomAt(lens.x, lens.y, Math.abs(e.x - lens.x) / ZOOM); };
     const tick = V.onTick((dt) => { if (g && Math.hypot(lens.x - DEF.x, lens.y - DEF.y) < 34) dwell += dt; else dwell = Math.max(0, dwell - dt); if (dwell > 0.4 && !done) { done = true; off(); res(); } });
     const dn = (e) => { if (done) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } const p = st.point(e); g = { dx: p.x - lens.x, dy: p.y - lens.y }; if (!last) { g.dy += 60; last = 1; } sfx.pick(); st.stopGuide(); lens.to({ rx: 0, rz: 0 }, 220); V.zoomOn(true); near(); };

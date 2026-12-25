@@ -24,7 +24,7 @@ export async function run(task) {
   st.step(1); const n = [0, 0, 0]; const zones = PLACES.map(([, p], i) => ({ ...p, r: i === 2 ? 150 : 145 }));
   for (const [i, m] of list.entries()) {
     $('#onItem').innerHTML = `<g id="onP" data-obj="item">${itemSvg(m)}</g>`; const p = new Piece($('#onP'), HOME.x, HOME.y); st.allow('item'); st.hint(m.k === 1 ? `<em>우편물</em>은 어디에 둘까요? <small>${i + 1} / ${list.length}</small>` : `이 신문은 <em>${m.d}</em> 신문이에요. 어디에 둘까요? <small>오늘은 10월 14일 · ${i + 1} / ${list.length}</small>`); if (i === 0) st.guide('drag', HOME, zones[m.k]);
-    for (;;) { const z = await st.drag(p, { zones }); st.stopGuide(); if (z === m.k) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${WHY[0][m.k]}</span>`, 2000); await p.to({ ...HOME }, 300, ease.back); }
+    for (;;) { const z = await st.drag(p, { zones, right: m.k }); st.stopGuide(); if (z === m.k) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${WHY[0][m.k]}</span>`, 2000); await p.to({ ...HOME }, 300, ease.back); }
     const q = n[m.k]++; const at = m.k === 0 ? { x: 830, y: 330 + q * 96, s: 0.52 } : m.k === 1 ? { x: 1120, y: 314 + q * 102, s: 0.62 } : { x: 1380 + q * 36, y: 356 - q * 8, s: 0.5 }; $('#onP').removeAttribute('data-obj'); await p.to(at, 170); sfx.snap(); $('#onP').removeAttribute('id'); $('#onIn').appendChild($('#onItem').firstElementChild);
   }
   st.step(2); st.hint('책상이 <em>깨끗하게 비었어요</em>. 누구나 쉽게 찾아 볼 수 있어요!'); sfx.great(); st.sparkle(HOME.x, HOME.y, 9); await sleep(1300);

@@ -35,7 +35,7 @@ export async function run(task, st) {
   st.guide('drag', pieces[0], st.xy([slotX(0), Y + 0.12, FZ]));
   await Promise.all(pieces.map(async (p, i) => {
     for (;;) {
-      await st.drag(p, { zones }); st.stopGuide(); if (i === next) break;
+      await st.drag(p, { zones, right: () => (i === next ? 0 : -1), slow: true }); st.stopGuide(); if (i === next) break;
       st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn"><b>${books[i].num}</b>보다 번호가 작은 <b>${books[next].num}</b>이(가) 아직 북트럭에 있어요. 작은 번호부터!</span>`, 2400);
       await p.to({ at: p.home, rx: TILT, ry: CR, rz: 0 }, 320, ease.back);
     }

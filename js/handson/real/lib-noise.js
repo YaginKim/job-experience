@@ -38,7 +38,7 @@ export async function run(task, st) {
     // -------------------------------------------------------------- 3) 스터디룸
     st.step(2); const rows = rooms.map((_, i) => st.press([onBoard(0.06, 0.26 + i * 0.22), onBoard(0.94, 0.26 + i * 0.22), onBoard(0.94, 0.44 + i * 0.22), onBoard(0.06, 0.44 + i * 0.22)], 'room', { min: 70 })); st.allow('room');
     st.hint('<em>스터디룸 안내판</em>에서 지금 <em>비어 있는 방</em>을 눌러 안내해요');
-    let free = -1; for (;;) { const i = await Promise.race(rows.map((r, j) => st.tap(r.el).then(() => j))); if (!rooms[i].busy) { free = i; break; } st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn"><b>${rooms[i].name}</b>은(는) 다른 사람들이 <b>사용 중</b>이에요</span>`, 2000); }
+    let free = -1; for (;;) { const i = await Promise.race(rows.map((r, j) => st.tap(r.el, { slow: true, right: !rooms[j].busy }).then(() => j))); if (!rooms[i].busy) { free = i; break; } st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn"><b>${rooms[i].name}</b>은(는) 다른 사람들이 <b>사용 중</b>이에요</span>`, 2000); }
     rows.forEach(r => r.remove()); sfx.ok(); say(st, `${rooms[free].name}가 비어 있어요. 거기서는 이야기해도 괜찮아요.`, '나'); await sleep(1500); say(st, '고맙습니다! 그쪽으로 갈게요.', '학생들');
     await st.aim({ eye: [0.0, 1.7, 2.35], look: [0.2, 0.9, -0.1], fov: 62 }, 900);
     // the students get up and walk off towards the study rooms

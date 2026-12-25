@@ -61,7 +61,7 @@ export async function run(task) {
     await new Promise((res) => {
       chipsOf[i].forEach((c, j) => {
         const el = $(`#osC${j}`);
-        el.addEventListener('pointerdown', (e) => {
+        if (c === f.right) st.want({ el, slow: true }); el.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           if (el.dataset.obj !== 'chip') return;
           if (c !== f.right) { st.addMistake(); sfx.no(); el.querySelector('rect').setAttribute('fill', '#fde3df'); st.toast(`<span class="hs-warn">학생이 한 말을 다시 봐요. <b>${f.label}</b>이 달라요</span>`, 1600); return; }
@@ -101,7 +101,7 @@ export async function run(task) {
   await new Promise((res) => {
     EXT.forEach((e, i) => {
       const el = $(`#osE${i}`);
-      el.addEventListener('pointerdown', (ev) => {
+      if (i === EXT_OK) st.want({ el, slow: true }); el.addEventListener('pointerdown', (ev) => {
         ev.preventDefault();
         if (el.dataset.obj !== 'ext') return;
         if (i !== EXT_OK) {

@@ -53,7 +53,7 @@ export async function run(task, st) {
 
   // ---------------------------------------------------------------- 7) 청소
   st.step(6); const flat = hullOf([{ geo: draw(g => g.patch([-0.88, T, 0.44], [1.76, 0, 0], [0, 0, -0.88], K.kraft, { max: 3 })) }]); const bits = scatter(st, flat, [[-0.36, T - 0.01, -0.2, 0.36, T + 0.01, 0.34]], 14, (node, r, i) => V.mesh(draw(g => scrap(g, i + 2)), { parent: node }), 7); const clean = '<em>작업한 자리</em>에 남은 종이 조각을 쓸어요'; st.hint(`${clean} <small>누른 채 이리저리 쓸어요</small>`); st.guide('drag', st.xy([-0.3, T, 0.1]), st.xy([0.3, T, 0.1])); let seen = -1;
-  const broom = await sweep(st, { hull: flat, geo: handBrush, kind: 'cloth', off: 0.001, from: [0.2, T + 0.05, 0.33], work(q, dt) { const k = clearNear(bits, q.p, 0.1, dt * 9); const v = Math.round(k * 14); if (v !== seen) { seen = v; st.root.querySelector('.hs-hint-text').innerHTML = `${clean} ${bar(k)}`; } return k; } }); st.stopGuide(); broom.remove(); void Geo;
+  const broom = await sweep(st, { hull: flat, geo: handBrush, kind: 'cloth', off: 0.001, from: [0.2, T + 0.05, 0.33], rest: () => bits.find(o => o.left > 0)?.p, work(q, dt) { const k = clearNear(bits, q.p, 0.1, dt * 9); const v = Math.round(k * 14); if (v !== seen) { seen = v; st.root.querySelector('.hs-hint-text').innerHTML = `${clean} ${bar(k)}`; } return k; } }); st.stopGuide(); broom.remove(); void Geo;
   sfx.great(); const e = st.xy([0, T, 0.05]); st.sparkle(e.x, e.y, 12); st.floatText(e.x, e.y - 140, '깨끗하게 정리했어요!'); await sleep(1000);
   await st.result({ head: '종이상자를 완성했어요! 📦', rows: [['만드는 순서', '접기 → 접착제 → 꾹 누르기 → 쌓기'], ['정리', '작은 상자는 왼쪽, 큰 상자는 오른쪽'], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) };
 }

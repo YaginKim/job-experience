@@ -43,14 +43,14 @@ export async function run(task, st) {
   // ---------------------------------------------------------------- 2) 검색
   st.step(1); ui = { page: 'words', q: '' }; mon.redraw(); const keys = words.map((_, i) => rect(0.04 + i * 0.235, 0.5, 0.255 + i * 0.235, 0.67, 'word')); st.allow('word');
   st.hint('어르신이 찾는 책에 맞는 <em>검색어</em>를 눌러요'); st.guide('tap', keys[words.indexOf('공룡')]);
-  for (;;) { const i = await Promise.race(keys.map((k, j) => st.tap(k.el).then(() => j))); if (words[i] === '공룡') break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">어르신은 <b>${words[i]}</b> 책이 아니라 <b>공룡</b> 책을 찾으세요</span>`, 2000); }
+  for (;;) { const i = await Promise.race(keys.map((k, j) => st.tap(k.el, { slow: true, right: words[j] === '공룡' }).then(() => j))); if (words[i] === '공룡') break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">어르신은 <b>${words[i]}</b> 책이 아니라 <b>공룡</b> 책을 찾으세요</span>`, 2000); }
   st.stopGuide(); keys.forEach(k => k.remove());
   for (const ch of ['공', '공룡']) { ui.q = ch; mon.redraw(); sfx.tap(); await sleep(180); }
   const go = rect(0.75, 0.18, 0.96, 0.33, 'go'); st.allow('go'); st.hint('<em>검색</em> 버튼을 눌러요'); st.guide('tap', go); await st.tap(go.el); st.stopGuide(); go.remove(); sfx.ok(); say(st, '');
   // ---------------------------------------------------------------- 3) 결과
   st.step(2); ui = { page: 'list' }; mon.redraw(); const hits = rows.map((_, i) => rect(0.03, 0.24 + i * 0.25, 0.97, 0.46 + i * 0.25, 'row')); st.allow('row');
   st.hint('<em>손주에게 읽어 줄 수 있고</em>, <em>지금 빌릴 수 있는</em> 책을 골라요');
-  for (;;) { const i = await Promise.race(hits.map((k, j) => st.tap(k.el).then(() => j))); if (rows[i].ok) { ui.pick = i; break; } st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${rows[i].why}</span>`, 2400); }
+  for (;;) { const i = await Promise.race(hits.map((k, j) => st.tap(k.el, { slow: true, right: !!rows[j].ok }).then(() => j))); if (rows[i].ok) { ui.pick = i; break; } st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${rows[i].why}</span>`, 2400); }
   hits.forEach(k => k.remove()); mon.redraw(); sfx.ok(); await sleep(500); await st.aim({ eye: [-0.06, 1.46, 0.88], look: [0.1, 1.06, -0.02], fov: 54 }, 900); const call = RESULTS.find(r => r.ok).call;
   // ---------------------------------------------------------------- 4) 메모
   st.step(3); const pen = st.part({ geo: pencil, at: PEN, rot: [0, 0.6, 0], obj: 'pencil', min: 90, carry: { lift: 0.04 } }); st.allow('pencil');

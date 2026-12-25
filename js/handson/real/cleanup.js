@@ -35,7 +35,7 @@ export async function run(task, st) {
   await Promise.all(items.map(async (s) => {
     const p = s.piece;
     for (;;) {
-      const z = await st.drag(p, { zones }); st.stopGuide();
+      const z = await st.drag(p, { zones, right: s.bin }); st.stopGuide();
       if (z !== s.bin) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn"><b>${s.name}</b>은(는) <b>${BINS[s.bin].name}</b> 통이에요. ${s.why}</span>`, 2400); await p.to(s.home, 420, ease.back); continue; }
       p.lock(); p.tag.remove(); p.tag = null; const [x, , y] = BINS[z].at; await p.to({ at: [x, 0.66, y], s: 1 }, 170); await p.to({ at: [x, 0.2, y], rx: 1, rz: 0.8, s: 0.9 }, 260, t => t * t); sfx.pick(); p.hide(); return;
     }
@@ -47,7 +47,7 @@ export async function run(task, st) {
   const hang = TOOLS.map(t => [BOARD[0] + t.hang[0], BOARD[1] + t.hang[1], BOARD[2] + 0.024]); const holes = TOOLS.map((t, i) => ({ ...st.xy([hang[i][0] + t.mid[0], hang[i][1] + t.mid[1], hang[i][2]]), r: 62 }));
   const anchor = i => () => { const p = tools[i]; return st.xy([p.p[0], p.p[1] + TOOLS[i].mid[1], p.p[2]]); }; st.guide('drag', tools[1], holes[1]);
   await Promise.all(tools.map(async (p, i) => {
-    const home = p.home(); for (;;) { const z = await st.drag(p, { zones: holes, anchor: anchor(i) }); st.stopGuide(); if (z !== i) { sfx.no(); st.toast('<span class="hs-warn">모양이 맞는 자리에 걸어요</span>', 1200); await p.to(home, 380, ease.back); continue; } holes[z].used = true; p.lock(); await p.to({ at: hang[i], rx: 0, ry: 0, rz: 0 }, 240); sfx.snap(); return; }
+    const home = p.home(); for (;;) { const z = await st.drag(p, { zones: holes, anchor: anchor(i), right: i }); st.stopGuide(); if (z !== i) { sfx.no(); st.toast('<span class="hs-warn">모양이 맞는 자리에 걸어요</span>', 1200); await p.to(home, 380, ease.back); continue; } holes[z].used = true; p.lock(); await p.to({ at: hang[i], rx: 0, ry: 0, rz: 0 }, 240); sfx.snap(); return; }
   }));
 
   // ---------------------------------------------------------------- 3) 바닥 쓸기

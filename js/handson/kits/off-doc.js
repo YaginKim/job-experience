@@ -31,7 +31,7 @@ export async function run(task) {
   /** Three word cards beside the page on the screen; resolves when the right one is pressed. */
   const pick = (list, right, why) => new Promise((ok) => {
     const words = shuffle(list); tiles.innerHTML = words.map((w, i) => `<g data-obj="word" data-w="${w}" style="cursor:pointer"><rect x="1118" y="${206 + i * 104}" width="288" height="84" rx="16" fill="#fff" ${OUT}/><text x="1262" y="${257 + i * 104}" text-anchor="middle" font-size="${w.length > 11 ? 25 : 28}" font-weight="900" fill="${INK}">${w}</text></g>`).join('');
-    st.allow('word'); [...tiles.children].forEach(g => g.addEventListener('pointerdown', (e) => { e.preventDefault(); if (g.dataset.w === right) { sfx.tap(); tiles.innerHTML = ''; ok(); } else { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${why}</span>`, 1900); } }));
+    st.allow('word'); st.help(() => { const g = [...tiles.children].find(q => q.dataset.w === right); return g ? { kind: 'tap', a: g, slow: true } : null; }); [...tiles.children].forEach(g => g.addEventListener('pointerdown', (e) => { e.preventDefault(); if (g.dataset.w === right) { sfx.tap(); tiles.innerHTML = ''; ok(); } else { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${why}</span>`, 1900); } }));
   });
   const type = async (el, text) => { for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); sfx.tap(); await sleep(62); } };
 

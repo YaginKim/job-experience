@@ -96,6 +96,9 @@ export const sfx = {
   chirp: () => beep(1500 + Math.random() * 600, 45, 'triangle', 0.03),
 };
 
+/** How long nobody touches anything before the hand helps (ms): an ordinary step, a step with something to choose, a question with answers. */
+export const SOON = 3500; export const THINK = 6000; export const ANSWER = 15000;
+
 // ------------------------------------------------------------------ the stage
 /**
  * Opens the close-up. `steps` are the lines of the order sheet.
@@ -145,7 +148,7 @@ export function openStage({ title, sheet, steps, real = false }) {
   // ---- order sheet
   function step(i) {
     items.forEach((li, k) => { li.classList.toggle('now', k === i); li.classList.toggle('done', k < i); });
-    current = i;
+    current = i; helper = null; lastGuide = null;
     items[i]?.scrollIntoView?.({ block: 'nearest' });
   }
   function finishSheet() { items.forEach(li => { li.classList.remove('now'); li.classList.add('done'); }); }
@@ -162,7 +165,7 @@ export function openStage({ title, sheet, steps, real = false }) {
     toast(`<span class="hs-warn">${msg}</span>`, 1500);
   }
   /** Things the student may touch right now (names from data-obj). Others count as a mistake. */
-  function allow(...names) { allowed = new Set(names); }
+  function allow(...names) { allowed = new Set(names); if (!names.length || performance.now() - lastAt > 60) lastGuide = null; }
   svg.addEventListener('pointerdown', (e) => {
     const t = e.target.closest?.('[data-obj]'); if (!t) return;
     if (!allowed.has(t.dataset.obj)) {
@@ -192,37 +195,78 @@ export function openStage({ title, sheet, steps, real = false }) {
   }
   function clearZones() { for (const k of [...zoneEls.keys()]) zone(k); }
 
-  // ---- helping hand: shows where to tap or drag after the student waits a moment
-  let guideRun = 0; let guidePaused = false;
-  function guide(kind, a, b) {
-    const id = ++guideRun;
-    hand.style.display = 'none';
+  // ---- helping hand: shows where to tap or drag.
+  // A task may ask for it with guide(), and stopGuide() ends that. After that the stage itself keeps watch: it knows what the
+  // task is waiting for (tap, drag, hold, want, help below), and whenever nobody has touched anything for a while the hand
+  // comes back on the next right thing. So no step is ever left without help, however many things it has.
+  const wants = new Set(); let helper = null; let lastGuide = null; let lastAt = -Infinity; let touched = performance.now();
+  let guideRun = 0; let asked = false; let guidePaused = false; let showing = false;
+  const busy = () => guidePaused || root.classList.contains('choosing') || !!root.querySelector('.hs-result');
+  const faceOf = q => q?.shape || q?.el || q;
+  /** Would a finger at this spot of the window really get this thing? Things that may not be touched now let the press through (see allow). */
+  function reaches(e, x, y) { const own = e.closest('[data-obj]') || e; for (const t of document.elementsFromPoint(x, y)) { if (own.contains(t)) return true; if (!svg.contains(t)) return false; const o = t.closest('[data-obj]'); if (!o || allowed.has(o.dataset.obj)) return false; } return false; }
+  /** a place on the picture: {x, y}, an element, a piece (its middle, or the spot nearest to it that nothing else covers), or a function that gives one of these */
+  function spotOf(q) { if (typeof q === 'function') q = q(); const e = faceOf(q); if (!(e instanceof Element)) return q; const b = e.getBoundingClientRect(); const mid = (p, len, max) => { const lo = Math.max(p, 0); const hi = Math.min(p + len, max); return lo < hi ? (lo + hi) / 2 : p + len / 2; }; const x = mid(b.x, b.width, innerWidth); const y = mid(b.y, b.height, innerHeight); // the middle of what is on the screen
+    if (svg.contains(e) && !reaches(e, x, y)) { let best = null; for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const u = b.x + b.width * i / 8; const v = b.y + b.height * j / 8; const d = Math.hypot(u - x, v - y); if ((!best || d < best.d) && reaches(e, u, v)) best = { d, u, v }; } if (best) return point({ clientX: best.u, clientY: best.v }); }
+    return point({ clientX: x, clientY: y }); }
+  /** where the finger ends when it took a piece by its middle and the piece itself has to come to `to` */
+  function endOf(piece, to, at = piece) { if (!to) return null; const m = spotOf(piece); const dx = m.x - at.x; const dy = m.y - at.y; const k = Math.hypot(dx, dy) < 420 ? 1 : 0; return { x: clamp(to.x + dx * k, 30, W - 30), y: clamp(to.y + dy * k, 30, H - 30) }; }
+  async function wave(kind, a, b, alive, ms = 900, from = null) {
+    hand.style.display = '';
+    if (kind === 'tap') {
+      const p = spotOf(a); if (!p) return; hand.setAttribute('transform', `translate(${p.x} ${p.y + 30})`);
+      await anim(260, t => handIn.setAttribute('transform', `translate(0 ${-14 * t})`)); if (!alive()) return;
+      await anim(220, t => handIn.setAttribute('transform', `translate(0 ${-14 * (1 - t)})`)); if (alive()) await sleep(500);
+    } else if (kind === 'turn') { // once round the middle a, starting above it; b lies on the side it goes to first
+      const p = spotOf(a); const q = spotOf(b); if (!p || !q) return; const r = Math.abs(q.x - p.x) || 90; const dir = Math.sign(q.x - p.x) || 1;
+      const h = from && spotOf(from); if (h) await anim(700, (t) => { if (alive()) hand.setAttribute('transform', `translate(${lerp(h.x, p.x, t)} ${lerp(h.y, p.y - r, t) + 30})`); }, ease.io); // first the tool is taken there
+      await anim(1500, (t) => { const w = -Math.PI / 2 + dir * t * 2 * Math.PI; if (alive()) hand.setAttribute('transform', `translate(${p.x + Math.cos(w) * r} ${p.y + Math.sin(w) * r + 30})`); }, ease.io); if (alive()) await sleep(250);
+    } else if (kind === 'hold') { // pressed down and kept there: the ring round the fingertip grows
+      const p = spotOf(a); if (!p) return; hand.setAttribute('transform', `translate(${p.x} ${p.y + 22})`); const ring = handIn.querySelector('circle');
+      await anim(1500, (t) => { if (alive()) ring.setAttribute('r', 26 + 34 * t); }, t => t); ring.setAttribute('r', 26); if (alive()) await sleep(350);
+    } else {
+      const p = spotOf(a); const q = spotOf(b); if (!p || !q) return;
+      await anim(ms, (t) => { if (alive()) hand.setAttribute('transform', `translate(${lerp(p.x, q.x, t)} ${lerp(p.y, q.y, t) + 30})`); }, ease.io); if (alive()) await sleep(450);
+    }
+  }
+  function guide(kind, a, b, ms) {
+    const id = ++guideRun; asked = true; lastGuide = { kind, a, b, ms }; lastAt = performance.now();
+    hand.style.display = 'none'; const now = q => () => ({ x: q.x, y: q.y });
     (async () => {
       await sleep(kind === 'tap' ? 1400 : 1700);
       while (id === guideRun) {
-        if (guidePaused) { hand.style.display = 'none'; await sleep(200); continue; }
-        hand.style.display = '';
-        if (kind === 'tap') {
-          hand.setAttribute('transform', `translate(${a.x} ${a.y + 30})`);
-          await anim(260, t => handIn.setAttribute('transform', `translate(0 ${-14 * t})`));
-          await anim(220, t => handIn.setAttribute('transform', `translate(0 ${-14 * (1 - t)})`));
-          await sleep(500);
-        } else {
-          await anim(900, (t) => { hand.setAttribute('transform', `translate(${lerp(a.x, b.x, t)} ${lerp(a.y, b.y, t) + 30})`); }, ease.io);
-          await sleep(450);
-        }
+        if (busy()) { hand.style.display = 'none'; await sleep(200); continue; }
+        await wave(kind, now(a), b && now(b), () => id === guideRun && !busy(), ms);
       }
     })();
   }
-  function stopGuide() { guideRun += 1; hand.style.display = 'none'; }
-  svg.addEventListener('pointerdown', () => { guidePaused = true; });
-  window.addEventListener('pointerup', () => { guidePaused = false; });
+  function stopGuide() { guideRun += 1; asked = false; hand.style.display = 'none'; }
+  /** Tells the hand what the task waits for: { el, kind, a, b, ok(), slow, last }. slow = something to think about first. Returns how to take it back. */
+  function want(w) { wants.add(w); touched = performance.now(); return () => { if (wants.delete(w) && performance.now() - lastAt > 60) lastGuide = null; }; }
+  /** For steps with their own rules: fn() gives the next thing to touch (a piece, or { kind: tap / hold / drag / turn, a, b, from, slow, ms }), null = ask the others, false = nothing to do right now. Ends with the step or with help(null). */
+  function help(fn) { helper = fn || null; touched = performance.now(); }
+  const usable = (el) => { if (!el) return true; const e = faceOf(el); const o = e.closest('[data-obj]'); if (o && !allowed.has(o.dataset.obj)) return false; for (let n = e; n && n !== svg; n = n.parentNode) if (n.style?.pointerEvents === 'none') return false; if (el instanceof Element && el.childElementCount === 1 && el.firstElementChild.style.pointerEvents === 'none') return false; return e.isConnected && e.getBoundingClientRect().width > 0; };
+  function next() {
+    const h = helper?.(); if (h === false) return null; if (h) return h.kind ? h : { kind: 'tap', a: h };
+    for (const w of wants) { if ((w.ok && !w.ok()) || !usable(w.el)) continue; if (w.last && lastGuide) return { ...lastGuide, slow: w.slow }; return { kind: w.kind || 'tap', a: w.a || w.el, b: w.b, slow: w.slow }; }
+    return wants.size ? null : lastGuide;
+  }
+  const watch = setInterval(() => {
+    if (!root.isConnected) { clearInterval(watch); return; } if (asked || showing || busy()) return;
+    const w = next(); const mark = touched; if (!w || performance.now() - mark < (w.slow ? THINK : SOON)) return;
+    const p = spotOf(w.a); if (!p) return; const c = new DOMPoint(p.x, p.y).matrixTransform(scene.getScreenCTM()); if (c.x < 0 || c.y < 0 || c.x > innerWidth || c.y > innerHeight) zoom.reset(); // looked closer at another corner: show it whole again
+    const run = guideRun; const alive = () => run === guideRun && mark === touched && !busy(); showing = true; wave(w.kind, w.a, w.b, alive, w.ms, w.from).catch(e => console.error('hand', e)).then(() => { showing = false; if (!asked) hand.style.display = 'none'; });
+  }, 150);
+  const lift = () => { guidePaused = false; touched = performance.now(); };
+  root.addEventListener('pointerdown', () => { guidePaused = true; touched = performance.now(); if (!asked) hand.style.display = 'none'; }, true);
+  window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift);
 
   // ---- input helpers
-  /** resolves on a tap of el */
-  function tap(el) {
+  /** resolves on a tap of el. right = false: a thing that would be wrong, so the helping hand never shows it (or a function that tells whether it is right just now); slow: the student has to choose first */
+  function tap(el, { right = true, slow = false } = {}) {
+    const over = right ? want({ el, slow, ok: typeof right === 'function' ? right : undefined }) : null;
     return new Promise((res) => {
-      const f = (e) => { e.preventDefault(); el.removeEventListener('pointerdown', f); sfx.tap(); res(); };
+      const f = (e) => { over?.(); e.preventDefault(); el.removeEventListener('pointerdown', f); sfx.tap(); res(); };
       el.addEventListener('pointerdown', f);
     });
   }
@@ -233,9 +277,11 @@ export function openStage({ title, sheet, steps, real = false }) {
    * opts.anchor(): point tested against zones (default piece position).
    * A carried thing looks bigger and hides the spot under it, so a drop also counts when that point just misses
    * but the finger or the middle of the thing is on the spot.
+   * right: which zone is the right one (a number or a function), -1 when this piece belongs nowhere; without it any free zone will do.
    */
-  function drag(piece, { zones, grab, move, anchor, wrongDrop, cancel } = {}) {
-    const el = grab || piece.el;
+  function drag(piece, { zones, grab, move, anchor, wrongDrop, cancel, right, slow } = {}) {
+    const el = grab || piece.el; const goal = () => { const i = typeof right === 'function' ? right() : right; return i === undefined ? zones.find(z => !z.used) : zones[i]; };
+    const over = want({ el, kind: 'drag', a: grab || piece, b: () => endOf(piece, goal(), anchor?.()), ok: () => !cancel?.() && !!goal(), slow: slow ?? (right !== undefined && zones.length > 1) });
     return new Promise((res) => {
       let g = null; let done = false;
       const home = homeOf(piece); const face = piece.shape || el;
@@ -259,7 +305,7 @@ export function openStage({ title, sheet, steps, real = false }) {
         root.classList.remove('dragging');
         const at = anchor ? anchor() : { x: piece.x, y: piece.y };
         let i = zones.findIndex(z => !z.used && far(at, z) <= z.r); if (i < 0) i = nearly(at); const moved = g.p && far(g.p, g.from) > 60; g = null;
-        if (i >= 0) { done = true; off(); res(i); return; }
+        if (i >= 0) { done = true; over(); off(); res(i); return; }
         const open = zones.filter(z => !z.used);
         if (wrongDrop && wrongDrop(at)) { /* the kit counted it */ } else if (moved && open.length === 1) floatText(open[0].x, open[0].y - 20, '여기에 놓아요', '#d0591d');
         piece.to(home, 320, ease.back);
@@ -271,6 +317,7 @@ export function openStage({ title, sheet, steps, real = false }) {
   }
   /** press and hold el until ms of holding add up; onTick(progress, isDown) every frame */
   function hold(el, ms, onTick) {
+    const over = want({ el, kind: 'hold' });
     return new Promise((res) => {
       let down = false; let prog = 0; let last = performance.now(); let done = false;
       const dn = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } down = true; onTick?.(prog, true, 'start'); };
@@ -280,7 +327,7 @@ export function openStage({ title, sheet, steps, real = false }) {
         const dt = now - last; last = now;
         if (down) prog = Math.min(1, prog + dt / ms);
         onTick?.(prog, down);
-        if (prog >= 1) { done = true; el.removeEventListener('pointerdown', dn); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); onTick?.(1, false, 'stop'); res(); return; }
+        if (prog >= 1) { done = true; over(); el.removeEventListener('pointerdown', dn); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); onTick?.(1, false, 'stop'); res(); return; }
         requestAnimationFrame(f);
       };
       el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -324,7 +371,7 @@ export function openStage({ title, sheet, steps, real = false }) {
 
   return mine = live = {
     zoom, root, svg, scene, defs: svg.querySelector('defs'), fx,
-    point, step, hint, wrong, allow, toast, zone, clearZones, guide, stopGuide,
+    point, step, hint, wrong, allow, toast, zone, clearZones, guide, stopGuide, want, help, endOf,
     tap, drag, hold, floatText, sparkle, result, close,
     get mistakes() { return mistakes; },
     addMistake() { mistakes += 1; },

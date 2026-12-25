@@ -34,14 +34,14 @@ export async function run(task, st) {
   // ---------------------------------------------------------------- 3) 음식 통
   st.step(2); st.allow('bin'); st.hint('카트의 <em>음식 통</em>을 <em>이름표</em>가 같은 칸에 넣어요'); const wells = WELLS.map(w => ({ ...st.xy(w.at), r: 120 })); st.guide('drag', bins[0].p, wells[0]);
   await Promise.all(bins.map(async (b, i) => {
-    for (;;) { const z = await st.drag(b.p, { zones: wells }); st.stopGuide(); if (z === i) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 칸은 <b>${WELLS[z].l}</b> 자리예요. <b>${b.l}</b> 통은 <b>${b.l}</b> 이름표 칸에!</span>`, 2000); await b.p.to(b.home, 340, ease.back); }
+    for (;;) { const z = await st.drag(b.p, { zones: wells, right: i }); st.stopGuide(); if (z === i) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 칸은 <b>${WELLS[z].l}</b> 자리예요. <b>${b.l}</b> 통은 <b>${b.l}</b> 이름표 칸에!</span>`, 2000); await b.p.to(b.home, 340, ease.back); }
     wells[i].used = true; b.p.lock(); await b.p.to({ at: [b.at[0], D + 0.06, b.at[2]] }, 180); await b.p.to({ at: [b.at[0], D + 0.0015, b.at[2]] }, 150, ease.io); sfx.clink();
   }));
 
   // ---------------------------------------------------------------- 4) 도구
   st.step(3); st.allow('tool'); st.hint('<em>배식 도구</em>를 알맞은 음식 통에 놓아요 <small>주걱, 국자, 집게</small>'); const spots = WELLS.map(w => ({ ...st.xy([w.at[0], D + 0.02, w.at[2]]), r: 115, k: w.k })); st.guide('drag', tools[1].p, spots[1]);
   await Promise.all(tools.map(async (t) => {
-    let z; for (;;) { z = await st.drag(t.p, { zones: spots }); st.stopGuide(); if (t.for.includes(spots[z].k)) { spots[z].used = true; break; } st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${WHY[t.k]}. ${WELLS[z].l}에는 다른 도구가 맞아요</span>`, 2000); await t.p.to(t.home, 320, ease.back); }
+    let z; for (;;) { z = await st.drag(t.p, { zones: spots, right: () => spots.findIndex(q => !q.used && t.for.includes(q.k)) }); st.stopGuide(); if (t.for.includes(spots[z].k)) { spots[z].used = true; break; } st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${WHY[t.k]}. ${WELLS[z].l}에는 다른 도구가 맞아요</span>`, 2000); await t.p.to(t.home, 320, ease.back); }
     t.p.lock(); const w = WELLS[z].at; await t.p.to({ at: [w[0] + 0.05, D + (z === 1 ? -0.03 : -0.02), w[2] + 0.02], rx: 0.12, ry: 0.35 }, 220); sfx.clink();
   }));
   sfx.great(); const c = st.xy([0, D + 0.3, 0]); st.floatText(c.x, c.y, '배식 준비 완료!'); await sleep(1100);

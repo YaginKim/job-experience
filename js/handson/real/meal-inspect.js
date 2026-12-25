@@ -33,7 +33,7 @@ export async function run(task, st) {
   // ---------------------------------------------------------------- 1) 온도 재기
   st.step(0); st.allow('probe'); st.hint('<em>탐침 온도계</em>를 <em>냉장 식품</em> 상자에 꽂아 온도를 재요 <small>우유, 돼지고기</small>'); const tip = it => [it.at[0] + (it.key === 'milk' ? 0.026 : 0), it.at[1] + it.top, it.at[2] + 0.03]; const zones = goods.map(it => ({ ...st.xy(tip(it)), r: 95 })); const done = new Set(); st.guide('drag', stick, zones[0]);
   while (done.size < 2) {
-    const z = await st.drag(stick, { zones }); st.stopGuide(); const it = goods[z]; if (!it.cold) { st.toast('<span class="hs-warn"><b>양파</b>는 상온 채소예요. 온도는 <b>냉장 식품</b>만 재면 돼요</span>', 1800); await stick.to({ ...PROBE }, 300, ease.back); continue; }
+    const z = await st.drag(stick, { zones, right: () => goods.findIndex(q => q.cold && !done.has(q.key)) }); st.stopGuide(); const it = goods[z]; if (!it.cold) { st.toast('<span class="hs-warn"><b>양파</b>는 상온 채소예요. 온도는 <b>냉장 식품</b>만 재면 돼요</span>', 1800); await stick.to({ ...PROBE }, 300, ease.back); continue; }
     const [x, y, zz] = tip(it); await stick.to({ at: [x, y + 0.05, zz], rx: 0, ry: 0, rz: 0 }, 180); await stick.to({ at: [x, y - 0.06, zz] }, 200); sfx.tap(); const bad = it.temp > 5; for (let k = 0; k <= 12; k++) { show(`${((it.temp * k) / 12).toFixed(1)}℃`); await sleep(50); } (bad ? sfx.no : sfx.chirp)(); st.floatText(st.xy([x, y + 0.3, zz]).x, st.xy([x, y + 0.3, zz]).y, `${it.temp.toFixed(1)}℃`, bad ? '#c0392b' : '#2e7d4f'); state[it.key] = true; redraw(); zones[z].used = true; done.add(it.key); await sleep(900);
     await stick.to({ at: [x, y + 0.08, zz] }, 160); await stick.to({ ...PROBE }, 320, ease.io); show('--.-');
   } stick.lock();
@@ -46,7 +46,7 @@ export async function run(task, st) {
   await Promise.all(['ok', 'back'].map(async (kind) => {
     const p = stamps[kind]; const home = { at: STAMPS[kind], rx: 0, ry: 0, rz: 0 };
     for (;;) {
-      const z = await st.drag(p, { zones: rows }); st.stopGuide(); const row = rows[z].k;
+      const z = await st.drag(p, { zones: rows, right: rows.findIndex(q => want[q.k] === kind) }); st.stopGuide(); const row = rows[z].k;
       if (want[row] !== kind) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${row === 'milk' ? '우유는 3.2℃라 기준(5℃ 이하)에 맞아요 → <b>합격</b>' : '돼지고기는 12.4℃라 기준을 넘었어요 → <b>반품</b>'}</span>`, 2200); await p.to(home, 300, ease.back); continue; }
       rows[z].used = true; const c = onSheet(COL[3], ROW[row]); await p.to({ at: [c[0], c[1] + 0.03, c[2]], rx: SHEET.a }, 130); await p.to({ at: c }, 90); sfx.thud(); state[`${row}Mark`] = true; redraw(); st.zone(`r${z}`); p.lock(); await sleep(160); await p.to({ at: [c[0], c[1] + 0.06, c[2]] }, 150); await p.to(home, 260, ease.io); return;
     }

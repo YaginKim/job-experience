@@ -44,11 +44,12 @@ function pose(node, kind, h, st, off, wob) {
 /**
  * Works a surface with a tool until it is done. The student presses anywhere on the work and moves; the tool goes along.
  * hull = what the finger meets, geo = the tool, kind / off = how it is held, work(h, dt, tool) → progress 0 … 1,
- * check(h) → a warning when this spot is not to be done now, sound = the name of a running sound ('steam', 'grind').
+ * check(h) → a warning when this spot is not to be done now, rest() → a place that is still to be done, or { a, b } to go from one to the other (for the helping hand), sound = the name of a running sound ('steam', 'grind').
  */
-export function sweep(st, { hull, geo, kind = 'gun', off = 0.22, from, work, check, sound, done = 1, tail = null, tailAt = null, hose = null, idle }) {
+export function sweep(st, { hull, geo, kind = 'gun', off = 0.22, from, work, check, sound, done = 1, tail = null, tailAt = null, hose = null, idle, rest }) {
   const v = st.view; const node = v.group(); node.position.set(...(from || [0, 0, 0])); if (geo) v.mesh(typeof geo === 'function' ? draw(geo) : geo, { parent: node }); const area = document.createElementNS(NS, 'rect'); for (const [k, q] of Object.entries({ x: 0, y: 0, width: W, height: H, fill: '#fff', opacity: 0.01, 'data-obj': 'work' })) area.setAttribute(k, q); st.scene.appendChild(area); st.allow('work');
   const line = hose ? rope(st, hose.r || 0.0085, hose.s || P.M.hoseBlk) : null;
+  const near = dx => () => { const p = rest(); if (!p) return null; if (p.a) return st.xy(dx < 0 ? p.a : p.b); const q = st.xy(p); return { x: clamp(q.x + dx, 30, W - 30), y: q.y }; }; const told = st.want(rest ? { el: area, kind: 'drag', a: near(-75), b: near(75), ok: () => !!rest() } : { el: area, last: true });
   return new Promise((res) => {
     let g = null; let over = false; let last = null; let snd = null; let wob = 0; let warned = false; const cur = [...(from || [0, 0, 0])]; const e3 = st.v3.clone();
     const quiet = () => { snd?.stop(); snd = null; };
@@ -61,7 +62,7 @@ export function sweep(st, { hull, geo, kind = 'gun', off = 0.22, from, work, che
         if (h) { last = h; const why = check?.(h); if (why) { if (!warned) { warned = true; st.wrong(why); } } else { on = true; warned = true; } }
       }
       if (last) { const at = pose(node, kind, last, st, off, wob); const k = 1 - Math.exp(-d * 22); for (let i = 0; i < 3; i++) cur[i] += (at[i] - cur[i]) * k; node.position.set(...cur); }
-      if (on) { wob = Math.sin(performance.now() / 90) * (kind === 'cloth' ? 0.22 : 0.02); if (sound) snd ??= sfx[sound](); /* stops when the finger lifts, when the work is done and when the task ends */ const k = work(last, d, { node, tip: cur }); if (k >= done) { over = true; quiet(); off1(); area.remove(); idle?.(); sfx.ok(); res({ node, line, remove() { node.parent?.remove(node); line?.remove(); } }); } } else if (snd) quiet();
+      if (on) { wob = Math.sin(performance.now() / 90) * (kind === 'cloth' ? 0.22 : 0.02); if (sound) snd ??= sfx[sound](); /* stops when the finger lifts, when the work is done and when the task ends */ const k = work(last, d, { node, tip: cur }); if (k >= done) { over = true; told(); quiet(); off1(); area.remove(); idle?.(); sfx.ok(); res({ node, line, remove() { node.parent?.remove(node); line?.remove(); } }); } } else if (snd) quiet();
       if (line) { const t = e3.set(...(tail || P.GUN_TAIL)).applyQuaternion(node.quaternion); line.to([cur[0] + t.x, cur[1] + t.y, cur[2] + t.z], hose.to, hose.sag ?? 0.35); }
     }); void tailAt;
   });
@@ -112,7 +113,7 @@ export function tray(st, at, items, { w = 0.62, d = 0.42, h = 0.62, ry = 0, bare
   if (!none) st.put((g) => { for (const a of [-1, 1]) for (const b of [-1, 1]) { g.cyl(0.014, h - 0.08, a * (w / 2 - 0.03), 0.07, b * (d / 2 - 0.03), P.M.tube, { seg: 12 }); g.at(a * (w / 2 - 0.03) - 0.012, 0.035, b * (d / 2 - 0.03), () => g.cyl(0.035, 0.024, 0, 0, 0, P.M.rubber, { seg: 14 }), 0, 0, -Math.PI / 2); } for (const y of [0.2, h - 0.02]) { g.box(w, 0.02, d, 0, y, 0, P.M.steel, { bev: 0.005, max: 0.4 }); for (const b of [-1, 1]) g.box(w, 0.035, 0.008, 0, y, b * d / 2, P.M.steelDk, { bev: 0.002 }); } }, at, [0, ry, 0]);
   const c = Math.cos(ry); const s = Math.sin(ry); const parts = {}; for (const i of items) { const x = i.x || 0; const z = i.z || 0; const home = { at: [at[0] + x * c + z * s, at[1] + h + (i.y || 0), at[2] - x * s + z * c], rx: i.rx || 0, ry: ry + (i.ry || 0), rz: i.rz || 0 }; const p = st.part({ geo: i.geo, at: home.at, rot: [home.rx, home.ry, home.rz], obj: i.key, tag: i.tag || '', min: 96 }); p.rest = home; parts[i.key] = p; }
   return { parts, /** waits until the right thing is tapped; the others explain themselves */ async pick(key, hint, why = {}) {
-    st.scene.append(...Object.values(parts).map(p => p.el)); st.hint(hint); st.allow(...items.map(i => i.key)); const p = parts[key]; st.guide('tap', p); await new Promise((ok) => { const off = []; for (const i of items) { const q = parts[i.key]; const f = (e) => { e.preventDefault(); if (i.key === key) { off.forEach(k => k()); sfx.tap(); ok(); } else { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${why[i.key] || '지금 쓸 도구가 아니에요'}</span>`, 1900); } }; q.el.addEventListener('pointerdown', f); off.push(() => q.el.removeEventListener('pointerdown', f)); } });
+    const p = parts[key]; st.scene.append(...Object.values(parts).filter(q => q !== p).map(q => q.el), p.el); st.hint(hint); st.allow(...items.map(i => i.key)); st.guide('tap', p); await new Promise((ok) => { const off = [st.want({ el: p.el, a: p, slow: true })]; for (const i of items) { const q = parts[i.key]; const f = (e) => { e.preventDefault(); if (i.key === key) { off.forEach(k => k()); sfx.tap(); ok(); } else { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${why[i.key] || '지금 쓸 도구가 아니에요'}</span>`, 1900); } }; q.el.addEventListener('pointerdown', f); off.push(() => q.el.removeEventListener('pointerdown', f)); } });
     st.stopGuide(); p.hide(); for (const i of items) parts[i.key].el.style.pointerEvents = 'none'; return p; },
   back(key) { const p = parts[key]; p.hide(false); p.set({ at: p.rest.at }); for (const q of Object.values(parts)) q.el.style.pointerEvents = ''; } };
 }

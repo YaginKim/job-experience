@@ -34,7 +34,7 @@ export async function run(task, st) {
       if (g >= want - OK) break;
       if (load < 1) { // fill the scoop at the right jar
         st.hint(`<em>스쿱</em>으로 <em>${name}</em>${josa(name, '을/를')} 떠요 <small>이름표를 잘 봐요</small>`); const zs = jars.map(j => ({ ...st.xy([j.at[0], TOP + 0.16, j.at[2]]), r: 80, k: j.k })); const z0 = zs.find(z => z.k === k); st.zone('j', z0.x, z0.y, 70, 42); st.guide('drag', scoop, z0);
-        for (;;) { const z = await st.drag(scoop, { zones: zs }); st.stopGuide(); if (zs[z].k === k) break; st.addMistake(); sfx.no(); const o = jars.find(j => j.k === zs[z].k); st.toast(`<span class="hs-warn">이건 <b>${o.n}</b>${josa(o.n, '이에요/예요')}. 지금은 <b>${name}</b> 차례예요</span>`, 1900); await scoop.to({ ...REST }, 300); }
+        for (;;) { const z = await st.drag(scoop, { zones: zs, right: zs.indexOf(z0) }); st.stopGuide(); if (zs[z].k === k) break; st.addMistake(); sfx.no(); const o = jars.find(j => j.k === zs[z].k); st.toast(`<span class="hs-warn">이건 <b>${o.n}</b>${josa(o.n, '이에요/예요')}. 지금은 <b>${name}</b> 차례예요</span>`, 1900); await scoop.to({ ...REST }, 300); }
         st.zone('j'); scoop.held = false; scoop.run += 1; await scoop.to({ at: [jar.at[0], TOP + 0.13, jar.at[2]], ry: 0, rx: -0.4 }, 160); sfx.tap(); load = FULL[k]; loads[k].visible = true; loads[k].scale.setScalar(1); await scoop.to({ at: [jar.at[0] + 0.03, TOP + 0.25, jar.at[2] + 0.03], rx: 0 }, 220);
       }
       // pour: it runs while the scoop is held over the bowl, slower near the goal

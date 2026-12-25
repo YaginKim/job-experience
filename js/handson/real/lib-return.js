@@ -36,7 +36,7 @@ export async function run(task, st) {
     st.step(1); p.unlock('book'); st.hint('책 <em>표지를 잘 살펴요</em>. 깨끗하면 <em>북트럭</em>, 찢어지거나 젖었으면 <em>수선함</em>');
     const c = st.xy(onCart(0, 0.95)); const r = st.xy([REP[0], T + 0.14, REP[2]]); st.zone('cart', c.x, c.y, 110, 60); st.zone('rep', r.x, r.y, 80, 50);
     for (;;) {
-      const z = await st.drag(p, { zones: [{ ...c, r: 150 }, { ...r, r: 120 }] }); const toRepair = z === 1;
+      const z = await st.drag(p, { zones: [{ ...c, r: 150 }, { ...r, r: 120 }], right: b.damage ? 1 : 0 }); const toRepair = z === 1;
       if (toRepair !== !!b.damage) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${b.damage ? `이 책은 ${b.damage === 'tear' ? '표지가 찢어졌어요' : '물에 젖었어요'}. 다음 사람이 빌리기 전에 <b>수선함</b>으로!` : '이 책은 깨끗해요. 바로 빌려줄 수 있게 <b>북트럭</b>으로!'}</span>`, 2300); await p.to({ at: LOOK, rx: 0.12, ry: -HALF, rz: 0 }, 320, ease.back); continue; }
       break;
     }

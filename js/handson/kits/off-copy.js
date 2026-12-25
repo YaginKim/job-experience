@@ -64,7 +64,7 @@ export async function run(task) {
   st.zone('corner', CORNER.x, CORNER.y, 75, 100);
   st.guide('drag', ORIG, CORNER);
   for (;;) {
-    const z = await st.drag(orig, { zones: [{ ...CORNER, r: 55 }, { x: GLASS.x0 + GLASS.w / 2, y: GLASS.y0 + GLASS.h / 2, r: 190 }] });
+    const z = await st.drag(orig, { zones: [{ ...CORNER, r: 55 }, { x: GLASS.x0 + GLASS.w / 2, y: GLASS.y0 + GLASS.h / 2, r: 190 }], right: 0, slow: false });
     st.stopGuide();
     if (z === 0) break;
     st.addMistake(); sfx.no();
@@ -88,7 +88,7 @@ export async function run(task) {
   // ---------------------------------------------------------------- 3) 용지
   st.step(2); st.allow('size', 'side');
   st.hint('화면을 봐요. 원본은 <em>A4</em> 한 면이에요. <em>A4</em>와 <em>단면</em>을 골라요');
-  const set = { size: 'B4', side: '양면' }; let liveSet = true;
+  const set = { size: 'B4', side: '양면' }; let liveSet = true; st.help(() => ({ kind: 'tap', a: $(set.size !== 'A4' ? '#ocB-A4' : '#ocB-단면'), slow: true }));
   const paint = () => {
     $('#ocDisp').textContent = `${set.size} · ${set.side}`;
     ['A4', 'B4', '단면', '양면'].forEach(l => $(`#ocB-${l} rect`).setAttribute('fill', l === set.size || l === set.side ? '#2f6aa5' : '#5f6d78'));
@@ -114,7 +114,7 @@ export async function run(task) {
   // ---------------------------------------------------------------- 4) 매수·시작
   st.step(3); st.allow('key', 'start');
   st.hint(`숫자판으로 <em>${NEED}</em>을 눌러 매수를 맞추고 <em>시작</em>을 눌러요 <small>2학년 3반은 ${NEED}명이에요</small>`);
-  let num = ''; let liveNum = true;
+  let num = ''; let liveNum = true; st.help(() => { const w = String(NEED); const k = num === w ? null : w.startsWith(num) ? w[num.length] : 'C'; return { kind: 'tap', a: k ? [...st.scene.querySelectorAll('[data-obj="key"]')].find(q => q.dataset.k === k) : $('#ocStart'), slow: true }; });
   const showNum = () => { $('#ocNum').textContent = `매수 ${num || '1'}`; };
   st.scene.querySelectorAll('[data-obj="key"]').forEach((el) => {
     el.addEventListener('pointerdown', (e) => {
@@ -158,7 +158,7 @@ export async function run(task) {
   st.hint('복사본을 <em>2학년 3반</em> 배부함에 넣어요');
   st.guide('drag', { x: OUTP.x, y: OUTP.y - 30 }, { x: BINS[1].x, y: BIN_Y });
   for (;;) {
-    const z = await st.drag(stack, { zones: BINS.map(b => ({ x: b.x, y: BIN_Y + 20, r: 80 })) });
+    const z = await st.drag(stack, { zones: BINS.map(b => ({ x: b.x, y: BIN_Y + 20, r: 80 })), right: BINS.findIndex(b => b.k === '2-3') });
     st.stopGuide();
     if (BINS[z].k === '2-3') break;
     st.addMistake(); sfx.no();

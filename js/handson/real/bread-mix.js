@@ -34,7 +34,7 @@ export async function run(task, st) {
     async dry(p) { await p.to({ rz: -1.9 }, 340); const s = sfx.pour(); await anim(1100, (t) => { drops.dry.to([at[0], at[1] + 0.07, at[2]], MIX.bowl + 0.1, 0.04); dr.set(0.95 * (1 - t)); dry.set(t); }, t => t); s.stop(); drops.dry.off(); puff(st, [at[0], RIM, at[2]], 5, { size: 1, up: 70, spread: 80 }); },
   };
   ask(); while (left.size) { // whichever is brought first is looked at; only the one whose turn it is goes in
-    const k = await new Promise((res) => { let over = false; for (const id of left) st.drag(parts[id], { zones: [{ ...zone, r: 170 }], cancel: () => over }).then(() => { if (!over) { over = true; res(id); } }); st.abort = () => { over = true; }; }); st.stopGuide(); const o = ITEMS.find(q => q.k === k); const p = parts[k];
+    const k = await new Promise((res) => { let over = false; for (const id of left) st.drag(parts[id], { zones: [{ ...zone, r: 170 }], cancel: () => over, right: id === order[turn] ? 0 : -1, slow: true }).then(() => { if (!over) { over = true; res(id); } }); st.abort = () => { over = true; }; }); st.stopGuide(); const o = ITEMS.find(q => q.k === k); const p = parts[k];
     if (k !== order[turn]) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">아직이에요. 지금은 <b>${ITEMS[turn].n}</b> 차례예요</span>`, 1800); await p.to({ at: o.at, rx: 0, ry: 0, rz: 0, r: 0 }, 340, ease.back); ask(); continue; }
     left.delete(k); st.allow(); p.lock(); st.zone('b'); await p.to({ at: [at[0] - (k === 'milk' ? 0 : 0.09), at[1] + 0.1, at[2]] }, 200); await pour[k](p); if (k !== 'egg') { await p.to({ rz: 0 }, 220); await p.hop(o.at, 380, 0.08); } p.label(`${o.n} ✓`); turn += 1; sfx.ok(); st.allow('food'); if (left.size) ask();
   }

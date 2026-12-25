@@ -49,7 +49,7 @@ export async function run(task, st) {
     st.step(0); st.allow('book'); st.hint(`청구기호 <em>${b.num}</em>의 <em>첫 숫자</em>는? 같은 숫자로 시작하는 칸에 세워요 <small>${i + 1} / ${list.length}</small>`);
     const zs = cats.map((_, c) => ({ ...st.xy([colX(c), TOP + 0.1, 0]), r: 2 })); let finger = null; if (i === 0) st.guide('drag', p, zs[b.ci]);
     for (;;) {
-      const z = await st.drag(p, { zones: zs, move: (_, f) => { if (f) { finger = f; st.stopGuide(); light(over(p, f), true); } else light(); }, anchor: () => zs[over(p, finger)] || { x: -9999, y: -9999 } }); light(); st.stopGuide(); st.step(1); if (z === b.ci) break;
+      const z = await st.drag(p, { zones: zs, right: b.ci, move: (_, f) => { if (f) { finger = f; st.stopGuide(); light(over(p, f), true); } else light(); }, anchor: () => zs[over(p, finger)] || { x: -9999, y: -9999 } }); light(); st.stopGuide(); st.step(1); if (z === b.ci) break;
       st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn"><b>${b.num}</b>은(는) <b>${b.num[0]}</b>(으)로 시작해요 → <b>${cats[b.ci].num} ${cats[b.ci].label}</b> 칸이에요</span>`, 2400);
       light(b.ci); await p.to({ at: SHOW, ...POSE }, 320, ease.back); // shows the right column until the next try
     }

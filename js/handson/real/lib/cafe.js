@@ -7,13 +7,14 @@ import { pitcher as pitcherGeo, cup as cupGeo, saucer } from '../../../world/rea
 export { C, PITCHER };
 export const HALF = Math.PI / 2;
 
-/** Follows a finger on el: down(p), move(p, last), up(). Returns a function that stops listening. */
-export function follow(st, el, { down, move, up }) {
+/** Follows a finger on el: down(p), move(p, last), up(). Returns a function that stops listening. right / slow: for the helping hand when there are several things (see stage.js: tap). */
+export function follow(st, el, { down, move, up }, { right, slow, kind } = {}) {
+  const over = right === false ? null : st.want({ el, slow, kind, last: right === undefined, ok: typeof right === 'function' ? right : undefined });
   let on = false; let last = null;
   const dn = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* ok */ } on = true; last = st.point(e); down?.(last); };
   const mv = (e) => { if (!on) return; const p = st.point(e); move?.(p, last); last = p; };
   const un = () => { if (!on) return; on = false; up?.(); };
-  const ev = [['pointerdown', dn], ['pointermove', mv], ['pointerup', un], ['pointercancel', un]]; ev.forEach(([k, f]) => el.addEventListener(k, f)); return () => ev.forEach(([k, f]) => el.removeEventListener(k, f));
+  const ev = [['pointerdown', dn], ['pointermove', mv], ['pointerup', un], ['pointercancel', un]]; ev.forEach(([k, f]) => el.addEventListener(k, f)); return () => { over?.(); ev.forEach(([k, f]) => el.removeEventListener(k, f)); };
 }
 
 /**

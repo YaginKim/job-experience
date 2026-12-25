@@ -40,7 +40,7 @@ export async function run(task, st) {
   st.step(2); st.allow(); await st.aim(NEAR, 1100); st.allow('book'); spines.forEach(p => p.unlock('book')); fallen.forEach(p => p.unlock('book'));
   st.hint('어린이 서가에 <em>맞지 않는 책</em>이 한 권 섞여 있어요. 찾아서 눌러요 <small>청구기호를 잘 봐요</small>');
   const all = [...spines, ...fallen];
-  for (;;) { const p = await Promise.race(all.map(q => st.tap(q.el).then(() => q))); if (p.adult) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 책은 <b>${p.info.call.split(' ').slice(0, 2).join(' ')}</b>, 앞에 <b>유</b>(유아)가 붙은 그림책이에요. 여기 있는 게 맞아요</span>`, 2200); }
+  for (;;) { const p = await Promise.race(all.map(q => st.tap(q.el, { slow: true, right: !!q.adult }).then(() => q))); if (p.adult) break; st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이 책은 <b>${p.info.call.split(' ').slice(0, 2).join(' ')}</b>, 앞에 <b>유</b>(유아)가 붙은 그림책이에요. 여기 있는 게 맞아요</span>`, 2200); }
   all.forEach(q => q.lock()); sfx.ok(); const ab = spines.find(p => p.adult); const q = st.xy([ab.p[0], LOW + 0.42, LZ]); st.floatText(q.x, q.y, '330 = 사회과학 (어른 책)');
   await ab.to({ at: [ab.p[0], LOW, LZ + 0.16] }, 260, ease.out); await sleep(900); await st.aim({ ...setup.view }, 900); await ab.hop([BASKET[0], BASKET[1] + 0.012 + 0.2, BASKET[2]], 600, 0.15); await ab.to({ at: [BASKET[0], BASKET[1] + 0.012 + 0.2, BASKET[2]], rx: -Math.PI / 2, ry: 0, rz: 0 }, 160); sfx.thud();
   const r = st.xy([BASKET[0], BASKET[1] + 0.35, BASKET[2]]); st.floatText(r.x, r.y, '북트럭 바구니에 담았어요'); sfx.great(); await sleep(1000);

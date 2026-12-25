@@ -48,7 +48,7 @@ export async function run(task, st) {
   await Promise.all(newP.map(async (n) => {
     const home = n.p.home();
     for (;;) {
-      const z = zones[await st.drag(n.p, { zones })]; st.stopGuide(); if (z.k === n.f.kind && z.row === n.f.want) { taken.add(`${z.k}-${z.row}`); sfx.clink(); await n.p.to({ at: z.at }, 180); n.p.lock(); return; }
+      const z = zones[await st.drag(n.p, { zones, right: zones.findIndex(q => q.k === n.f.kind && q.row === n.f.want) })]; st.stopGuide(); if (z.k === n.f.kind && z.row === n.f.want) { taken.add(`${z.k}-${z.row}`); sfx.clink(); await n.p.to({ at: z.at }, 180); n.p.lock(); return; }
       st.addMistake(); sfx.no(); const name = KINDS[n.f.kind]; st.toast(`<span class="hs-warn">${z.k !== n.f.kind ? `${name}는 ${name} 칸에 놓아요` : n.f.want === 'back' ? `앞줄에는 날짜가 더 빠른 ${name}를 놓아요. 먼저 팔아야 하니까요` : `이 ${name}가 날짜가 더 빨라요(~${n.f.m}/${n.f.d}). 앞줄에 놓아요`}</span>`, 2000); await n.p.to(home, 340, ease.back);
     }
   })); sfx.ok(); const m = st.xy([COL.cookie, Y + 0.25, 0]); st.floatText(m.x, m.y, '진열 끝!');

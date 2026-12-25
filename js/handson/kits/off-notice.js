@@ -65,7 +65,7 @@ export async function run(task) {
   st.guide('drag', NEW[0], SPOT[0]);
   await Promise.all(news.map(async (n) => {
     for (;;) {
-      const z = await st.drag(n.p, { zones: spotZones });
+      const z = await st.drag(n.p, { zones: spotZones, right: SPOT.findIndex(q => q.k === n.k) });
       st.stopGuide();
       if (SPOT[z].k === n.k) break;
       st.addMistake(); sfx.no();

@@ -37,17 +37,17 @@ export async function run(task, st) {
   st.step(0); st.allow('fridge'); st.hint('<em>냉장고 손잡이</em>를 눌러 문을 열어요'); st.guide('tap', st.xy([0.33, 1.1, 0.38])); await st.tap(door.el); st.stopGuide(); door.lock(); sfx.snap(); await door.to({ ry: -1.95 }, 900, ease.io);
 
   // ---------------------------------------------------------------- 2-3) count and mark
-  let phase = 'count'; st.step(1); st.allow('sheet'); st.hint('냉장고 안을 <em>칸마다 꼼꼼히</em> 세어서 <em>+ −</em>로 재고표에 적어요<small>다 적으면 <em>다 적었어요</em>를 눌러요</small>'); const spots = [];
+  let phase = 'count'; let nowTick = null; st.step(1); st.allow('sheet'); st.hint('냉장고 안을 <em>칸마다 꼼꼼히</em> 세어서 <em>+ −</em>로 재고표에 적어요<small>다 적으면 <em>다 적었어요</em>를 눌러요</small>'); const spots = [];
   await new Promise((res) => {
     const act = (what, k) => {
       st.stopGuide(); if (what === 'plus') { count[k] = Math.min(20, count[k] + 1); sfx.tap(); } if (what === 'minus') { count[k] = Math.max(0, count[k] - 1); sfx.tap(); } if (what === 'tick') { if (phase === 'count') { st.toast('먼저 <em>개수</em>부터 다 적어요', 1200); return; } tick[k] = !tick[k]; sfx.tap(); } form.redraw(); if (what !== 'done') return;
       if (phase === 'count') {
         const bad = ITEMS.filter(i => count[i.key] !== real[i.key]).map(i => i.key); if (bad.length) { st.addMistake(); sfx.no(); flash(bad, 'rgba(214,75,58,.22)'); st.toast(`<span class="hs-warn">${bad.map(b => ITEMS.find(i => i.key === b).name).join(', ')} 개수가 달라요. 다시 세어 봐요</span><br><small>아래 칸에 숨어 있는 것도 있어요</small>`, 2200); return; }
-        sfx.ok(); flash(ITEMS.map(i => i.key), 'rgba(46,155,92,.18)'); phase = 'tick'; st.step(2); st.hint('<em>기준</em>보다 <em>모자란</em> 품목에 <em>주문</em> 칸을 체크해요<small>다 하면 <em>다 적었어요</em>를 눌러요</small>'); return;
+        sfx.ok(); flash(ITEMS.map(i => i.key), 'rgba(46,155,92,.18)'); phase = 'tick'; st.step(2); nowTick(); st.hint('<em>기준</em>보다 <em>모자란</em> 품목에 <em>주문</em> 칸을 체크해요<small>다 하면 <em>다 적었어요</em>를 눌러요</small>'); return;
       }
       const off = ITEMS.filter(i => tick[i.key] !== (real[i.key] < i.base)).map(i => i.key); if (off.length) { st.addMistake(); sfx.no(); flash(off, 'rgba(214,75,58,.22)'); st.toast('<span class="hs-warn">주문 표시를 다시 확인해요</span><br><small>지금 개수가 기준보다 적으면 주문해요</small>', 2200); return; } sfx.ok(); res();
     };
-    const add = (q, what, k) => { const s = st.press(on(...q), 'sheet', { min: 56, pad: 2 }); s.act = what; s.k = k; s.el.addEventListener('pointerdown', (e) => { e.preventDefault(); act(what, k); }); spots.push(s); }; ITEMS.forEach((it, i) => { const y = rowY(i); add([462, y - 62, 116, 124], 'minus', it.key); add([678, y - 62, 116, 124], 'plus', it.key); add([824, y - 62, 132, 124], 'tick', it.key); }); add(GO, 'done'); st.guide('tap', spots[1]);
+    const add = (q, what, k) => { const s = st.press(on(...q), 'sheet', { min: 56, pad: 2 }); s.act = what; s.k = k; s.el.addEventListener('pointerdown', (e) => { e.preventDefault(); act(what, k); }); spots.push(s); }; ITEMS.forEach((it, i) => { const y = rowY(i); add([462, y - 62, 116, 124], 'minus', it.key); add([678, y - 62, 116, 124], 'plus', it.key); add([824, y - 62, 132, 124], 'tick', it.key); }); add(GO, 'done'); st.guide('tap', spots[1]); const at = (what, k) => ({ kind: 'tap', a: spots.find(s => s.act === what && (!k || s.k === k)), slow: true }); const helper = () => { if (phase === 'count') { const i = ITEMS.find(q => count[q.key] !== real[q.key]); return i ? at(count[i.key] < real[i.key] ? 'plus' : 'minus', i.key) : at('done'); } const i = ITEMS.find(q => tick[q.key] !== (real[q.key] < q.base)); return i ? at('tick', i.key) : at('done'); }; st.help(helper); nowTick = () => st.help(helper);
   });
   spots.forEach(s => s.remove()); const e = st.xy(mid); st.floatText(e.x, e.y - 260, '재고표 완성!');
 

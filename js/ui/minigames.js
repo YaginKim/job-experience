@@ -42,13 +42,18 @@ function holdGame(task, card, resolve) {
   return cleanup;
 }
 
+/** Nobody has pressed anything for a while (15 s): the button that is right just now lights up. right() gives it, or null when it is over. */
+function helpLater(card, right) {
+  let since = performance.now(); card.addEventListener('click', () => { since = performance.now(); card.querySelectorAll('.help').forEach(b => b.classList.remove('help')); }, true);
+  const timer = setInterval(() => { if (!card.isConnected || !right()?.isConnected) { clearInterval(timer); return; } if (performance.now() - since > 15000) right().classList.add('help'); }, 500);
+}
 function choiceGame(task, card, resolve) {
   const opts = shuffle(task.choice.options.map((o, i) => ({ ...o, i })));
   card.innerHTML = `${head(task)}
     <p style="font-size:17px;font-weight:600;line-height:1.55;margin:0 0 12px">${esc(task.choice.question)}</p>
     <div class="options">${opts.map((o, k) => `<button class="option" data-k="${k}">${esc(o.text)}</button>`).join('')}</div>
     <div id="fb"></div>`;
-  const buttons = [...card.querySelectorAll('.option')];
+  const buttons = [...card.querySelectorAll('.option')]; helpLater(card, () => { const b = buttons.find((x, k) => opts[k].correct); return b?.disabled ? null : b; });
   buttons.forEach(b => b.addEventListener('click', () => {
     const o = opts[+b.dataset.k];
     buttons.forEach(x => { x.disabled = true; if (opts[+x.dataset.k].correct) x.classList.add('right'); });
@@ -71,6 +76,7 @@ function sequenceGame(task, card, resolve) {
     <div class="seq-pool">${pool.map((p, k) => `<button data-k="${k}">${esc(p.s)}</button>`).join('')}</div>
     <ol class="seq-list" id="seq-list"></ol>
     <div class="task-foot"><span id="seq-info">실수 0번</span><span></span></div>`;
+  helpLater(card, () => [...card.querySelectorAll('.seq-pool button')].find(b => steps[pool[+b.dataset.k].i] === steps[next]));
   const list = card.querySelector('#seq-list'); const info = card.querySelector('#seq-info');
   card.querySelectorAll('.seq-pool button').forEach(b => b.addEventListener('click', () => {
     const p = pool[+b.dataset.k];

@@ -58,6 +58,6 @@ export const warn = (st, html, ms = 2200) => { st.addMistake(); sfx.no(); st.toa
 /** Finger-wide places the student may choose from: spots = [{ at, r, zone }]. Drags `part` until it lands on the right one; why(i) explains a wrong one. */
 export async function sort(st, part, spots, right, why, { seat, home = part.home(), show = true } = {}) {
   const zs = spots.map(s => ({ ...st.xy(s.at), r: s.r || 110 })); if (show) zs.forEach((z, i) => st.zone(`sort${i}`, z.x, z.y, ...(spots[i].zone || [70, 46])));
-  for (;;) { const i = await st.drag(part, { zones: zs }); st.stopGuide(); if (i === right) break; warn(st, why(i)); await part.to({ ...home, r: 0 }, 340, ease.back); }
+  for (;;) { const i = await st.drag(part, { zones: zs, right }); st.stopGuide(); if (i === right) break; warn(st, why(i)); await part.to({ ...home, r: 0 }, 340, ease.back); }
   if (show) zs.forEach((_, i) => st.zone(`sort${i}`)); part.lock(); if (seat) await part.to({ r: 0, ...seat }, 260);
 }

@@ -52,7 +52,7 @@ export async function run(task) {
     const home = { x: p.x, y: p.y, s: 0.9, r: p.r };
     (async () => {
       for (;;) {
-        await st.drag(p, { zones: [{ x: BINDER.x, y: BINDER.y, r: 170 }] });
+        await st.drag(p, { zones: [{ x: BINDER.x, y: BINDER.y, r: 170 }], right: () => (d.i === next ? 0 : -1), slow: true });
         if (d.i !== next) {
           st.addMistake(); wrongs += 1; sfx.no();
           const want = docs.find(x => x.i === next);
@@ -92,7 +92,7 @@ export async function run(task) {
   const dz = DRAWERS.map((_, i) => ({ x: CAB.x, y: CAB.y0 + 94 + i * 165, r: 120 }));
   st.guide('drag', BINDER, dz[DRAWER_OK]);
   for (;;) {
-    const z = await st.drag(bp, { zones: dz });
+    const z = await st.drag(bp, { zones: dz, right: DRAWER_OK });
     st.stopGuide();
     if (z === DRAWER_OK) break;
     st.addMistake(); sfx.no();

@@ -125,7 +125,7 @@ export function buildBar(st, { cups: kind = 'demi', beans = 0.9, puck = false, o
 
   async function brew() {
     st.step(steps.brew); st.allow('cup'); await placeCups(); st.allow('brewBtn'); st.hint('잔을 다 받쳤어요. 이제 <em>추출 버튼</em>을 눌러요'); st.guide('tap', btn); await st.tap(btn.el); st.stopGuide(); light(0, false); const red = st.put(g => g.at(0, 0, 0, () => g.cyl(0.0117, 0.0105, 0, 0, 0, C.red, { seg: 24 }), 0, HALF), btnAt(0)); const bar = scale(); const pump = sfx.pump(); st.allow('brewBtn', 'brush');
-    let stopped = false; let t = 0; let cue = false; let warn = false; const halt = () => { stopped = true; }; await sleep(50); st.scene.appendChild(btn.el); btn.el.addEventListener('pointerdown', halt); const ctl = { alive: true, aborts: [] }; let near = false;
+    let stopped = false; let t = 0; let cue = false; let warn = false; const halt = () => { stopped = true; }; await sleep(50); st.scene.appendChild(btn.el); btn.el.addEventListener('pointerdown', halt); st.help(() => { const d = dots.find(q => !q.gone); return t >= 25 ? btn : d ? { kind: 'drag', a: br, b: st.xy(d.p) } : false; }); const ctl = { alive: true, aborts: [] }; let near = false;
     (async () => { await sweep(ctl); if (!ctl.alive) return; if (!cue && !warn) { near = true; st.aim(SHOT_VIEW, 700); } if (!cue && !warn) st.hint('<em>진한 초록(25~30초)</em>이 되면 추출 버튼을 다시 눌러 멈춰요'); })();
     const t0 = performance.now(); let last = t0;
     await new Promise((res) => {
@@ -135,7 +135,7 @@ export function buildBar(st, { cups: kind = 'demi', beans = 0.9, puck = false, o
         if (!cue && t >= 25) { cue = true; sfx.tap(); st.hint('<em>진한 초록</em>이에요! 지금 <em>추출 버튼</em>을 눌러 멈춰요'); if (!dots.length) st.guide('tap', btn); } if (!warn && t > 40) { warn = true; sfx.no(); st.hint('40초가 넘었어요! <em>버튼을 눌러 멈춰요</em>'); }
       });
     });
-    btn.el.removeEventListener('pointerdown', halt); ctl.alive = false; ctl.aborts.forEach(a => a()); st.stopGuide(); st.clearZones(); pump.stop(); sfx.tap(); red.visible = false; light(0, true); streams(false); const home = near ? sleep(900).then(() => st.aim(BAR_VIEW, 600)) : null;
+    btn.el.removeEventListener('pointerdown', halt); st.help(null); ctl.alive = false; ctl.aborts.forEach(a => a()); st.stopGuide(); st.clearZones(); pump.stop(); sfx.tap(); red.visible = false; light(0, true); streams(false); const home = near ? sleep(900).then(() => st.aim(BAR_VIEW, 600)) : null;
     const sec = Math.floor(t); const j = judge(sec); rec.tries += 1; load(0, true);
     if (j.k !== 'fail') { rec.sec = sec; rec.judge = j; sfx.great(); await st.toast(`<span class="big" style="background:${j.c}">${j.t}</span>${sec}초 · 약 ${Math.round(cups[0].ml)}ml`, 1900); bar.remove(); lcd('준비 완료'); await home; if (dots.length) { st.allow('brush'); await sweep({ alive: true, aborts: [] }); } return true; }
     rec.fails.push(j.why); sfx.no();

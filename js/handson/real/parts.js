@@ -66,7 +66,7 @@ export async function run(task, st) {
       (async () => {
         let p = b.piece; const home = p.home();
         for (;;) {
-          await st.drag(p, { zones: [{ ...to, r: 165 }], cancel: () => over }); if (over) return; st.stopGuide();
+          await st.drag(p, { zones: [{ ...to, r: 165 }], cancel: () => over, right: () => (b.need && b.got < b.need ? 0 : -1), slow: false }); if (over) return; st.stopGuide();
           const why = !b.need ? b.msg : b.got >= b.need ? `<b>${b.name}</b>은(는) ${b.need}개만 필요해요. 남는 부품은 선반에 그대로 둬요` : '';
           if (why) { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${why}</span>`, 2200); await p.to(home, 420, ease.back); continue; }
           b.got += 1; got[b.key] = b.got; order.redraw(); need(); p.lock(); const [q, r] = ONE[b.key][4]; const k = b.key === 'screw' ? (b.got - 1) * 0.022 : 0;

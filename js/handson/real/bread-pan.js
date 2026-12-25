@@ -24,6 +24,7 @@ export async function run(task, st) {
   const worm = V.mesh(draw(g => g.lathe([[1, 0], [1, 1]], 0, 0, 0, B.batter, { seg: 16 }))); worm.visible = false; const full = cups.map(() => 0); const spilt = new Set(); const state = c => (c < GOOD[0] ? 0 : c <= GOOD[1] ? 1 : 2);
   st.allow('bag'); const tell = () => st.hint(`<em>짤주머니</em>를 틀 위에 대고 누르고 있으면 반죽이 나와요. <em>노란 줄(70%)</em>까지만! <span class="hs-need">${full.filter(f => f >= GOOD[0]).length} / 8</span><small>구우면 부풀어 오르니까 가득 담지 않아요</small>`); tell(); const first = st.xy([S[0] + CUPS[0][0], HY, S[2] + CUPS[0][1]]); st.zone('c', first.x, first.y + 20, 60, 40); st.guide('drag', bag, first);
   await new Promise((res) => {
+    st.help(() => { const i = full.findIndex(f => f < GOOD[0]); if (i < 0) return false; const c = st.xy([S[0] + CUPS[i][0], HY, S[2] + CUPS[i][1]]); return { kind: 'drag', a: bag, b: { x: c.x, y: c.y - 110 } }; }); // held by the bag, its tip is lower
     let g = null; let done = false; let snd = null; const quiet = () => { snd?.stop(); snd = null; worm.visible = false; }; const at = [...REST.at];
     const off = follow(st, bag.el, { down(p) { if (done) return; g = { x: p.x, y: p.y, dx: null }; sfx.pick(); st.stopGuide(); bag.run = (bag.run || 0) + 1; const s = st.xy([at[0], HY, at[2]]); g.dx = p.x - s.x; g.dy = p.y - s.y; }, move(p) { if (g) { g.x = p.x; g.y = p.y; } }, up() { if (!g) return; g = null; quiet(); if (full.every(f => f >= GOOD[0])) fin(); } });
     const tick = V.onTick((ms) => {

@@ -97,7 +97,7 @@ export async function run(task) {
   st.guide('drag', pieces[0].home, rowZones[pieces[0].idx]);
   await Promise.all(pieces.map(async ({ idx, p, home }) => {
     for (;;) {
-      const z = await st.drag(p, { zones: rowZones });
+      const z = await st.drag(p, { zones: rowZones, right: idx });
       st.stopGuide();
       if (z === idx) break;
       st.addMistake(); sfx.no();
@@ -119,7 +119,7 @@ export async function run(task) {
     row.querySelector('.judge').style.display = '';
     row.querySelectorAll('.jb').forEach((b) => {
       b.setAttribute('data-obj', 'judge');
-      b.addEventListener('pointerdown', (e) => {
+      if ((b.dataset.v === '맞음') === (it.got >= it.want)) st.want({ el: b, slow: true }); b.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (b.dataset.obj !== 'judge') return;
         const ok = (b.dataset.v === '맞음') === (it.got >= it.want);

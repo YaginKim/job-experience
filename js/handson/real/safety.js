@@ -40,7 +40,7 @@ export async function run(task, st) {
         sfx.snap(); st.sparkle(spots[0].x, spots[0].y); st.floatText(spots[0].x, Math.max(90, spots[0].y - 70), `${g.name} 착용!`); if (--left === 0) res();
       })();
     }
-    for (const t of things.filter(x => !x.at)) (async () => { for (;;) { await st.drag(t.piece, { zones: [BODY], cancel: () => over }); if (over) return; st.stopGuide(); st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${t.msg}</span>`, 2200); await t.piece.to(t.home, 420, ease.back); } })();
+    for (const t of things.filter(x => !x.at)) (async () => { for (;;) { await st.drag(t.piece, { zones: [BODY], cancel: () => over, right: -1 }); if (over) return; st.stopGuide(); st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">${t.msg}</span>`, 2200); await t.piece.to(t.home, 420, ease.back); } })();
   });
   over = true; st.stopGuide(); sfx.ok(); await sleep(700);
 

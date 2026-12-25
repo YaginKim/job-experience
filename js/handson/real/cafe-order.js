@@ -31,7 +31,7 @@ export async function run(task, st) {
   // the till
   st.step(1); await st.aim(TILL_VIEW, 750); st.allow('pos'); st.hint('<em>포스기</em>에서 손님이 말한 메뉴를 눌러요<small>따뜻한 것은 HOT, 차가운 것은 ICE</small>'); const spots = MENU.map((m, i) => st.press(onTill(...tile(i)), 'pos')); st.guide('tap', spots[1]);
   await new Promise((res) => {
-    let pair = []; const shut = () => { pair.forEach(p => p.remove()); pair = []; open = -1; };
+    let pair = []; st.help(() => { const w = want[0]; if (!w) return false; const i = MENU.findIndex(m => m.name === w.name); return { kind: 'tap', a: (open === i && pair.find(p => p.temp === w.temp)) || spots[i], slow: true }; }); const shut = () => { pair.forEach(p => p.remove()); pair = []; open = -1; };
     const add = (m, t) => { shut(); const k = want.findIndex(w => w.name === m.name && w.temp === t); if (k < 0) { st.addMistake(); sfx.no(); guest.react('no'); const w = want.find(x => x.name === m.name); say(st, w ? `앗, ${m.name}는 ${w.temp === 'HOT' ? '따뜻한' : '아이스'} 걸로요!` : `음? ${m.name}는 안 시켰어요~`); till.redraw(); return; } want.splice(k, 1); sfx.tap(); lines.push({ ...m, t }); total += m.price; till.redraw(); if (!want.length) { spots.forEach(s => s.remove()); res(); } };
     spots.forEach((s, i) => s.el.addEventListener('pointerdown', (e) => { e.preventDefault(); st.stopGuide(); const m = MENU[i]; if (m.ice) { add(m, 'ICE'); return; } shut(); sfx.tap(); open = i; till.redraw(); const [a, b, c, d] = tile(i); pair = ['HOT', 'ICE'].map((t, j) => { const p = st.press(onTill(a + j * c / 2, b, c / 2, d), 'pos', { min: 40, pad: 0 }); p.temp = t; p.el.addEventListener('pointerdown', (q) => { q.preventDefault(); add(m, t); }); return p; }); }));
   });

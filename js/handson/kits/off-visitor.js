@@ -76,7 +76,7 @@ export async function run(task) {
   await new Promise((res) => {
     chips.forEach((c, j) => {
       const el = $(`#ovC${j}`);
-      el.addEventListener('pointerdown', (e) => {
+      if (c === PURPOSE.right) st.want({ el, slow: true }); el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (el.dataset.obj !== 'why') return;
         if (c !== PURPOSE.right) { st.addMistake(); sfx.no(); el.querySelector('rect').setAttribute('fill', '#fde3df'); st.toast('<span class="hs-warn">방문객이 뭐라고 했는지 다시 봐요. <b>체육복</b>을 전해 주러 왔어요</span>', 1800); return; }

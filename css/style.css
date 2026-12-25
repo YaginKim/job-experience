@@ -358,6 +358,8 @@ body.in-task .hud { visibility: hidden; }
 #handson .hs-choices button.bad { opacity: .45; text-decoration: line-through; cursor: default; }
 #handson .hs-choices button.good { border-color: #2e9b5c; background: #eaf7ee; }
 #handson .hs-choices button.dim { opacity: .35; }
+#handson .hs-choices button.help, #task-card button.help { border-color: #ef8a2c; background: #fff3df; animation: hs-help 1.1s ease-in-out infinite alternate; } #handson .hs-choices button.help::before { content: '👉 '; }
+@keyframes hs-help { to { box-shadow: 0 0 0 7px rgba(239, 138, 44, .38); } }
 #handson .hs-fb { padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: clamp(13px, 1.7vw, 17px); line-height: 1.45; }
 #handson .hs-fb.hidden { display: none; }
 #handson .hs-fb.ok { background: #eaf7ee; color: #22683e; }

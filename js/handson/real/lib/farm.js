@@ -24,7 +24,7 @@ export async function shake(st, part, { tip, small = '', dir = 'x', way = 2600, 
 /** Lets several things be dragged in any order; each may go to one of the places. fits(i, k) → true, or the reason why not. land(i, k) puts it down. */
 export async function deal(st, parts, spots, { obj, fits, land, say: tell, r = 120, zone = [70, 46] }) {
   st.allow(obj); const zs = spots.map(s => ({ ...st.xy(s), r })); zs.forEach((z, k) => st.zone(`d${k}`, z.x, z.y, ...zone)); st.guide('drag', parts[0], zs[Math.max(0, spots.findIndex((_, k) => fits(0, k) === true))]); let n = 0; tell?.(0);
-  await Promise.all(parts.map(async (p, i) => { const home = { ...p.home(), r: 0 }; for (;;) { const k = await st.drag(p, { zones: zs }); st.stopGuide(); const ok = fits(i, k); if (ok === true) { p.lock(); await land(i, k); n += 1; tell?.(n); return; } warn(st, ok, 2400); await p.to(home, 340); } }));
+  await Promise.all(parts.map(async (p, i) => { const home = { ...p.home(), r: 0 }; for (;;) { const k = await st.drag(p, { zones: zs, right: () => spots.findIndex((_, q) => fits(i, q) === true) }); st.stopGuide(); const ok = fits(i, k); if (ok === true) { p.lock(); await land(i, k); n += 1; tell?.(n); return; } warn(st, ok, 2400); await p.to(home, 340); } }));
   zs.forEach((_, k) => st.zone(`d${k}`));
 }
 export { sfx };

@@ -53,6 +53,8 @@ export class CarSkin {
   }
 
   /** Pixels whose spot passes test(p, n), for measuring progress. */
+  /** Where one of the listed spots is that has not come near its goal yet (from the middle of what is left). */
+  undone(list, ch, ok) { const q = list.filter(i => !ok(this.v[i * 3 + ch])); if (!q.length) return null; const i = q[q.length >> 1] * 3; return [this.pos[i], this.pos[i + 1], this.pos[i + 2]]; }
   region(test) { const out = []; const { pos, nor } = this; for (let i = 0; i < N * N; i++) if (this.ok[i] && test([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], [nor[i * 3] / 127, nor[i * 3 + 1] / 127, nor[i * 3 + 2] / 127])) out.push(i); return Int32Array.from(out); }
   mean(list, ch) { let s = 0; for (const i of list) s += this.v[i * 3 + ch]; return s / Math.max(1, list.length); }
   /** Changes a round spot of radius r about p: fn(values, offset, strength 0 … 1). Only pixels in `mask` (Uint8Array) when given. */

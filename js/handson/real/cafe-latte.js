@@ -83,8 +83,9 @@ export async function run(task, st) {
     await new Promise((res) => {
       let g = null; let over = false; const per = 1 / (st.xy([0, T, 0.19]).y - st.xy([0, T + 1 / 10, 0.19]).y) / 10; // metres a pixel
       const off = follow(st, pit.el, { down(p) { g = { y: p.y, h: pit.p[1] }; }, move(p) { if (!g || over) return; const y = clamp(g.h - (p.y - g.y) * per * 0.5, TIP[1] - pit.Y(pit.L) + 0.0005, TIP[1] - 0.013); pit.set({ at: [STEAM_X, y, TIP[2]] }); }, up() { g = null; } });
-      const tap = (e) => { e.preventDefault(); if (over) return; if (phase !== 'roll') { st.toast('아직이에요! 먼저 <em>거품</em>을 만들고 <em>90%</em>까지 섞어요', 1400); return; } if (pit.L < MIX_TO - 0.04) R.mix = 'early'; end(); }; knob.el.addEventListener('pointerdown', tap);
-      const end = () => { over = true; off(); stop(); knob.el.removeEventListener('pointerdown', tap); snd.stop(); setValve(false); sfx.tap(); st.stopGuide(); pit.level(0); res(); };
+      const tap = (e) => { e.preventDefault(); if (over) return; if (phase !== 'roll') { st.toast('아직이에요! 먼저 <em>거품</em>을 만들고 <em>90%</em>까지 섞어요', 1400); return; } if (pit.L < MIX_TO - 0.04) R.mix = 'early'; end(); }; knob.el.addEventListener('pointerdown', tap); st.help(() => { // how far the pitcher still has to go down or up for this moment
+      const d = depth(); if (phase === 'roll' && cue) return knob; const deep = phase !== 'stretch'; if (deep ? phase === 'roll' && d >= 0.013 : !waiting && d >= 0.0003 && d <= 0.0125) return false; const dy = (d - (deep ? 0.025 : 0.004)) / (per * 0.5); return { kind: 'drag', a: side(0), b: side(dy < 0 ? Math.min(-30, dy) : Math.max(30, dy)) }; });
+      const end = () => { over = true; off(); stop(); knob.el.removeEventListener('pointerdown', tap); st.help(null); snd.stop(); setValve(false); sfx.tap(); st.stopGuide(); pit.level(0); res(); };
       const stop = V.onTick((ms, now) => {
         const dt = Math.min(0.05, ms); const d = depth(); mist += dt; if (mist > 0.55) { mist = 0; puff(st, [pit.p[0], pit.p[1] + 0.11, pit.p[2]], 1, { size: 0.55, up: 70, spread: 26 }); }
         if (phase === 'stretch') {
@@ -109,7 +110,7 @@ export async function run(task, st) {
     const local = (x, y) => { const a = -theta * RAD; return [cup.p[0] + x * Math.cos(a) - y * Math.sin(a), cup.p[1] + x * Math.sin(a) + y * Math.cos(a), CUP[2]]; }; const rim = () => local(r * 0.955, h * 0.95); const level = () => { const Y = cup.top.y; return local(0, Y)[1]; }; const s = stream(st, C.milk, 0.0034); const deg = () => pit.rz / RAD; const tip = (S, d) => pit.pourAt(S, d * RAD); const flow = () => { const p = pit.spout(); s.to([p[0] - 0.002, p[1] - 0.002, p[2]], level(), 1); };
     const green = V.mesh(draw(g => g.at(0, 0, 0, () => g.ring(0.0062, 0.0018, 0, 0, 0, C.green, { seg: 28, side: 8 }), -Math.PI / 2)), { parent: cup.bowl, at: [r * 0.9, h * 0.93, 0] }); green.visible = false; drawCup();
 
-    st.allow('pitcher'); st.hint('피처를 잡고 <em>동그랗게 3바퀴</em> 돌려요<small>스월링: 우유와 거품을 골고루 섞어요</small>'); const mid = st.xy([PIT[0], T + 0.05, PIT[2]]); st.guide('drag', { x: mid.x + 60, y: mid.y }, { x: mid.x - 60, y: mid.y });
+    st.allow('pitcher'); st.hint('피처를 잡고 <em>동그랗게 3바퀴</em> 돌려요<small>스월링: 우유와 거품을 골고루 섞어요</small>'); const mid = st.xy([PIT[0], T + 0.05, PIT[2]]); st.guide('turn', mid, { x: mid.x + 70, y: mid.y });
     await new Promise((res) => {
       let last = null; let total = 0; let turns = 0; let done = false;
       const off = follow(st, pit.el, { down() { last = null; sfx.pick(); st.stopGuide(); }, up() {}, move(p) {
@@ -128,7 +129,7 @@ export async function run(task, st) {
 
     const near = () => { const p = rim(); return [p[0] + 0.002, p[1] + 0.012, p[2]]; }; const nz = st.xy(near()); st.hint('피처를 <em>아래로 내려</em> 피처 코를 <em>잔 가까이</em> 대요'); st.zone('near', nz.x, nz.y, 46, 34); st.guide('drag', st.xy(pit.spout()), nz); await st.drag(pit, { zones: [{ ...nz, r: 70 }], anchor: () => st.xy(pit.spout()) }); st.stopGuide(); st.zone('near'); pit.held = false; pit.run = (pit.run || 0) + 1;
     { const a = pit.spout(); await anim(200, t => tip(a.map((v, i) => lerp(v, near()[i], t)), lerp(36, 60, t))); }
-    st.hint('<em>꾹 누르고</em> 부어요. 잔이 <em>서서히</em> 서요<small>잔이 똑바로 서고 가득 차면 손을 떼요</small>'); st.guide('tap', hand()); let p = 0; const CENTER = [CUP[0] + 0.006, T + h + 0.024, CUP[2]];
+    st.hint('<em>꾹 누르고</em> 부어요. 잔이 <em>서서히</em> 서요<small>잔이 똑바로 서고 가득 차면 손을 떼요</small>'); st.guide('hold', hand()); let p = 0; const CENTER = [CUP[0] + 0.006, T + h + 0.024, CUP[2]];
     await pressPour({
       frame(dt, down) { if (down) p += dt / 3.4; const f = clamp(p, 0, 1); theta = TILT * (1 - f); k = lerp(FULL, 0.97, Math.min(p, 1.06)); const q = ease.io(f); const a = near(); tip(a.map((v, i) => lerp(v, CENTER[i], q)), lerp(deg(), down ? lerp(66, 98, Math.sqrt(f)) : lerp(58, 90, Math.sqrt(f)), Math.min(1, dt * 12))); if (down) { art = f; milk = 0.6 + 0.4 * f; pit.L = Math.max(0.04, pit.L - dt * 0.12); flow(); } else s.off(); drawCup(); if (p >= 1.08) { R.spills += 1; sfx.no(); const e = st.xy([CUP[0], T + h, CUP[2]]); st.floatText(e.x, e.y - 60, '넘쳤어요! 가득 차면 손을 떼요', '#d64b3a'); return true; } return false; },
       release() { if (p < 0.93) { st.hint('조금 더 부어요<small>잔이 <em>똑바로 설 때까지</em></small>'); return false; } return true; },
