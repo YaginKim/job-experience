@@ -91,6 +91,24 @@ export const HANDSON_KITS = {
   'wheel-fix': '휠마스터 · 고치고 조립하기',
   'wheel-park': '휠마스터 · 접어서 세워 두기',
   'wheel-ride': '휠마스터 · 환자 모셔다드리기 (대화)',
+  'rsp-know': '괴롭힘 대처 · 알아보기 (카드 나누기)',
+  'rsp-say': '괴롭힘 대처 · 하지 말라고 말하기 (대화)',
+  'rsp-proof': '괴롭힘 대처 · 문자 증거 모으기',
+  'rsp-note': '괴롭힘 대처 · 있었던 일 적기',
+  'rsp-help': '괴롭힘 대처 · 믿을 만한 사람에게 말하기 (대화)',
+  'rsp-tell': '괴롭힘 대처 · 회사에 알리기 (대화)',
+  'rsp-1350': '괴롭힘 대처 · 1350에 전화하기 (대화)',
+  'rsp-calm': '괴롭힘 대처 · 마음 돌보기',
+  'rsp-friend': '괴롭힘 대처 · 힘든 동료 돕기 (대화)',
+  'itv-look': '면접 · 옷차림',
+  'itv-pack': '면접 · 준비물',
+  'itv-intro': '면접 · 30초 자기소개',
+  'itv-wait': '면접 · 대기실 (대화)',
+  'itv-bow': '면접 · 인사하기',
+  'itv-sit': '면접 · 바르게 앉기',
+  'itv-talk': '면접 · 질문에 대답하기 (대화)',
+  'itv-solve': '면접 · 어려운 질문 (대화)',
+  'itv-end': '면접 · 마지막 질문과 인사 (대화)',
   'off-copy': '학교 행정도우미 · 가정통신문 복사',
   'off-mail': '학교 행정도우미 · 우편물 분류',
   'off-phone': '학교 행정도우미 · 학부모 전화 응대 (대화 + 전화 메모)',
@@ -108,7 +126,7 @@ export const HANDSON_KITS = {
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'bread-pack', 'shop-find', 'shop-pay', 'conv-pay', 'wheel-ride', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'bread-pack', 'shop-find', 'shop-pay', 'conv-pay', 'wheel-ride', 'rsp-say', 'rsp-help', 'rsp-tell', 'rsp-1350', 'rsp-friend', 'itv-wait', 'itv-talk', 'itv-solve', 'itv-end', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
 /** 직접 해 보기 장면 중 업무의 '순서 단계'를 장면 속 목록(책, 서류)으로 쓰는 것 */
 export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart', 'off-file']);
 

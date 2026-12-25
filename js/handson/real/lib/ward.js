@@ -1,6 +1,6 @@
 // Shared by the wheelchair workshop tasks: where the wheelchair stands, moving things in front of a side of it, turning a tool, a foot, somebody old.
 import { T, FONT, HALF, arm, board, draw, film, fit, follow, myHand, need, note, paw, person, pull, surf, visitor, warn, workTable } from './store.js';
-import { sitter } from '../../../world/real/lib-tools.js';
+import { seated } from '../../../world/real/corp-props.js';
 import * as P from '../../../world/real/ward-props.js';
 import { sfx, anim } from '../../stage.js';
 
@@ -18,7 +18,7 @@ export async function turning(st, tool, ms, turn) { let snd = null; await st.hol
 export const shoe = (g) => { g.loft([[0, 0, 0.05, 0.045, 0.13], [0, 0.03, 0.05, 0.047, 0.13], [0, 0.07, 0, 0.044, 0.08], [0, 0.16, -0.02, 0.05, 0.055]], A.black, { seg: 22 }); g.loft([[0, 0.14, -0.02, 0.056, 0.06], [0, 0.5, -0.06, 0.068, 0.074], [0, 0.98, -0.42, 0.085, 0.09], [0, 0.985, -0.42, 0.001, 0.001]], A.jeans, { seg: 20 }); };
 export const HAIR = surf('#c9c8c4', 0.8, 0, T.pants.t); const LILAC = surf('#a98bb5', 0.95, 0, T.pants.t);
 /** Grandmother, standing or sitting; the middle of her body is the origin. */
-export const granny = (sit) => { const g = draw(q => (sit ? sitter(q, { sweater: LILAC, hair: HAIR, reach: 0.12, wide: 0.17 }) : person(q, { sweater: LILAC, hair: HAIR, mask: null, k: 0.92 }))); for (let i = 0; i < g.p.length; i += 3) { if (sit) { g.p[i] *= 0.94; if (g.p[i + 1] > 0.5) g.p[i + 1] = 0.5 + (g.p[i + 1] - 0.5) * 0.83; } g.p[i + 2] = (g.p[i + 2] + 0.3) * (sit ? 0.94 : 1); } return g; };
+export const granny = (sit) => { const g = draw(q => (sit ? seated(q, { sweater: LILAC, hair: HAIR, pants: T.pants, shoe: T.shoe, hand: 0.62, spread: 0.12 }) : person(q, { sweater: LILAC, hair: HAIR, mask: null, k: 0.92 }))); for (let i = 2; i < g.p.length; i += 3) g.p[i] += 0.3; return g; };
 /** One's own hand in the work glove and sleeve cover, coming from the viewer's side to where it is told. */
 export const glove = (st, s = 1) => { const e = st.lens.eye; const m = arm(st, g => myHand(g, s, A.glove, A.sleeve, 1.04, 1.9), [e[0] + s * 0.62, e[1] - 0.62, e[2] - 0.12], [0, 0.012, 0.07]); m.off = () => { m.visible = false; }; return m; };
 /** A driver and a spanner lying ready on the stand, in front of the big wheel. */

@@ -19,6 +19,7 @@ import * as SP from '../js/world/real/shop-props.js';
 import * as KP from '../js/world/real/store-props.js';
 import { GOODS } from '../js/world/real/store-layout.js';
 import * as HP from '../js/world/real/ward-props.js';
+import * as OP from '../js/world/real/corp-props.js';
 import { josa } from '../js/handson/kits/common.js';
 import { isReal } from '../js/world/real/rooms.js';
 import { Geo } from '../js/world/real/geo.js';
@@ -32,7 +33,7 @@ test('작업장의 손 업무는 모두 사실적인 장면이 있다', () => {
 
 test('장면마다 순서표와 시점이 있고, 순서는 그림 화면과 같다', async () => {
   for (const f of readdirSync(new URL('../js/handson/real/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'stage3.js')) {
-    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash|bread|shop|conv|wheel)-/.test(f) ? f : `fac-${f}`}`);
+    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash|bread|shop|conv|wheel|rsp|itv)-/.test(f) ? f : `fac-${f}`}`);
     assert.equal(typeof m.run, 'function', f); assert.ok(m.setup.sheet && m.setup.icon, f); assert.deepEqual(m.setup.steps, flat.STEPS, f);
     const { eye, look, fov } = m.setup.view; assert.ok([...eye, ...look, fov].every(Number.isFinite), f); const c = taskLens(m.setup.view).project(look); assert.ok(Math.abs(c.x - VW / 2) < 1 && Math.abs(c.y - VH / 2) < 1, f);
   }
@@ -66,6 +67,7 @@ test('업무에 쓰는 모형에 잘못된 좌표나 법선이 없다', () => {
   for (const k of ['good', 'burnt', 'flat']) all.push([`muffin ${k}`, g => BP.muffin(g, 3, k)]); all.push(['bag', BP.pipingBag(0.5)], ['load', BP.load(BP.B.flour)], ['mound', BP.mound(BP.B.cocoa)], ['basket', BP.eggBasket(3)], ['jar', g => BP.jar(g, 'flour', BP.B.flour)]);
   for (const k of ['hanger', 'hangwall', 'foldtable', 'tagtable', 'shopcounter', 'fitmirror', 'shopshelf', 'door', 'hardTag', 'pin', 'opener', 'tagGun', 'tagGunFlat', 'stool', 'roundRack', 'saleStand', 'gate', 'dome', 'speaker', 'handbag', 'hat', 'lanyard', 'idCard', 'lintRoller', 'priceCard', 'careLabel', 'cardReader']) all.push([k, g => SP[k](g)]);
   for (const kind of ['tee', 'shirt', 'sweat', 'dress', 'pants', 'coat']) for (const lite of [true, 'mid', false]) all.push([`${kind} ${lite}`, g => SP.hung(g, { kind, lite, dye: lite ? 'breton' : 'navy', tag: true, mark: 2 })]); for (const top of [true, false]) all.push(['folded', g => SP.folded(g, 'coral', { top, art: 'g0', fine: top })]); all.push(['bag', g => SP.bag(g)], ['mannequin', g => SP.mannequin(g, { coat: 'brown' })], ['cubicles', g => SP.cubicles(g)], ['track', g => SP.track(g, 2, 3)], ['tub', g => SP.tub(g, 0.3, 0.2, 0.3, 'tags')], ['shoes', g => SP.shoes(g, 0, 0, 0)]);
+  for (const k of ['monitor', 'keyboard', 'mouse', 'phone', 'mug', 'tissue', 'plantPot', 'telephone', 'receiver', 'kettle', 'teaBag', 'officeChair', 'chair', 'armchair', 'workplace', 'talkset', 'pantry', 'infoboard', 'callspot', 'stylemirror', 'jacket', 'tee', 'shoes', 'slippers', 'comb', 'bag', 'packtable', 'introboard', 'waitrow', 'reception', 'posechair', 'interview', 'nameCard', 'bottle', 'door', 'copier', 'cooler', 'cabinet', 'coatStand']) all.push([k, g => OP[k](g)]); all.push(['shelf wall', g => OP.shelfWall(g, 4)], ['glass wall', g => OP.glassWall(g, 3, 2.3, 3)]); for (const [k, w] of Object.entries(OP.WHO)) all.push([`${k} seated`, g => OP.seated(g, w)], [`${k} standing`, g => OP.standing(g, w)]);
   for (const k of ['wheel', 'nut', 'caster', 'cushion', 'driver', 'spanner', 'hammer', 'scissors', 'brush', 'rag', 'pump', 'pumpHandle', 'pumpHead', 'apron', 'sleeves', 'gloves', 'gearhook', 'toolwall', 'washbay', 'chairstand', 'pumpmat', 'parkrow', 'waitbench', 'door', 'trolley', 'wheelRack', 'partShelf', 'dripStand', 'compressor', 'hangTag', 'wheelchair']) all.push([k, g => HP[k](g)]); for (const f of [0, 0.4, 1]) all.push([`wheelchair folded ${f}`, g => HP.wheelchair(g, { fold: f, fine: true })]); for (const s of [-1, 1]) for (const v of [false, true]) all.push([`foot ${s} ${v}`, g => HP.footrest(g, s, { up: v })], [`brake ${s} ${v}`, g => HP.brakeLever(g, s, v)]);
   for (const k of Object.keys(GOODS)) for (const fine of [true, false]) all.push([`good ${k} ${fine}`, g => KP.good(g, k, fine)]); for (const k of ['noodles', 'cooler', 'coolDoor', 'chiller', 'chest', 'convcounter', 'micro', 'gumRack', 'limeStool', 'eatbar', 'hotCorner', 'bins', 'binBag', 'cart', 'handcart', 'mopset', 'broom', 'dustpan', 'mop', 'bucket', 'shopBasket', 'pda', 'clipboard', 'vest', 'door', 'stockDoor', 'umbrellaStand']) all.push([k, g => KP[k](g)]); all.push(['open carton', g => KP.carton(g, 0.4, 0.2, 0.3, 9, true)], ['open bag', g => KP.binBag(g, KP.D.bagBlack, 1, false)]);
   for (const [name, fn] of all) {

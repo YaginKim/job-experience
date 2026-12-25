@@ -1,0 +1,21 @@
+// 마음 돌보기 (사실적인 화면): 숨 고르기 → 따뜻한 차 우리기 → 나를 응원하는 말 고르기.
+import { sfx, sleep, anim } from '../stage.js';
+import { STEPS } from '../kits/rsp-calm.js';
+import { place, score } from '../kits/common.js';
+import { surf } from '../../world/real/geo.js';
+import { P, breathe, quiz, say, warn } from './lib/corp.js';
+
+const H0 = P.PANTRY.h; const CUP = [0.06, H0, 0.08]; const KET = [-0.46, H0, 0.02]; const LIP = P.KETTLE_LIP; const TILT = -0.62;
+export const setup = { icon: '🍵', sheet: '마음 돌보는 순서', steps: STEPS, view: { eye: [-0.08, 1.5, 1.02], look: [-0.06, 1.02, -0.04], fov: 50, table: H0, wall: 0.0, clear: true, room: [-1.0, 0.3, 1.0, 1.8], center: [0, 1, 0], ext: 0.9 } };
+
+export async function run(task, st) {
+  const V = st.view; st.put(g => P.mug(g, P.O.teal), CUP); const tea = V.mesh(P.teaDisc(), { at: [CUP[0], CUP[1] + 0.012, CUP[2]] }); tea.visible = false; const bagP = st.part({ geo: P.teaBag, at: [0.27, H0 + 0.002, 0.16], rot: [0, 0.4, 0], obj: 'bag', tag: '차 티백', min: 110, carry: { lift: 0.12, ry: 0 } }); const ket = st.part({ geo: P.kettle, at: KET, obj: 'kettle', tag: '주전자', min: 150, carry: { lift: 0.14 } }); bagP.lock(); ket.lock();
+  st.step(0); await breathe(st, 3, [800, 470, 0.62], '힘든 일을 겪으면 마음도 지쳐요. ');
+  st.step(1); bagP.unlock('bag'); st.scene.appendChild(bagP.el); st.allow('bag'); const cz = st.xy([CUP[0], CUP[1] + 0.09, CUP[2]]); await place(st, bagP, { to: { ...cz, seat: { at: [CUP[0], CUP[1] + 0.05, CUP[2]], rx: 0, ry: 0, rz: 0, r: 0, s: 0.9 } }, r: 120, zone: [64, 56], hint: '따뜻한 차를 마셔요. <em>티백</em>을 컵에 넣어요' }); bagP.lock(); sfx.pick(); await bagP.to({ at: [CUP[0], CUP[1] + 0.012, CUP[2]] }, 220);
+  ket.unlock('kettle'); st.scene.appendChild(ket.el); st.allow('kettle'); const c = Math.cos(TILT); const s = Math.sin(TILT); const over = [CUP[0] - LIP[0] * c + LIP[1] * s, CUP[1] + 0.15 - LIP[0] * s - LIP[1] * c, CUP[2]]; const kz = st.xy([over[0], over[1] + 0.1, over[2]]); await place(st, ket, { to: { ...kz, seat: { at: [over[0], over[1] + 0.03, over[2]], rx: 0, ry: 0, rz: -0.1, r: 0 } }, r: 150, zone: [90, 80], hint: '<em>주전자</em>를 컵 옆으로 가져와요 <small>물이 뜨거우니 천천히!</small>' });
+  const stream = V.mesh(P.stream(0.12), { at: [CUP[0], CUP[1] + 0.03, CUP[2]], alpha: 0.6 }); stream.visible = false; st.allow('kettle'); st.hint('<em>꾹 누르고</em> 있으면 물이 나와요. 컵의 <em>3분의 2</em>까지만 부어요'); st.guide('tap', ket); let fill = 0; let snd = null; let over1 = false; tea.visible = true; tea.scale.set(0.92, 1, 0.92);
+  await new Promise((res) => { let down = false; const quiet = () => { snd?.stop(); snd = null; }; const dn = (e) => { e.preventDefault(); try { ket.el.setPointerCapture(e.pointerId); } catch { /* ok */ } down = true; st.stopGuide(); snd ??= sfx.pour(); }; const up = () => { down = false; quiet(); }; ket.el.addEventListener('pointerdown', dn); ket.el.addEventListener('pointerup', up); ket.el.addEventListener('pointercancel', up); let r = 0; const tick = V.onTick((dt) => { const d = Math.min(0.05, dt); r += ((down ? 1 : 0) - r) * (1 - Math.exp(-d * 9)); ket.set({ at: [over[0], over[1] + 0.03 * (1 - r), over[2]], rz: -0.1 + (TILT + 0.1) * r }); const run1 = r > 0.8 && down; stream.visible = run1; if (run1) fill += d / 3.1; tea.position.y = CUP[1] + 0.01 + 0.075 * Math.min(1, fill); if (fill > 0.92 && !over1) { over1 = true; warn(st, '컵이 거의 <b>넘칠 뻔</b>했어요! 손을 떼요', 1800); down = false; } if (fill > 0.6 && !down && r < 0.1) { tick(); quiet(); stream.visible = false; ket.el.removeEventListener('pointerdown', dn); ket.el.removeEventListener('pointerup', up); ket.el.removeEventListener('pointercancel', up); res(); } }); });
+  ket.lock(); await ket.to({ at: KET, rz: 0 }, 420); sfx.tap(); st.floatText(cz.x, cz.y - 60, '모락모락~'); await sleep(500);
+  st.step(2); st.hint('지금 <em>나에게 해 주고 싶은 말</em>을 골라요'); await quiz(st, '내 마음', '"오늘 많이 힘들었지…"', [['"내 잘못이 아니야. 잘 말했어!"', true, '맞아요. 용기 내서 말한 나를 칭찬해 줘요.'], ['"천천히 쉬어도 괜찮아."', true, '좋아요. 쉬는 것도 나를 돌보는 방법이에요.'], ['"다 내가 못해서 그래."', false, '아니에요! 괴롭힌 사람의 잘못이에요. 다른 말을 골라요.']]); say(st, ''); sfx.great(); st.sparkle(cz.x, cz.y, 12); await sleep(700); void anim; void surf;
+  await st.result({ head: '마음이 조금 편해졌어요! 🍵', rows: [['마음 돌보는 방법', '숨 고르기, 따뜻한 차, 응원하는 말'], ['계속 힘들면', '선생님이나 상담 선생님께 말해요'], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) };
+}
