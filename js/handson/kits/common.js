@@ -7,19 +7,24 @@ export { barDefs, backdrop, OUT };
 
 const SKIN = '#f2c9a5';
 
-/** A person seen from the front (origin = bottom middle of the shirt; hide the bottom behind a counter). */
-export function personSvg(id, { shirt = '#6c9bd2', hair = '#3a2a22', long = false, obj = null, apron = false } = {}) {
-  const side = long ? `<path d="M-66 -266Q-76 -196 -60 -160L-42 -166Q-54 -222 -52 -266Z" fill="${hair}"/><path d="M66 -266Q76 -196 60 -160L42 -166Q54 -222 52 -266Z" fill="${hair}"/>` : '';
+/** The car's owner: browline glasses (dark red above, thin gold wire below), shirt, striped tie, black waistcoat with a watch chain, parted hair. */
+const GLASSES = [-1, 1].map(s => `<g transform="scale(${s} 1)"><path d="M6 -268Q6 -243 25 -243Q46 -243 46 -268" fill="#fff" fill-opacity=".25" stroke="#c99a35" stroke-width="3.5"/><path d="M4 -271Q24 -280 49 -273L62 -270" fill="none" stroke="#6d1c26" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('') + '<path d="M-6 -262Q0 -267 6 -262" fill="none" stroke="#c99a35" stroke-width="3.5"/>';
+const WAISTCOAT = '<path d="M-52 0L-58 -120L-34 -186H34L58 -120L52 0Z" fill="#1b1e22"/><path d="M-36 -188L0 -84L36 -188Z" fill="#efe6cf"/><path d="M-9 -184H9L6 -168L13 -104L0 -88L-13 -104L-6 -168Z" fill="#3b2a26"/><path d="M-10 -136H10M-11 -124H11M-12 -108H12" stroke="#e0a62c" stroke-width="6"/><circle cy="-68" r="4" fill="#4a4f55"/><circle cy="-42" r="4" fill="#4a4f55"/><circle cy="-16" r="4" fill="#4a4f55"/><path d="M0 -68Q22 -24 44 -30" fill="none" stroke="#d8b25a" stroke-width="4"/><path d="M-34 -186L-66 -128L-52 -70M34 -186L66 -128L52 -70" fill="none" stroke="#1d2b30" stroke-width="4" opacity=".45"/>';
+const PARTED = '<path d="M-67 -258Q-86 -346 0 -344Q86 -346 67 -258Q62 -286 44 -296Q8 -288 -22 -322Q-34 -294 -56 -288Q-64 -276 -67 -258Z" fill="#1f1c20" stroke="#1d2b30" stroke-width="5" stroke-linejoin="round"/>';
+/** A person seen from the front (origin = bottom middle of the shirt; hide the bottom behind a counter). owner = the owner of the car. */
+export function personSvg(id, { shirt = '#6c9bd2', hair = '#3a2a22', long = false, obj = null, apron = false, owner = false } = {}) {
+  const stout = owner; const side = long ? `<path d="M-66 -266Q-76 -196 -60 -160L-42 -166Q-54 -222 -52 -266Z" fill="${hair}"/><path d="M66 -266Q76 -196 60 -160L42 -166Q54 -222 52 -266Z" fill="${hair}"/>` : '';
   return `
   <g id="${id}"${obj ? ` data-obj="${obj}"` : ''}>
     ${side}
-    <path d="M-122 0V-112Q-122 -178 -62 -186H62Q122 -178 122 -112V0Z" fill="${shirt}" ${OUT}/>
-    ${apron ? `<path d="M-70 0V-150H70V0Z" fill="#5a4636" ${OUT}/><path d="M-70 -150L-40 -186M70 -150L40 -186" stroke="#5a4636" stroke-width="8"/>` : '<path d="M-28 -186L0 -150L28 -186" fill="none" stroke="#fff" stroke-width="7" opacity=".55"/>'}
+    ${stout ? '<g transform="scale(1.28 1)">' : '<g>'}<path d="M-122 0V-112Q-122 -178 -62 -186H62Q122 -178 122 -112V0Z" fill="${shirt}" ${OUT}/>
+    ${apron ? `<path d="M-70 0V-150H70V0Z" fill="#5a4636" ${OUT}/><path d="M-70 -150L-40 -186M70 -150L40 -186" stroke="#5a4636" stroke-width="8"/>` : '<path d="M-28 -186L0 -150L28 -186" fill="none" stroke="#fff" stroke-width="7" opacity=".55"/>'}${owner ? WAISTCOAT : ''}</g>${stout ? '<path d="M-92 -34Q0 26 92 -34" fill="none" stroke="#1d2b30" stroke-width="5" opacity=".22" stroke-linecap="round"/><g transform="scale(1.14 1)">' : '<g>'}
     <rect x="-20" y="-212" width="40" height="34" fill="${SKIN}"/>
     <circle cx="-64" cy="-258" r="13" fill="${SKIN}" ${OUT}/><circle cx="64" cy="-258" r="13" fill="${SKIN}" ${OUT}/>
     <circle cy="-262" r="64" fill="${SKIN}" ${OUT}/>
-    <path d="M-67 -258Q-74 -338 0 -336Q74 -338 67 -258Q58 -300 6 -304Q-40 -302 -67 -258Z" fill="${hair}" ${OUT}/>
-    <g class="face"></g>
+    ${owner ? PARTED : `<path d="M-67 -258Q-74 -338 0 -336Q74 -338 67 -258Q58 -300 6 -304Q-40 -302 -67 -258Z" fill="${hair}" ${OUT}/>`}
+    ${stout ? '<path d="M-26 -207Q0 -194 26 -207" fill="none" stroke="#b9805a" stroke-width="4" stroke-linecap="round"/>' : ''}</g>
+    <g class="face"></g>${owner ? GLASSES : ''}
   </g>`;
 }
 

@@ -7,6 +7,8 @@ import { CAR, carBody } from '../js/world/real/wash-car.js';
 import { CAR_NO } from '../js/world/real/wash-layout.js';
 import * as SH from '../js/world/real/shaders.js';
 import { Geo } from '../js/world/real/geo.js';
+import { carOwner } from '../js/world/real/car-owner.js';
+import { person } from '../js/world/real/meal-tools.js';
 import { HANDSON_KITS, normalizeContent } from '../js/core/content.js';
 import { hasKit, hasRealKit } from '../js/handson/stage.js';
 
@@ -41,4 +43,9 @@ test('세차장 업무마다 두 가지 화면이 있고, 차 번호는 한 가�
 
 test('점을 옮기는 셰이더(_VERT)는 화면 미분 함수를 쓰지 않는다', () => {
   const bad = Object.entries(SH).filter(([k, v]) => k.endsWith('VERT') && /\b(fwidth|dFdx|dFdy)\b|gl_FragCoord/.test(v)).map(([k]) => k); assert.deepEqual(bad, []);
+});
+
+test('차 주인은 다른 손님보다 통통하고, 모양이 깨진 곳이 없다', () => {
+  const a = new Geo(); carOwner(a); const b = new Geo(); person(b); const belly = g => { let m = -9; for (let i = 0; i < g.count; i++) { const y = g.p[i * 3 + 1]; if (y > 0.8 && y < 0.92 && Math.abs(g.p[i * 3]) < 0.03) m = Math.max(m, g.p[i * 3 + 2]); } return m; };
+  assert.ok([...a.p, ...a.n].every(Number.isFinite)); assert.ok(belly(a) > belly(b) + 0.05, `${belly(a)} ${belly(b)}`); assert.ok(Math.abs(a.bounds()[1]) < 0.01);
 });
