@@ -305,3 +305,6 @@ export function backToSelect(content) {
 }
 
 boot();
+
+// Safari zooms the whole page with two fingers even where the page asks it not to; in a game that only gets in the way.
+document.addEventListener('gesturestart', (e) => { if (document.body.classList.contains('in-game') || document.querySelector('#handson')) e.preventDefault(); });

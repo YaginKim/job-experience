@@ -1,5 +1,5 @@
-// Looking closer at a task: pinch with two fingers, the ＋/－ buttons or the mouse wheel. One finger on an empty spot
-// moves the picture, and a thing carried to the edge takes the picture along, so small screens can read and reach everything.
+// Looking closer at a task: only by the ＋/－ buttons or by spreading two fingers. One finger never zooms: on an empty spot it
+// moves the enlarged picture, and a thing carried to the edge takes the picture along, so small screens can read and reach everything.
 export const MAX_ZOOM = 4;
 const STEP = 1.6;     // one press of ＋
 const EDGE = 0.13;    // this near the edge (share of the screen) a carried thing pulls the picture along
@@ -9,6 +9,16 @@ const PX_TAG = 13;    // name tags never get smaller than this on the screen
 export function clampView({ s, x, y }, W, H, full) {
   const z = Math.max(1, Math.min(MAX_ZOOM, s)); const rx = (full.w - full.w / z) / 2; const ry = (full.h - full.h / z) / 2;
   return { s: z, x: Math.max(W / 2 - rx, Math.min(W / 2 + rx, x)), y: Math.max(H / 2 - ry, Math.min(H / 2 + ry, y)) };
+}
+
+/**
+ * Do these two fingers mean to zoom? A finger that is already carrying or rubbing something goes on with its work when the palm or
+ * another finger touches the screen, and a hand that rests on an empty spot does not turn the next finger's work into zooming.
+ * a = the finger that was there first, b = the new one: { type, on: is it on a thing, moved: px, at: ms, pinched }.
+ */
+export function meansPinch(a, b) {
+  if (a.type !== 'touch' || b.type !== 'touch') return false; if (a.pinched) return true; const gap = b.at - a.at;
+  if (a.on) return gap <= 350 && a.moved <= 14; return !(b.on && gap > 500);
 }
 
 export function setupZoom({ root, svg, W, H, onView }) {
@@ -33,25 +43,30 @@ export function setupZoom({ root, svg, W, H, onView }) {
   }
   const press = (by) => { const { r } = unit(); glide(around(v.s * by, r.left + r.width / 2, r.top + r.height / 2)); };
   plus.addEventListener('click', () => press(STEP)); minus.addEventListener('click', () => press(1 / STEP));
-  root.addEventListener('wheel', (e) => { if (!svg.contains(e.target)) return; e.preventDefault(); run++; show(around(v.s * Math.exp(-e.deltaY * 0.0016), e.clientX, e.clientY)); }, { passive: false });
+  root.addEventListener('wheel', (e) => { if (!svg.contains(e.target)) return; e.preventDefault(); if (!e.ctrlKey) return; /* two fingers on a touchpad arrive with ctrl; a plain wheel does not zoom */ run++; show(around(v.s * Math.exp(-e.deltaY * 0.006), e.clientX, e.clientY)); }, { passive: false });
 
   // ---- fingers
   const down = new Map(); let pinch = null; let pan = null; let held = null;
   const two = () => { const [a, b] = [...down.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
   root.addEventListener('pointerdown', (e) => {
     if (!e.isTrusted && !e.zoomTest) return; if (!svg.contains(e.target)) return;
-    down.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, el: e.target });
-    if (down.size === 2 && e.pointerType !== 'mouse') {
-      const [id, first] = [...down.entries()][0];
-      if (root.classList.contains('dragging')) { if (Math.hypot(first.x - first.x0, first.y - first.y0) > 14) return; first.el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: id, clientX: first.x0, clientY: first.y0 })); } // it was the start of a pinch, not of a drag
-      held = null; pan = null; run++; pinch = { ...two(), v }; e.stopPropagation(); e.preventDefault();
-    } else if (down.size === 1) held = { e, el: e.target };
+    // The first finger on the screen: whatever is still listed was lifted without a word. Safari does not tell when the thing under the
+    // finger has been taken away meanwhile, and that finger must not count as the second one of a pinch.
+    if (e.isPrimary) { for (const [id, p] of [...down]) if (p.type === e.pointerType) down.delete(id); pinch = null; pan = null; held = null; }
+    const now = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, el: e.target, type: e.pointerType, on: !!e.target.closest?.('[data-obj]'), at: performance.now() }; const before = [...down].filter(([id]) => id !== e.pointerId);
+    if (!before.length) { down.set(e.pointerId, now); held = { e, el: e.target }; return; }
+    const [id, first] = before[0]; first.moved = Math.hypot(first.x - first.x0, first.y - first.y0);
+    if (before.length === 1 && !pinch && meansPinch(first, now)) {
+      if (first.on && !first.pinched) first.el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: id, clientX: first.x0, clientY: first.y0 })); // it was the start of a pinch, not of a drag
+      down.set(e.pointerId, now); first.pinched = now.pinched = true; held = null; pan = null; run++; pinch = { ...two(), v, live: false }; e.stopPropagation(); e.preventDefault();
+    } else if (pinch || first.on) { e.stopPropagation(); e.preventDefault(); } // a palm or a spare finger while one is at work
+    else { down.set(e.pointerId, now); pan = null; held = { e, el: e.target }; } // the first one only rests there
   }, true);
   svg.addEventListener('pointerdown', (e) => { if (v.s > 1.01 && !pinch && down.size === 1 && !e.target.closest?.('[data-obj]')) { run++; pan = { id: e.pointerId, x: e.clientX, y: e.clientY, v }; } });
   window.addEventListener('pointermove', move, true);
   function move(e) {
     const p = down.get(e.pointerId); if (!p || (!e.isTrusted && !e.zoomTest)) return; p.x = e.clientX; p.y = e.clientY;
-    if (pinch && down.size >= 2) { e.stopPropagation(); const q = two(); const { k } = unit(); const n = around(pinch.v.s * q.d / pinch.d, pinch.x, pinch.y, pinch.v); show({ s: n.s, x: n.x - (q.x - pinch.x) / k / n.s, y: n.y - (q.y - pinch.y) / k / n.s }); return; }
+    if (pinch && down.size >= 2) { e.stopPropagation(); const q = two(); if (!pinch.live) { if (Math.abs(q.d - pinch.d) < 18 && Math.hypot(q.x - pinch.x, q.y - pinch.y) < 18) return; pinch = { ...q, v, live: true }; } const { k } = unit(); const n = around(pinch.v.s * q.d / pinch.d, pinch.x, pinch.y, pinch.v); show({ s: n.s, x: n.x - (q.x - pinch.x) / k / n.s, y: n.y - (q.y - pinch.y) / k / n.s }); return; }
     if (pan && pan.id === e.pointerId) { const { k } = unit(); show({ s: pan.v.s, x: pan.v.x - (e.clientX - pan.x) / k / pan.v.s, y: pan.v.y - (e.clientY - pan.y) / k / pan.v.s }); return; }
     if (held) held = { e, el: e.target };
   }

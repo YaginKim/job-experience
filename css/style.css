@@ -16,7 +16,7 @@
   color: var(--ink);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--paper); overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font: inherit; color: inherit; }
 kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid #c8c0ae; border-bottom-width: 3px; border-radius: 6px; background: #fff; font-size: .85em; font-weight: 700; text-align: center; color: var(--ink); }
 .hidden { display: none !important; }
@@ -289,14 +289,14 @@ body.in-task .hud { visibility: hidden; }
 #handson.real .hs-zone { fill: rgba(255, 214, 64, .13); stroke: #ffd23f; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .6)); }
 #handson.shake .hs-svg { animation: hs-shake .3s ease; }
 @keyframes hs-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#handson { touch-action: none; } #handson .hs-sheet, #handson .hs-result, #handson .hs-choices { touch-action: pan-y; } /* the browser's own zoom stays out */
 #handson .hs-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #handson .hit, #handson [data-obj] { cursor: pointer; }
 #handson.dragging, #handson.dragging * { cursor: grabbing !important; }
 #handson .hs-top { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); pointer-events: none; }
 #handson .hs-title { display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255, 253, 248, .92); font-weight: 800; color: #5a3b28; box-shadow: var(--shadow); }
 #handson .hs-full { display: none; pointer-events: auto; padding: 9px 16px; border: 2px solid #e2d5c1; border-radius: 999px; background: rgba(255, 253, 248, .97); box-shadow: 0 6px 18px rgba(40, 30, 20, .25); font-size: 15px; font-weight: 800; color: #1f55b8; white-space: nowrap; cursor: pointer; }
-#handson .hs-zoom { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 4; display: none; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255, 253, 248, .92); box-shadow: 0 6px 18px rgba(40, 30, 20, .25); }
-body.touch #handson .hs-zoom, #handson.zoomed .hs-zoom { display: flex; }
+#handson .hs-zoom { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255, 253, 248, .92); box-shadow: 0 6px 18px rgba(40, 30, 20, .25); }
 #handson .hs-zoom button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #eaf1ff; color: #1f55b8; font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; } #handson .hs-zoom button:disabled { opacity: .35; cursor: default; }
 #handson .hs-zoom span { font-size: 13px; font-weight: 800; color: #4a3b2e; }
 #handson.zoomed .hs-svg { cursor: grab; }

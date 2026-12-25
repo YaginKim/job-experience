@@ -6,7 +6,7 @@ import { Geo } from '../../world/real/geo.js';
 import { O, P, gaze, pull } from './lib/corp.js';
 
 const CZ = -0.1; const HIP = [0.5, -0.3]; // the hip: height, depth in the sitter's own frame
-export const setup = { icon: '🪑', sheet: '바르게 앉는 순서', steps: STEPS, view: { eye: [1.52, 1.24, 1.5], look: [0.0, 0.72, 0.02], fov: 42, table: 0.2, wall: 0.1, clear: false, room: [-0.9, -0.9, 1.6, 1.9], center: [0, 0.7, 0], ext: 1.1 } };
+export const setup = { icon: '🪑', sheet: '바르게 앉는 순서', steps: STEPS, view: { eye: [1.7, 1.2, 1.7], look: [0.0, 0.52, 0.02], fov: 45, table: 0.2, wall: 0.1, clear: false, room: [-0.9, -0.9, 1.6, 1.9], center: [0, 0.7, 0], ext: 1.1 } };
 
 export async function run(task, st) {
   const V = st.view; const who = { sweater: O.suit, suit: { tie: O.tie2, edge: O.navy }, hair: O.hair }; const make = (hand, spread) => { const g = new Geo(); const n = P.seated(g, { ...who, hand, spread, reach: hand > 0.7 ? 0.0 : 0.05 }); return { n, base: Float32Array.from(g.p), mesh: V.mesh(g) }; }; const wild = make(0.82, 0.24); const calm = make(0.6, 0.1); calm.mesh.visible = false; const pose = { hip: 0, back: 0, feet: 0, hands: 0 };
