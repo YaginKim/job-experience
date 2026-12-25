@@ -15,7 +15,9 @@ export function ssheet(name, u0 = 0, v0 = 0, u1 = 1, v1 = 1) {
   const [x, y, w, h] = SHOP_SHEETS[name]; const [W, H] = SHOP_ATLAS;
   return [(x + 1 + (w - 2) * u0) / W, 1 - (y + 1 + (h - 2) * (1 - v0)) / H, (x + 1 + (w - 2) * u1) / W, 1 - (y + 1 + (h - 2) * (1 - v1)) / H];
 }
-export const SHOP_NAME = '하루 옷가게';
+export const SHOP_NAME = 'arthur error';
+/** The blue of the shop's sign (that of the small blue lorries). */
+export const SHOP_BLUE = '#1c4fa3';
 /** Sizes in the order they hang and lie, each with the colour of its marker. [name, Korean chest size, colour] */
 export const SIZES = [['S', '90', '#2f7fc4'], ['M', '95', '#2f9a5a'], ['L', '100', '#e0a11f'], ['XL', '105', '#d0453a']];
 /** What the price tags say. [key, name, won] */

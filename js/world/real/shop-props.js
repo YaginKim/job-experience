@@ -24,6 +24,8 @@ export function sew(g, fn, nu, nv, dye, { two = false, at = p => [p[0] / 0.5 + 0
   const b = g.count; g.skin(fn, nu, nv, { c: sw.c, r: 0.92, m: 0, t: PRINT }, { two }); const [x0, y0, x1, y1] = sw.r; const n = (nu + 1) * (nv + 1); const wrap = v => { const q = ((v % 2) + 2) % 2; return q > 1 ? 2 - q : q; };
   for (let k = b; k < g.count; k++) { const q = (k - b) % n; const [a, c] = at(fn((q % (nu + 1)) / nu, Math.floor(q / (nu + 1)) / nv)); g.uv[k * 2] = x0 + (x1 - x0) * wrap(a); g.uv[k * 2 + 1] = y1 - (y1 - y0) * wrap(c); }
 }
+/** The same printed cloth for sheets that fold (Cloth): uv(x, z) = where on the print a point of the flat garment lies. */
+export function printed(name) { const { r: [x0, y0, x1, y1], c } = SW.get(name); const wrap = (v) => { const q = ((v % 2) + 2) % 2; return q > 1 ? 2 - q : q; }; return { c, r: 0.92, m: 0, t: PRINT, uv: (x, z) => [x0 + (x1 - x0) * wrap(x / 0.5 + 0.5), y1 - (y1 - y0) * wrap(z / 0.8 + 0.5)] }; }
 const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; const pw = (v, k) => Math.sign(v) * Math.abs(v) ** k;
 
 /** Wooden or black hanger; origin = where the hook rests on the rail, shoulders along X. */
@@ -68,7 +70,7 @@ export function folded(g, dye, { w = 0.255, d = 0.32, h = 0.026, top = false, ar
   g.skin((u, v) => { const a = u * 2 * PI; return [Math.cos(a) * 0.062 * v, h + 0.0016, z0 - Math.sin(a) * 0.03 * v]; }, fine ? 32 : 14, 1, inner, { two: true }); g.skin((u, v) => { const a = PI + u * PI; const k = 0.95 + 0.27 * v; return [Math.cos(a) * 0.064 * k, h + 0.0014 + 0.0022 * Math.sin(v * PI), z0 - Math.sin(a) * 0.034 * (k + 0.12 * v)]; }, fine ? 30 : 12, fine ? 5 : 2, rib, { two: true });
   g.box(0.022, 0.0006, 0.014, 0, h + 0.002, z0 - 0.017, S.white, { bev: 0 }); if (art) g.at(0, h + 0.003, 0.035, () => g.print(0.15, 0.15, 0, 0, 0, ssheet(art), 0.9), 0, -HALF);
 }
-const shade = (c, k) => { const n = parseInt((c.startsWith('#') ? c : '#cccccc').slice(1), 16); return `#${[n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('')}`; };
+export const shade = (c, k) => { const n = parseInt((c.startsWith('#') ? c : '#cccccc').slice(1), 16); return `#${[n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('')}`; };
 /** A pile of folded garments. dyes = from the bottom up. */
 export function pile(g, dyes, { art = null, seed = 1, w, d, h = 0.026 } = {}) { const r = seeded(seed + 5); dyes.forEach((c, i) => g.at((r() - 0.5) * 0.008, i * h * 0.96, (r() - 0.5) * 0.008, () => folded(g, c, { top: i === dyes.length - 1, art, seed: seed + i, w, d, h }), (r() - 0.5) * 0.05)); }
 const many = (r, n, from = NAMES) => Array.from({ length: n }, () => from[(r() * from.length) | 0]);

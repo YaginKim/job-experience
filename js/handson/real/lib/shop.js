@@ -4,13 +4,13 @@ import { draw, FONT } from '../stage3.js';
 import { Geo, surf } from '../../../world/real/geo.js';
 import { T, person, myHand } from '../../../world/real/meal-tools.js';
 import * as P from '../../../world/real/shop-props.js';
-import { SIZES, PRICES, SHOP_NAME, ssheet } from '../../../world/real/shop-layout.js';
+import { SIZES, PRICES, SHOP_BLUE, SHOP_NAME, ssheet } from '../../../world/real/shop-layout.js';
 import { arm, board, card, fade, film, HALF } from './meal.js';
 import { follow } from './cafe.js';
 import { fit, screen } from './lib.js';
-import { Cloth, topSheets } from './cloth.js';
+import { Cloth, legSheets, topSheets } from './cloth.js';
 
-export { P, T, FONT, HALF, SIZES, PRICES, SHOP_NAME, ssheet, draw, arm, board, card, fade, film, fit, follow, screen, person, myHand, Cloth, topSheets, surf };
+export { P, T, FONT, HALF, SIZES, PRICES, SHOP_BLUE, SHOP_NAME, ssheet, draw, arm, board, card, fade, film, fit, follow, screen, person, myHand, Cloth, legSheets, topSheets, surf };
 export const { S, cloth } = P; export const won = n => `${n.toLocaleString('ko-KR')}원`;
 export const mix3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 

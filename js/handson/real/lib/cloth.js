@@ -44,11 +44,15 @@ export class Cloth {
 }
 
 const mix = (a, b, t) => a + (b - a) * t;
-/** The outline of a top laid flat, hem towards +Z, neck towards -Z: body and two sleeves as sheets. sleeve = 'short' | 'long'. */
-export function topSheets(s, { back = s, sleeve = 'short', len = 0.66, half = 0.235, fine = 1 } = {}) {
+/** The outline of a top laid flat, hem towards +Z, neck towards -Z: body and two sleeves as sheets. sleeve = 'short' | 'long'; cuff = [[x, z], [x, z]]: where the sleeve ends (under side, upper side), to lay it down beside the body. */
+export function topSheets(s, { back = s, sleeve = 'short', len = 0.66, half = 0.235, fine = 1, cuff = null } = {}) {
   const Z1 = len / 2; const Z0 = -len / 2; const pit = Z0 + 0.235; const top = (x) => { const a = Math.abs(x); return a < 0.085 ? Z0 + 0.018 * (1 - (a / 0.085) ** 2) : Z0 + 0.05 * ((a - 0.085) / (half - 0.115)) ** 1.1; };
   const wide = z => (z > pit ? half + 0.004 * Math.sin((z - pit) * 9) : mix(half - 0.03, half, ((z - Z0) / (pit - Z0)) ** 2));
   const body = { fn: (u, v) => { const k = 1 - v; const zg = mix(Z0 + 0.04, Z1, k); const x = (u * 2 - 1) * wide(zg); const t = top(x); return [x, mix(t, Z1 + 0.004 * Math.cos(x * 9), k)]; }, nu: Math.round(52 * fine), nv: Math.round(64 * fine), s, back };
-  const arm = (k) => { const A0 = [half - 0.02, pit + 0.006]; const A1 = [half - 0.05, Z0 + 0.044]; const [C0, C1] = sleeve === 'short' ? [[half + 0.128, Z0 + 0.205], [half + 0.168, Z0 + 0.075]] : [[half + 0.2, Z1 - 0.13], [half + 0.285, Z1 - 0.17]]; return { fn: (u, v) => { const a = [mix(A0[0], A1[0], v), mix(A0[1], A1[1], v)]; const c = [mix(C0[0], C1[0], v), mix(C0[1], C1[1], v)]; const bow = 0.012 * Math.sin(u * Math.PI) * v; return [k * (mix(a[0], c[0], u) + bow), 0.0004, mix(a[1], c[1], u) - bow]; }, nu: Math.round((sleeve === 'short' ? 18 : 44) * fine), nv: Math.round(18 * fine), s, back }; };
+  const arm = (k) => { const A0 = [half - 0.02, pit + 0.006]; const A1 = [half - 0.05, Z0 + 0.044]; const [C0, C1] = cuff || (sleeve === 'short' ? [[half + 0.128, Z0 + 0.205], [half + 0.168, Z0 + 0.075]] : [[half + 0.2, Z1 - 0.13], [half + 0.285, Z1 - 0.17]]); return { fn: (u, v) => { const a = [mix(A0[0], A1[0], v), mix(A0[1], A1[1], v)]; const c = [mix(C0[0], C1[0], v), mix(C0[1], C1[1], v)]; const bow = 0.012 * Math.sin(u * Math.PI) * v; return [k * (mix(a[0], c[0], u) + bow), 0.0004, mix(a[1], c[1], u) - bow]; }, nu: Math.round((sleeve === 'short' ? 18 : 44) * fine), nv: Math.round(18 * fine), s, back }; };
   return [body, arm(1), arm(-1)];
+}
+/** Trousers laid flat, waist towards -Z: a sheet for each leg, joined down to the crotch. */
+export function legSheets(s, { back = s, len = 0.64, waist = 0.135, hip = 0.168, hem = 0.185, gap = 0.05, rise = 0.3 } = {}) {
+  const Z0 = -len / 2; const leg = k => ({ fn: (u, v) => { const out = v < 0.24 ? mix(waist, hip, Math.sin(v / 0.24 * Math.PI / 2)) : mix(hip, hem, (v - 0.24) / 0.76); const inn = v < rise ? -0.002 : mix(0.004, gap, ((v - rise) / (1 - rise)) ** 0.8); return [k * mix(inn, out, u), k > 0 ? 0.0004 : 0, Z0 + len * v + 0.006 * (1 - v) * Math.cos(u * 1.5)]; }, nu: 26, nv: 64, s, back }); return [leg(1), leg(-1)];
 }

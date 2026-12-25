@@ -26,3 +26,9 @@ test('인쇄물 자리는 서로 겹치지 않고 종이 안에 있다', () => {
   const r = Object.entries(SHOP_SHEETS); for (const [n, [x, y, w, h]] of r) assert.ok(x >= 0 && y >= 0 && x + w <= SHOP_ATLAS[0] && y + h <= SHOP_ATLAS[1], n);
   for (let i = 0; i < r.length; i++) for (let k = i + 1; k < r.length; k++) { const [a, [x, y, w, h]] = r[i]; const [b, [p, q, s, t]] = r[k]; assert.ok(x + w <= p || p + s <= x || y + h <= q || q + t <= y, `${a} / ${b}`); } assert.deepEqual(SIZES.map(s => s[0]), ['S', 'M', 'L', 'XL']); assert.equal(PRICES[0][2] + PRICES[1][2], 42800);
 });
+
+test('옷에 찍힌 그림과 벽에 거는 그림에는 글자가 없다', () => {
+  const PICTURES = { 'shop-': ['look', 'look2', 'care'], 'bakery-': ['bread', 'wheat'], 'meal-': ['eat', 'line'], 'wash-': ['post'], 'care-': ['art'], 'corp-': ['art', 'art2'], 'cafe-': ['posterA', 'posterB', 'posterC', 'posterD'], '': ['poster'] }; const read = k => readFileSync(new URL('../js/world/real/' + k + 'atlas.js', import.meta.url), 'utf8');
+  for (const [k, names] of Object.entries(PICTURES)) for (const n of names) { const src = read(k); const a = src.indexOf("on('" + n + "',"); assert.ok(a >= 0, k + n); const rest = src.slice(a + 4); const ends = [rest.indexOf("on('"), rest.indexOf('\n')].filter(i => i > 0); assert.doesNotMatch(rest.slice(0, Math.min(...ends)), /\b(text|fit|fillText)\(/, k + n); }
+  const arts = read('shop-').split('\n').filter(l => l.trim().startsWith("art('g")); assert.equal(arts.length, 4); for (const l of arts) assert.doesNotMatch(l, /\btext\(/);
+});

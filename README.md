@@ -45,7 +45,7 @@
 
 스팀 세차장은 `wash.js`(지하 주차장과 형광등)·`wash-props.js`(기계와 도구)·`wash-outside.js`(경사로)·`wash-car.js`(자동차)입니다. 자동차는 2018년식 코나의 치수와 비율을 사진에서 재어 곡면으로 만든 모형이고 상표는 넣지 않았습니다. 차 색은 `wash-car.js`의 `lagoon`, 번호판은 `wash-layout.js`의 `CAR_NO`에서 바꿉니다. 차에 묻은 때·물방울·왁스는 `car-skin.js`가 차 표면을 감싸는 그림 한 장으로 기억해서, 도구가 닿은 자리만 바뀝니다. 스팀은 `steam.js`가 매 순간 움직입니다.
 
-의류 매장은 `shop.js`(방과 빛)·`shop-props.js`(옷, 옷걸이, 진열대, 계산대, 거울, 도구)·`shop-atlas.js`(인쇄물과 옷감 무늬)·`street-outside.js`(유리창 밖 거리)입니다. 가격은 `shop-layout.js`의 `PRICES`, 사이즈는 `SIZES`에서 바꿉니다.
+의류 매장은 `shop.js`(방과 빛)·`shop-props.js`(옷, 옷걸이, 진열대, 계산대, 거울, 도구)·`shop-atlas.js`(인쇄물과 옷감 무늬)·`street-outside.js`(유리창 밖 거리)입니다. 가격은 `shop-layout.js`의 `PRICES`, 사이즈는 `SIZES`에서 바꿉니다. 가게 이름은 `SHOP_NAME`, 간판 색은 `SHOP_BLUE`예요. 펼쳐 놓은 옷(티셔츠·셔츠·바지)은 `js/handson/real/lib/flatwear.js`입니다. 모든 직장에서 벽에 거는 장식 그림과 옷에는 글자를 넣지 않아요(`tests/clothes.test.js`가 확인해요).
 
 편의점은 `store.js`(방과 저녁 빛)·`store-props.js`(상품, 진열대, 냉장고, 계산대, 청소 도구)·`store-atlas.js`(상품 포장과 인쇄물)입니다. 파는 물건의 이름·색·값·크기는 `store-layout.js`의 `GOODS`에 있고, 상표는 모두 지어낸 것입니다. 창밖 거리는 의류 매장과 같은 `street-outside.js`를 저녁 모습으로 씁니다.
 
