@@ -3817,6 +3817,467 @@
         "서서 일하거나 몸을 움직여야 하는 일이 많았어요. 나에게 잘 맞는 부분과 힘든 부분은 무엇이었나요?",
         "세차 순서를 기억하기 위해 나만의 방법을 만든다면 어떤 방법이 좋을까요?"
       ]
+    },
+    {
+      "id": "clothes",
+      "name": "의류매장정리원",
+      "emoji": "👕",
+      "color": "#b4553b",
+      "summary": "예쁜 옷이 가득한 매장! 가격표와 도난방지택을 달고, 옷을 개고 걸어 진열하고, 손님을 맞이해요.",
+      "role": "의류매장정리원",
+      "dayStart": "10:00",
+      "dayEnd": "13:00",
+      "realMinutes": 9,
+      "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
+      "place": {
+        "width": 12,
+        "depth": 9.5,
+        "floor": "#b9a68c",
+        "wall": "#474850",
+        "floorStyle": "wood",
+        "wallStyle": "paint",
+        "look": "shop",
+        "spawn": {
+          "x": 2.4,
+          "z": 3,
+          "rot": 38
+        },
+        "props": [
+          {
+            "id": "p_rack",
+            "type": "hangwall",
+            "x": -0.6,
+            "z": -4.43,
+            "rot": 0,
+            "label": "셔츠 옷걸이"
+          },
+          {
+            "id": "p_fold",
+            "type": "foldtable",
+            "x": -1,
+            "z": -1.15,
+            "rot": 0,
+            "label": "티셔츠 진열대"
+          },
+          {
+            "id": "p_tag",
+            "type": "tagtable",
+            "x": 2.9,
+            "z": -1.7,
+            "rot": 0,
+            "label": "상품 준비대"
+          },
+          {
+            "id": "p_till",
+            "type": "shopcounter",
+            "x": 4.25,
+            "z": 1.35,
+            "rot": 90,
+            "label": "계산대"
+          },
+          {
+            "id": "p_mirror",
+            "type": "fitmirror",
+            "x": -5.87,
+            "z": 0.25,
+            "rot": 90,
+            "label": "피팅룸 거울"
+          },
+          {
+            "id": "p_shelf",
+            "type": "shopshelf",
+            "x": -5.77,
+            "z": -2.3,
+            "rot": 90,
+            "label": "티셔츠 선반"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 2.4,
+            "z": 4.7,
+            "rot": 180,
+            "label": "매장 문"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "출근 준비와 인사 연습",
+          "desc": "이름표를 걸고 거울 앞에서 인사를 연습해요.",
+          "prop": "p_mirror",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "친절함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-ready"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "새 옷에 가격표 달기",
+          "desc": "옷 종류를 보고 알맞은 가격표를 달아요.",
+          "prop": "p_tag",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-price"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "도난방지택 달기",
+          "desc": "옷 아래쪽에 핀을 꽂고 택을 눌러 끼워요.",
+          "prop": "p_tag",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "손재주",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-tag"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "티셔츠 폴딩하기",
+          "desc": "티셔츠를 네모나고 반듯하게 개요.",
+          "prop": "p_fold",
+          "type": "handson",
+          "minutes": 20,
+          "skill": "손재주",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-fold"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "셔츠 행잉하기",
+          "desc": "옷걸이에 셔츠를 걸어 사이즈 자리에 진열해요.",
+          "prop": "p_rack",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "손재주",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-hang"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "섞인 사이즈 정리하기",
+          "desc": "S, M, L, XL을 보고 제자리에 옮겨 걸어요.",
+          "prop": "p_rack",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정리 정돈",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-size"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "손님이 찾는 옷 찾아 드리기",
+          "desc": "색깔과 사이즈를 듣고 선반에서 찾아요.",
+          "prop": "p_shelf",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "친절함",
+          "appearAt": "11:00",
+          "deadline": "12:20",
+          "announce": "d_find",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "손님이 \"이 티셔츠, 하늘색으로 M 사이즈 있어요?\" 하고 물어요.",
+            "options": [
+              {
+                "text": "\"네, 찾아 드릴게요. 잠시만 기다려 주세요.\" 하고 선반으로 간다",
+                "correct": true,
+                "feedback": "맞아요! 웃으며 대답하고, 기다려 달라고 말씀드리면 손님이 안심해요."
+              },
+              {
+                "text": "\"저기 있으니까 직접 찾아보세요.\" 하고 말한다",
+                "correct": false,
+                "feedback": "손님은 어디 있는지 몰라요. 함께 찾아 드려요."
+              },
+              {
+                "text": "못 들은 척하고 하던 일을 계속한다",
+                "correct": false,
+                "feedback": "손님이 물으면 하던 일을 잠깐 멈추고 대답해요."
+              },
+              {
+                "text": "\"몰라요.\" 하고 지나간다",
+                "correct": false,
+                "feedback": "모를 때는 \"확인해 보겠습니다.\" 하고 찾아보거나 점장님께 여쭤봐요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-find"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "피팅룸 거울 닦기",
+          "desc": "손자국이 묻은 거울을 깨끗이 닦아요.",
+          "prop": "p_mirror",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정리 정돈",
+          "appearAt": "11:30",
+          "deadline": "12:40",
+          "announce": "d_mirror",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-mirror"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "계산하고 포장하기",
+          "desc": "도난방지택을 떼고 옷을 담아 드려요.",
+          "prop": "p_till",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "친절함",
+          "appearAt": "12:00",
+          "deadline": "",
+          "announce": "d_pay",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "손님이 계산을 마치고 쇼핑백을 받으려고 해요. 어떻게 할까요?",
+            "options": [
+              {
+                "text": "두 손으로 쇼핑백을 드리며 \"즐거운 하루 되세요!\" 하고 인사한다",
+                "correct": true,
+                "feedback": "참 잘했어요! 밝은 끝인사가 손님을 기분 좋게 해요."
+              },
+              {
+                "text": "쇼핑백을 계산대 위에 툭 놓는다",
+                "correct": false,
+                "feedback": "물건은 두 손으로 공손히 건네요."
+              },
+              {
+                "text": "휴대폰을 보면서 한 손으로 내민다",
+                "correct": false,
+                "feedback": "일할 때는 휴대폰을 넣어 두고 손님을 바라봐요."
+              },
+              {
+                "text": "아무 말 없이 다음 손님을 부른다",
+                "correct": false,
+                "feedback": "끝인사 한마디를 잊지 않아요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "shop-pay"
+          }
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d_i1",
+          "speaker": "점장님",
+          "text": "어서 와요! 오늘부터 함께 일할 의류매장정리원이군요. 여기는 하루 옷가게예요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "점장님",
+          "text": "우리는 옷에 가격표와 도난방지택을 달고, 옷을 보기 좋게 진열하고, 매장을 깨끗하게 정리해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "점장님",
+          "text": "손님이 오시면 밝게 인사하는 것도 잊지 마세요. 할 일은 오른쪽 위 메모에 순서대로 있어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_find",
+          "speaker": "점장님",
+          "text": "티셔츠 선반 앞에 손님이 계세요. 찾으시는 옷이 있는지 여쭤봐 줄래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_mirror",
+          "speaker": "점장님",
+          "text": "피팅룸 거울에 손자국이 많이 묻었어요. 옷을 입어 보는 곳이니 거울이 깨끗해야 해요!",
+          "audio": ""
+        },
+        {
+          "id": "d_pay",
+          "speaker": "점장님",
+          "text": "계산대에 손님이 오셨어요. 계산을 도와 드리고 예쁘게 담아 드려요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "점장님",
+          "text": "수고했어요! 옷이 반듯하고 사이즈도 딱딱 맞아서 손님들이 찾기 편했어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "점장님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
+      ],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "confused-crush"
+      ],
+      "competencies": [
+        "손재주",
+        "꼼꼼함",
+        "정리 정돈",
+        "친절함"
+      ],
+      "info": {
+        "does": "옷에 가격표와 도난방지택을 붙이고, 옷을 개거나 걸어서 진열해요. 매장과 피팅룸을 깨끗이 정리하고, 손님이 찾는 옷을 찾아 드리고 계산과 포장을 도와요.",
+        "path": "특별한 자격증 없이 시작할 수 있고, 일하면서 옷 개는 법과 거는 법을 배워요. 가격표를 읽으려면 한글·알파벳·숫자를 알면 좋아요. 양손을 함께 쓰는 일이 많고, 패션에 관심이 많고 정리 정돈을 좋아하면 잘 맞아요.",
+        "related": "매장 판매원, 물류센터 의류 분류원, 세탁소 직원, 패션 소품 매장 직원"
+      },
+      "reflection": [
+        "옷을 반듯하게 개거나 사이즈를 맞추는 일은 나에게 쉬웠나요, 어려웠나요? 왜 그랬나요?",
+        "손님을 처음 만났을 때 밝게 인사하기 위해 나는 무엇을 연습하면 좋을까요?"
+      ]
     }
   ]
 }

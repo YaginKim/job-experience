@@ -1,0 +1,30 @@
+// 티셔츠 폴딩 (사실적인 화면): 뒷면이 위로 오게 펴기 → 양쪽을 접기 → 반으로 접고 뒤집기 → 사이즈 자리에 놓기. 천이 손을 따라 실제로 접혀요.
+import { sfx, sleep, anim } from '../stage.js';
+import { STEPS } from '../kits/shop-fold.js';
+import { rub, score } from '../kits/common.js';
+import { Cloth, P, S, SIZES, T, draw, myHand, need, paw, pull, sizeCard, sort, topSheets } from './lib/shop.js';
+
+const H = P.TABLE.h; const MID = [0, H + 0.002, 0.155]; const FX = 0.14; const PI = Math.PI; const ROW = [-0.66, -0.22, 0.22, 0.66].map(x => [x, H, -0.33]);
+export const setup = { icon: '👕', sheet: '티셔츠 개는 순서', steps: STEPS, view: { eye: [0, 1.72, 0.98], look: [0, 0.79, 0.04], fov: 52, table: H, wall: -0.45, clear: true, room: [-1.3, 0.5, 1.3, 1.9], center: [0, 0.85, 0.05], ext: 1.05 } };
+
+export async function run(task, st) {
+  const V = st.view; const count = [2, 1, 2, 1]; const DYES = ['sky', 'coral', 'navy']; const stack = i => ROW[i][1] + count[i] * 0.03; ROW.forEach((p, i) => { for (let k = 0; k < count[i]; k++) st.put(g => P.folded(g, 'grey', { w: 0.28, d: 0.31, h: 0.031, top: k === count[i] - 1, fine: true, seed: i * 3 + k }), [p[0], H + k * 0.03, p[2]]); sizeCard(st, i, [p[0], H + 0.13, p[2] - 0.15], { w: 0.13, h: 0.09 }); });
+  const cl = new Cloth(st, topSheets(P.cloth(P.DYE.coral), { back: P.cloth('#c9655f') }), { at: MID, th: 0.005, wrinkle: 0.0085 });
+  // ---------------------------------------------------------------- 1) 펴기
+  st.step(0); const palms = st.part({ at: [-0.05, H + 0.03, 0.2], obj: 'palms', box: [-0.16, -0.02, -0.2, 0.16, 0.05, 0.1], min: 160 }); for (const s of [-1, 1]) palms.add(g => myHand(g, s, T.skin, S.cream), { at: [s * 0.085, 0, 0.02], rot: [0.12, 0, 0], loose: true }); palms.path = (x, y) => { const p = st.lens.fold(x, y, { wall: -0.45, floor: H + 0.03 }); return [Math.max(-0.34, Math.min(0.34, p[0])), H + 0.03, Math.max(-0.12, Math.min(0.42, p[2]))]; };
+  const c = st.xy([0, H, MID[2] + 0.02]); st.allow('palms'); st.hint('티셔츠의 <em>뒷면이 위로</em> 오게 놓았어요. 손바닥으로 문질러 <em>반듯하게</em> 펴요'); st.zone('flat', c.x, c.y, 230, 120); st.guide('drag', palms, { x: c.x + 140, y: c.y - 20 }); await rub(st, palms, { at: () => c, r: 340, need: 1200, progress: (k) => { palms.set({ r: 0 }); cl.wr = 0.0085 - 0.0072 * k; cl.update(); } }); st.zone('flat'); st.stopGuide(); palms.remove(); sfx.ok(); await sleep(250);
+  // ---------------------------------------------------------------- 2) 양쪽
+  st.step(1); const hand = paw(st, 1); const left = paw(st, -1); const side = async (k, f, R, hint, h) => { const r = 0.36 - FX; const way = (q) => { const a = q * PI; return [k * (FX + r * Math.cos(a)), H + 0.02 + r * Math.sin(a) * 0.9 + R * q, MID[2] - 0.13 + 0.05 * q]; }; await pull(st, { from: way(0), to: way(1), way, hand: h, obj: k > 0 ? 'right' : 'left', hint, step: (q) => { f.turn = q * PI; cl.update(); } }); };
+  const A = cl.fold({ p: [FX, 0], n: [1, 0], R: 0.0065 }); await side(1, A, 0.0065, '<em>오른쪽 소매</em>를 잡고 어깨 절반에서 안쪽으로 접어요. 소매를 <em>옆선에 맞춰</em> 일자로!', hand); await sleep(200); const B = cl.fold({ p: [-FX, 0], n: [-1, 0], R: 0.0125 }); await side(-1, B, 0.0125, '<em>왼쪽</em>도 똑같이 접어요', left); sfx.ok(); await sleep(250);
+  // ---------------------------------------------------------------- 3) 반으로, 뒤집기
+  st.step(2); const C = cl.fold({ p: [0, 0.0], n: [0, 1], R: 0.0215 }); const way = (q) => { const a = q * PI; return [0, H + 0.02 + 0.32 * Math.sin(a) * 0.75 + 0.04 * q, MID[2] + 0.32 * Math.cos(a)]; };
+  await pull(st, { from: way(0), to: way(1), way, hand, obj: 'half', hint: '<em>아래쪽 끝</em>을 잡고 목 쪽으로 <em>반을 접어요</em>', box: [-0.14, -0.02, -0.06, 0.14, 0.05, 0.06], step: (q) => { C.turn = q * PI; cl.update(); } }); await anim(240, (t) => { cl.mesh.scale.y = 1 - 0.24 * t; });
+  st.hint('접은 옷을 눌러 <em>뒤집어요</em>. 앞면이 보이면 완성!'); const lump = st.part({ at: [0, H + 0.02, MID[2] - 0.165], obj: 'lump', box: [-0.15, -0.02, -0.17, 0.15, 0.03, 0.17], min: 160 }); st.allow('lump'); st.guide('tap', lump); await st.tap(lump.el); st.stopGuide(); lump.remove();
+  const tee = (dye, i, at, art) => { const p = st.part({ geo: g => P.folded(g, dye, { w: 0.28, d: 0.33, h: 0.034, top: true, art, fine: true }), at, obj: 'tee', carry: { lift: 0.09 }, wall: -0.3, min: 150 }); V.mesh(draw(P.sizeStrip(i)), { parent: p.node, at: [0.105, 0.0365, 0.02] }); p.size = i; return p; };
+  const grp = V.group(); grp.position.set(0, H + 0.03, MID[2] - 0.165); grp.add(cl.mesh); cl.mesh.position.set(0, -0.028, 0.165); const first = tee('coral', 1, [0, H + 0.002, MID[2] - 0.165], 'g0'); first.node.visible = false; await anim(620, (t) => { grp.position.y = H + 0.03 + Math.sin(t * PI) * 0.17; grp.rotation.z = -t * PI; if (t > 0.5) { cl.mesh.visible = false; first.node.visible = true; first.node.position.y = grp.position.y - 0.028; first.node.rotation.z = PI - t * PI; } }); first.set({ at: [0, H + 0.002, MID[2] - 0.165], rz: 0 }); sfx.great(); const q = st.xy([0, H, 0]); st.sparkle(q.x, q.y, 10); st.floatText(q.x, q.y - 70, '반듯해요!'); await sleep(600);
+  // ---------------------------------------------------------------- 4) 사이즈 자리
+  st.step(3); const tees = [first, tee(DYES[2], 2, [0.5, H + 0.002, 0.3], 'g1'), tee(DYES[0], 0, [-0.5, H + 0.002, 0.3], 'g2')]; await first.to({ at: [0, H + 0.002, 0.3] }, 260); let n = 0;
+  await Promise.all(tees.map(async (t, i) => { const say = () => st.hint(`옷에 붙은 <em>사이즈 스티커</em>를 보고 같은 글자 자리에 쌓아요 ${need(n, 3)}<small>S · M · L · XL</small>`); if (!i) { say(); st.allow('tee'); st.guide('drag', first, st.xy([ROW[1][0], stack(1), ROW[1][2]])); } await sort(st, t, ROW.map(p => ({ at: [p[0], H + 0.06, p[2]], r: 125, zone: [96, 52] })), t.size, k => `이 옷은 <b>${SIZES[t.size][0]}</b> 사이즈예요. <b>${SIZES[k][0]}</b> 자리가 아니에요`, { show: i === 0 }); await t.to({ at: [ROW[t.size][0], stack(t.size) + 0.002, ROW[t.size][2]], rx: 0, ry: 0, rz: 0, r: 0 }, 220); count[t.size] += 1; n += 1; sfx.tap(); say(); }));
+  sfx.great(); await sleep(600);
+  await st.result({ head: '티셔츠를 반듯하게 갰어요! 👕', rows: [['접는 순서', '펴기 → 양쪽 → 반 → 뒤집기'], ['진열', 'S · M · L 자리에 1벌씩'], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) };
+}

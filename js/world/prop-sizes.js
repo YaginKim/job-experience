@@ -52,4 +52,10 @@ export const PROP_SIZES = {
   scaletable: [1.8, 0.8],
   pantable: [1.8, 0.8],
   packtable: [1.8, 0.7],
+  hangwall: [2.4, 0.6],
+  foldtable: [2.2, 1],
+  tagtable: [1.6, 0.7],
+  shopcounter: [1.8, 0.66],
+  fitmirror: [0.9, 0.25],
+  shopshelf: [1.8, 0.45],
 };

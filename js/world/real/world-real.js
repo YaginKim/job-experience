@@ -16,6 +16,8 @@ import { drawLibAtlas, loadLibArt } from './lib-atlas.js';
 import { drawWashAtlas } from './wash-atlas.js';
 import { buildRamp } from './wash-outside.js';
 import { drawBakeryAtlas } from './bakery-atlas.js';
+import { drawShopAtlas } from './shop-atlas.js';
+import { buildStreet } from './street-outside.js';
 import { CarSkin } from './car-skin.js';
 import { createSteam } from './steam.js';
 import { loadLight } from './light-store.js';
@@ -33,19 +35,19 @@ const PREF = 'jobx.view';
 const prefs = () => { try { return { quality: 'auto', sway: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(PREF) || '{}') }; } catch { return { quality: 'auto', sway: true }; } };
 
 /** What only the browser needs for each room: its printed sheet and the view outside. */
-const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus } };
+const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet } };
 
 export function canRunReal() {
   try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; }
 }
 
-export function toGeometry(list, { lm = null, page = null, ao = null, hide = null } = {}) {
+export function toGeometry(list, { lm = null, page = null, ao = null, hide = null, aoMin = 0 } = {}) {
   let nv = 0; let ni = 0; for (const e of list) { nv += e.geo.count; ni += e.geo.idx.length; }
   const p = new Float32Array(nv * 3); const n = new Float32Array(nv * 3); const c = new Float32Array(nv * 3); const m = new Float32Array(nv * 3); const uv = new Float32Array(nv * 2); const a = new Float32Array(nv).fill(1); const l = lm ? new Float32Array(nv * 2) : null; const idx = new Uint32Array(ni); let v = 0; let q = 0;
   for (const { geo, x = 0, z = 0, ry = 0, occ } of list) {
     const co = Math.cos(ry); const si = Math.sin(ry);
     for (let i = 0; i < geo.count; i++) { const k = i * 3; const o = (v + i) * 3; p[o] = geo.p[k] * co + geo.p[k + 2] * si + x; p[o + 1] = geo.p[k + 1]; p[o + 2] = -geo.p[k] * si + geo.p[k + 2] * co + z; n[o] = geo.n[k] * co + geo.n[k + 2] * si; n[o + 1] = geo.n[k + 1]; n[o + 2] = -geo.n[k] * si + geo.n[k + 2] * co; if (l) { const t = chartUV(lm, page, p[o], p[o + 1], p[o + 2]); l[(v + i) * 2] = t[0]; l[(v + i) * 2 + 1] = t[1]; } }
-    c.set(geo.c, v * 3); m.set(geo.m, v * 3); uv.set(geo.uv, v * 2); const oc = (hide && ao?.[occ + '~']) || ao?.[occ]; if (oc) for (let i = 0; i < geo.count; i++) a[v + i] = oc[i] / 255;
+    c.set(geo.c, v * 3); m.set(geo.m, v * 3); uv.set(geo.uv, v * 2); const oc = (hide && ao?.[occ + '~']) || ao?.[occ]; if (oc) for (let i = 0; i < geo.count; i++) a[v + i] = aoMin + (1 - aoMin) * oc[i] / 255;
     for (let i = 0; i < geo.idx.length; i++) idx[q + i] = geo.idx[i] + v; if (hide) for (const s of geo.parts || []) if (hide.includes(s.name)) idx.fill(v, q + s.from, q + s.to); v += geo.count; q += geo.idx.length;
   }
   const g = new THREE.BufferGeometry(); const set = (k, arr, s) => g.setAttribute(k, new THREE.BufferAttribute(arr, s));
@@ -88,7 +90,7 @@ export function createRealWorld(container, job) {
   const shellMeshes = room.shell.map(s => { const c = room.charts[s.chart]; return add(toGeometry([{ geo: s.geo }], { lm: c, page }), mk({ defines: { LIGHTMAP: 1 }, uniforms: { uFlatN: { value: new THREE.Vector3(...c.n) } } }), c.id === 'floor' ? FLOOR : 0); });
   const propMat = mk({}); const propList = [{ geo: room.statics, occ: '$statics' }, ...room.props.map(p => ({ geo: p.geo, x: p.x, z: p.z, ry: p.ry, occ: p.type }))];
   let aoNow = null; const hidden = new Map(); const propMeshes = propList.map(e => add(toGeometry([e]), propMat)); // one mesh a prop, so a close-up can clear its table
-  const remesh = (i) => { const old = propMeshes[i].geometry; propMeshes[i].geometry = toGeometry([propList[i]], { ao: aoNow, hide: hidden.get(i) }); old.dispose(); };
+  const remesh = (i) => { const old = propMeshes[i].geometry; propMeshes[i].geometry = toGeometry([propList[i]], { ao: aoNow, hide: hidden.get(i), aoMin: room.aoMin }); old.dispose(); };
   const sky = add(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({ vertexShader: SH.SKY_VERT, fragmentShader: SH.SKY_FRAG, defines: defs, uniforms: U, side: THREE.BackSide, depthWrite: false })); sky.renderOrder = 5;
   const outside = add(toGeometry([{ geo: look.outside(W, D) }]), new THREE.ShaderMaterial({ vertexShader: SH.VERT, fragmentShader: SH.OUT_FRAG, defines: defs, uniforms: U, side: THREE.DoubleSide }));
   // Seen only by the mirror: below the floor there is nothing, so rays that miss the room get the light at the foot of the wall.

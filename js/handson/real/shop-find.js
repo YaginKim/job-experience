@@ -1,0 +1,24 @@
+// 손님이 찾는 옷 찾아 드리기 (사실적인 화면): 웃으며 대답하기 → 선반에서 색깔과 사이즈 찾기 → 두 손으로 드리기.
+import { sfx, sleep } from '../stage.js';
+import { STEPS } from '../kits/shop-find.js';
+import { ask, place, say, score } from '../kits/common.js';
+import { P, S, SIZES, T, draw, isIt, myHand, sizeCard, visitor, warn } from './lib/shop.js';
+
+const Z = P.SHELF; const COLOR = ['하얀색', '하늘색', '분홍색', '남색']; const WANT = [1, 1]; /* column, size */ const row = i => Z.y[4 - i]; const GUEST = [1.32, 0, 0.62];
+export const setup = { icon: '🔎', sheet: '손님 돕는 순서', steps: STEPS, view: { eye: [-0.15, 1.56, 1.75], look: [1.15, 1.36, 0.4], fov: 50, table: 0.9, wall: 0.6, clear: true, room: [-1.0, 0.25, 1.9, 2.6], center: [0.3, 1.1, 0.5], ext: 1.5 } };
+
+export async function run(task, st) {
+  const V = st.view; st.put((g) => { for (let c = 0; c < 4; c++) for (let i = 0; i < 5; i++) { const n = i === 1 && c === 1 ? 0 : 3 + ((c * 2 + i) % 3); if (i === 3 && c === WANT[0]) continue; g.at(P.holeX(c), Z.y[i], 0.03, () => P.pile(g, Array(n || 4).fill(i ? P.SHELF_DYES[c] : ['grey', 'charcoal', 'khaki', 'black'][c]), { seed: c * 5 + i, w: 0.27, d: 0.33 })); } g.at(P.holeX(WANT[0]), row(WANT[1]), 0.03, () => P.pile(g, ['sky', 'sky'], { seed: 8, w: 0.27, d: 0.33 })); });
+  for (let i = 0; i < 4; i++) sizeCard(st, i, [-Z.w / 2 - 0.1, row(i) + 0.1, 0.16], { w: 0.16, h: 0.11, rot: [0, 0.2, 0] });
+  const guest = visitor(st, { sweater: P.cloth('#c98a5a'), long: true, hair: undefined, stout: false }, [2.4, 0, 0.9], -1.1); await guest.walk(GUEST[0], GUEST[2], 1100);
+  // ---------------------------------------------------------------- 1) 대답
+  st.step(0); st.hint('손님이 찾는 옷의 <em>색깔</em>과 <em>사이즈</em>를 잘 들어요'); await ask(st, task.choice, { who: '손님', onWrong: () => guest.react('no') }); guest.react('yes'); say(st, '네! 하늘색, M 사이즈예요.', '손님'); await sleep(1300);
+  // ---------------------------------------------------------------- 2) 찾기
+  st.step(1); await st.aim({ eye: [0.0, 1.5, 1.72], look: [0, 1.22, 0], fov: 52, table: 0.9, wall: 0.24 }, 800); st.hint(`선반에서 <span class="hs-need">하늘색 · ${SIZES[WANT[1]][0]}</span> 티셔츠를 찾아 눌러요 <small>왼쪽 글자가 사이즈예요: S, M, L, XL</small>`); const w = (Z.w - 0.022) / 4; const holes = []; for (let c = 0; c < 4; c++) for (let i = 0; i < 4; i++) { const x = P.holeX(c); const y = row(i); holes.push({ c, i, s: st.press([[x - w / 2 + 0.02, y], [x + w / 2 - 0.02, y], [x + w / 2 - 0.02, y + 0.3], [x - w / 2 + 0.02, y + 0.3]].map(([a, b]) => [a, b, 0.2]), 'hole', { pad: 0, min: 60 }) }); } st.allow('hole'); setTimeout(() => {}, 0); const right = holes.find(h => h.c === WANT[0] && h.i === WANT[1]); let tries = 0;
+  await new Promise((res) => { holes.forEach(h => h.s.el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (h === right) { sfx.ok(); res(); return; } tries += 1; const a = h.c !== WANT[0]; const b = h.i !== WANT[1]; warn(st, a && b ? `이건 <b>${COLOR[h.c]} ${SIZES[h.i][0]}</b>${isIt(h.i)}. 하늘색 줄에서 M 칸을 찾아요` : a ? `사이즈는 맞아요! 그런데 색깔이 <b>${COLOR[h.c]}</b>이에요` : `색깔은 맞아요! 그런데 사이즈가 <b>${SIZES[h.i][0]}</b>${isIt(h.i)}`, 2400); if (tries >= 2) st.guide('tap', right.s); })); }); st.stopGuide(); holes.forEach(h => h.s.remove()); const y = row(WANT[1]);
+  const tee = st.part({ geo: g => P.folded(g, 'sky', { w: 0.27, d: 0.33, h: 0.032, top: true, art: 'g2', fine: true }), at: [P.holeX(1), y + 0.055, 0.03], obj: 'tee', min: 150, carry: { lift: 0.04 }, wall: 0.5 }); V.mesh(draw(P.sizeStrip(WANT[1])), { parent: tee.node, at: [0.1, 0.0345, 0.02] }); await tee.to({ at: [P.holeX(1), y + 0.06, 0.45] }, 380); say(st, '');
+  // ---------------------------------------------------------------- 3) 드리기
+  st.step(2); const hold = [0.36, 1.18, 1.0]; await Promise.all([tee.to({ at: hold, rx: 0.5, ry: -0.5 }, 700), st.aim({ eye: [-0.15, 1.56, 1.75], look: [1.0, 1.24, 0.5], fov: 48, table: 0.9, wall: 0.6 }, 800)]); tee.path = (x, y2) => { const d = st.lens.ray(x, y2); return st.lens.eye.map((v, i) => v + d[i] * 0.95); }; tee.set({ at: tee.path(700, 640), rx: 0.55, ry: -0.6 }); const hs = [-1, 1].map(s => V.mesh(draw(g => myHand(g, s, T.skin, S.cream)), { parent: tee.node, at: [s * 0.12, -0.02, 0.2], rot: [0, -s * 0.12, 0] })); st.allow('tee'); st.scene.appendChild(tee.el);
+  const to = [GUEST[0] - 0.12, 1.06, GUEST[2] + 0.14]; const z = st.xy(to); await place(st, tee, { to: { ...z, seat: { at: to, rx: 0.1, ry: -1.1, rz: 0, r: 0 } }, r: 160, zone: [100, 70], hint: '찾은 옷을 <em>두 손으로</em> 손님께 드려요' }); hs.forEach((m) => { m.visible = false; }); tee.lock(); sfx.tap(); guest.react('yes'); say(st, '맞아요, 이거예요! 입어 볼게요. 고맙습니다!', '손님'); sfx.great(); await sleep(2000); say(st, '');
+  await st.result({ head: '손님이 찾던 옷을 드렸어요! 🔎', rows: [['색깔', '하늘색'], ['사이즈', `${SIZES[WANT[1]][0]} (${SIZES[WANT[1]][1]})`], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) };
+}
