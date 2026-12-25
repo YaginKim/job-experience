@@ -4728,6 +4728,448 @@
         "좁은 진열대 사이를 다니며 물건을 세고 채우는 일은 나에게 잘 맞았나요?",
         "일하다가 어려운 일이 생기면 누구에게, 어떻게 말하면 좋을까요?"
       ]
+    },
+    {
+      "id": "wheelmaster",
+      "name": "휠마스터",
+      "emoji": "🦽",
+      "color": "#2f8a62",
+      "summary": "병원의 휠체어 정비실! 휠체어를 분해해 스팀으로 씻고, 고장 난 곳을 찾아 고쳐서, 안전하고 깨끗하게 돌려드려요.",
+      "role": "휠체어 정비원 (휠마스터)",
+      "dayStart": "09:00",
+      "dayEnd": "12:00",
+      "realMinutes": 10,
+      "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
+      "place": {
+        "width": 9,
+        "depth": 7.6,
+        "floor": "#d3d6d0",
+        "wall": "#f4f7f6",
+        "floorStyle": "ceramic",
+        "wallStyle": "tile",
+        "look": "ward",
+        "spawn": {
+          "x": 2.3,
+          "z": 2.75,
+          "rot": 25
+        },
+        "props": [
+          {
+            "id": "p_wash",
+            "type": "washbay",
+            "x": -1.95,
+            "z": -3.28,
+            "rot": 0,
+            "label": "스팀 세척대"
+          },
+          {
+            "id": "p_tools",
+            "type": "toolwall",
+            "x": 0.85,
+            "z": -3.46,
+            "rot": 0,
+            "label": "도구 벽과 작업대"
+          },
+          {
+            "id": "p_gear",
+            "type": "gearhook",
+            "x": 4.32,
+            "z": -2.35,
+            "rot": 270,
+            "label": "작업복 걸이"
+          },
+          {
+            "id": "p_stand",
+            "type": "chairstand",
+            "x": -1.2,
+            "z": -0.7,
+            "rot": 25,
+            "label": "휠체어 정비 받침대"
+          },
+          {
+            "id": "p_air",
+            "type": "pumpmat",
+            "x": 2.35,
+            "z": 0.1,
+            "rot": 0,
+            "label": "바람 넣는 자리"
+          },
+          {
+            "id": "p_row",
+            "type": "parkrow",
+            "x": -1.7,
+            "z": 3.02,
+            "rot": 180,
+            "label": "휠체어 세워 두는 곳"
+          },
+          {
+            "id": "p_bench",
+            "type": "waitbench",
+            "x": 4.15,
+            "z": 2,
+            "rot": 270,
+            "label": "기다리는 의자"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 2.3,
+            "z": 3.75,
+            "rot": 180,
+            "label": "정비실 문"
+          }
+        ]
+      },
+      "dialogue": [
+        {
+          "id": "d_i1",
+          "speaker": "정비 팀장님",
+          "text": "안녕하세요! 오늘 함께 일할 휠마스터군요. 여기는 푸른숲 병원 휠체어 정비실이에요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "정비 팀장님",
+          "text": "휠체어는 많은 분이 함께 써서 세균이 묻기 쉬워요. 분해해서 스팀으로 씻고, 고장 난 곳을 고쳐요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "정비 팀장님",
+          "text": "스팀은 아주 뜨겁고 휠체어는 무거워요. 천천히, 순서대로 하면 돼요. 할 일은 오른쪽 위 메모에 있어요!",
+          "audio": ""
+        },
+        {
+          "id": "d_check",
+          "speaker": "정비 팀장님",
+          "text": "세워 둔 휠체어 한 대가 덜컹거린대요. 어디가 고장인지 점검해 줄래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_ride",
+          "speaker": "정비 팀장님",
+          "text": "복도에서 할머니가 휠체어를 기다리세요. 안전하게 모셔다드려요!",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "정비 팀장님",
+          "text": "수고했어요! 덕분에 환자분들이 깨끗하고 안전한 휠체어를 타게 됐어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "정비 팀장님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
+      ],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "confused-crush"
+      ],
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "작업 준비하기",
+          "desc": "앞치마, 팔토시, 장갑을 순서대로 입어요.",
+          "prop": "p_gear",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "안전",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-gear"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "도구 준비하기",
+          "desc": "드라이버, 스패너, 스팀 건, 손걸레, 붓을 챙겨요.",
+          "prop": "p_tools",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정리 정돈",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-tools"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "휠체어 분해하기",
+          "desc": "방석, 발판, 큰 바퀴를 순서대로 떼어 내요.",
+          "prop": "p_stand",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "기억력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-apart"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "부품 씻고 소독하기",
+          "desc": "뜨거운 스팀으로 바퀴를 씻고 물기를 닦아요.",
+          "prop": "p_wash",
+          "type": "handson",
+          "minutes": 20,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-steam"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "고장 점검하기",
+          "desc": "브레이크, 바퀴, 발판을 움직여 보고 고장을 찾아요.",
+          "prop": "p_row",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "관찰력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "d_check",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-check"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "바퀴에 바람 넣기",
+          "desc": "압력계를 보며 알맞게 바람을 넣어요.",
+          "prop": "p_air",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "관찰력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-air"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "고치고 조립하기",
+          "desc": "바퀴를 끼우고 너트와 나사를 조여요.",
+          "prop": "p_stand",
+          "type": "handson",
+          "minutes": 20,
+          "skill": "기억력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-fix"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "접어서 세워 두기",
+          "desc": "휠체어를 접고 번호에 맞게 세워요.",
+          "prop": "p_row",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정리 정돈",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-park"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "환자 모셔다드리기",
+          "desc": "인사하고, 안전하게 태워 천천히 밀어요.",
+          "prop": "p_bench",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "친절함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "d_ride",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "할머니가 의자에 앉아 휠체어를 기다리고 계세요. 어떻게 할까요?",
+            "options": [
+              {
+                "text": "\"안녕하세요! 휠체어 가져왔어요. 제가 도와드려도 될까요?\" 하고 여쭤본다",
+                "correct": true,
+                "feedback": "맞아요! 먼저 인사하고, 도와드려도 되는지 여쭤보면 마음이 편해지세요."
+              },
+              {
+                "text": "말없이 할머니 팔을 잡아당긴다",
+                "correct": false,
+                "feedback": "갑자기 잡으면 놀라고 다칠 수 있어요. 먼저 말씀드려요."
+              },
+              {
+                "text": "휠체어만 두고 그냥 간다",
+                "correct": false,
+                "feedback": "혼자 타다가 넘어지실 수 있어요. 끝까지 도와드려요."
+              },
+              {
+                "text": "\"빨리 타세요!\" 하고 재촉한다",
+                "correct": false,
+                "feedback": "서두르면 위험해요. 천천히 기다려 드려요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "wheel-ride"
+          }
+        }
+      ],
+      "competencies": [
+        "꼼꼼함",
+        "기억력",
+        "안전",
+        "친절함"
+      ],
+      "info": {
+        "does": "병원에서 여러 사람이 함께 쓰는 휠체어를 분해해서 스팀으로 씻고 소독해요. 브레이크와 바퀴, 나사를 점검해서 고장 난 곳을 고치고, 다시 조립해서 안전한 휠체어로 돌려놓아요.",
+        "path": "일하는 방법과 순서를 교육받고 기억하면 시작할 수 있어요. 분해하고 조립할 때 눈과 손을 함께 쓰고, 휠체어를 들 때는 힘도 필요해요. 기계를 만지는 것을 좋아하고 꼼꼼하면 잘 맞아요.",
+        "related": "자전거 정비원, 보장구 수리원, 의료기기 세척원, 병원 환자 이송원"
+      },
+      "reflection": [
+        "드라이버와 스패너로 분해하고 조립하는 일은 나에게 잘 맞았나요?",
+        "내가 고친 휠체어를 타고 가는 환자를 보니 어떤 기분이 들었나요?"
+      ]
     }
   ]
 }

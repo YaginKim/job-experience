@@ -66,4 +66,11 @@ export const PROP_SIZES = {
   bins: [1.35, 0.42],
   handcart: [1.05, 0.65],
   mopset: [0.7, 0.4],
+  gearhook: [1.3, 0.35],
+  toolwall: [2, 0.62],
+  washbay: [1.9, 0.95],
+  chairstand: [1.3, 1.35],
+  pumpmat: [1.5, 0.95],
+  parkrow: [2.7, 1.15],
+  waitbench: [1.6, 0.6],
 };

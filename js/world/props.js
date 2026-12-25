@@ -56,6 +56,12 @@ function chair(g, x = 0, z = 0, ry = 0, color = '#4a5568') {
   g.add(c);
 }
 
+/** Wheelchair in plain shapes, facing +Z. */
+function smallChair(g, x, y, z) {
+  for (const s of [-1, 1]) { const w = cyl(g, 0.3, 0.03, '#3b3d40', x + s * 0.28, y, z - 0.17); w.rotation.z = Math.PI / 2; w.position.y = y + 0.3; const c = cyl(g, 0.075, 0.028, '#3b3d40', x + s * 0.23, y, z + 0.24); c.rotation.z = Math.PI / 2; c.position.y = y + 0.075; box(g, 0.022, 0.42, 0.022, '#c6cbce', x + s * 0.23, y + 0.5, z - 0.26); box(g, 0.022, 0.022, 0.46, '#c6cbce', x + s * 0.23, y + 0.46, z); box(g, 0.05, 0.032, 0.3, '#232427', x + s * 0.24, y + 0.71, z - 0.03); box(g, 0.15, 0.014, 0.15, '#1b1c1f', x + s * 0.12, y + 0.09, z + 0.42); }
+  box(g, 0.42, 0.06, 0.42, '#24407a', x, y + 0.47, z); box(g, 0.44, 0.36, 0.02, '#24407a', x, y + 0.53, z - 0.26);
+}
+
 function screen(g, x, y, z, ry = 0) {
   const s = new THREE.Group();
   box(s, 0.5, 0.32, 0.03, '#1d1f24', 0, 0.08, 0);
@@ -347,6 +353,27 @@ export const PROP_TYPES = {
   mopset: { name: '청소 도구', build(g) {
     box(g, 0.66, 0.05, 0.02, '#b9bfc2', 0, 1.36, -0.18); for (const [x, c] of [[-0.22, '#5d6a72'], [0.24, '#e6e4db']]) { cyl(g, 0.012, 1.3, '#c9ced0', x, 0.12, -0.1); box(g, 0.3, 0.12, 0.05, c, x, 0, -0.1); } cyl(g, 0.12, 0.25, '#2f6fb8', 0.18, 0, 0.06);
   } },
+  gearhook: { name: '작업복 걸이와 거울', build(g) {
+    box(g, 0.82, 0.07, 0.02, '#c39a68', -0.3, 1.72, -0.15); box(g, 0.52, 1.56, 0.03, '#c39a68', 0.36, 0.32, -0.14); box(g, 0.46, 1.5, 0.01, '#cfdde2', 0.36, 0.35, -0.12); box(g, 0.5, 0.9, 0.03, '#4a3f9a', -0.46, 0.72, -0.1); box(g, 0.2, 0.36, 0.05, '#7fa9d6', -0.12, 1.3, -0.1);
+  } },
+  toolwall: { name: '도구 벽과 작업대', build(g) {
+    box(g, 2, 0.05, 0.62, '#c39a68', 0, 0.81, 0); for (const a of [-0.95, 0.95]) box(g, 0.05, 0.81, 0.56, '#b9bfc2', a, 0, 0); box(g, 2, 0.9, 0.02, '#dfe3e2', 0, 1.08, -0.28); ['#e07a2a', '#b9bfc2', '#9a7448', '#c8322a', '#c39a68', '#d9b93a'].forEach((c, i) => box(g, 0.05, 0.24, 0.03, c, -0.8 + i * 0.32, 1.48, -0.25)); box(g, 0.44, 0.34, 0.54, '#2c4468', -0.72, 0.46, 0);
+  } },
+  washbay: { name: '스팀 세척대', build(g) {
+    box(g, 1.9, 0.06, 0.95, '#c4cacd', 0, 0.76, 0); for (const a of [-0.9, 0.9]) for (const b of [-0.42, 0.42]) box(g, 0.04, 0.76, 0.04, '#b9bfc2', a, 0, b); box(g, 1.9, 1, 0.02, '#c4cacd', 0, 0.82, -0.46); box(g, 0.62, 0.18, 0.02, '#2f6fa8', -0.4, 1.45, -0.44); cyl(g, 0.3, 0.03, '#3b3d40', -0.3, 0.83, 0); cyl(g, 0.02, 0.34, '#1d1f22', 0.66, 1.0, -0.3);
+  } },
+  chairstand: { name: '휠체어 정비 받침대', build(g) {
+    box(g, 1.3, 0.3, 1.35, '#3c5f7c'); smallChair(g, 0, 0.3, -0.08);
+  } },
+  pumpmat: { name: '바람 넣는 자리', build(g) {
+    box(g, 1.5, 0.014, 0.95, '#3c5f7c'); cyl(g, 0.3, 0.03, '#3b3d40', -0.22, 0.02, 0.08); cyl(g, 0.02, 0.62, '#1d1f22', 0.42, 0.01, 0); box(g, 0.26, 0.03, 0.03, '#9a7448', 0.42, 0.64, 0); box(g, 0.26, 0.02, 0.06, '#1d1f22', 0.42, 0.01, 0);
+  } },
+  parkrow: { name: '휠체어 세워 두는 곳', build(g) {
+    for (const x of [-0.86, 0, 0.86]) smallChair(g, x, 0, -0.12);
+  } },
+  waitbench: { name: '기다리는 의자', build(g) {
+    for (let i = 0; i < 3; i++) { box(g, 0.5, 0.07, 0.45, '#7fa79c', (i - 1) * 0.53, 0.4, 0.02); box(g, 0.5, 0.34, 0.06, '#7fa79c', (i - 1) * 0.53, 0.52, -0.24); } for (const a of [-0.62, 0.62]) box(g, 0.04, 0.4, 0.42, '#b9bfc2', a, 0, 0);
+  } },
   keydesk: { name: '고객 접수대', build(g) {
     box(g, 1.4, 0.98, 0.54, '#dfe3e1'); box(g, 1.44, 0.04, 0.62, '#c9a878', 0, 0.98, 0); box(g, 0.4, 0.26, 0.03, '#22282b', 0.42, 1.12, -0.1); box(g, 0.6, 0.34, 0.02, '#f4f6f6', -0.29, 1.02, -0.27);
   } },
@@ -361,6 +388,7 @@ export const PROP_CATEGORIES = [
   ['급식실', ['servingline', 'stove', 'preptable', 'trayrack', 'dishwasher', 'handwash']],
   ['스팀 세차장', ['washcar', 'steamer', 'gearrack', 'matrack', 'washbench', 'keydesk']],
   ['편의점', ['gondola', 'cooler', 'chiller', 'convcounter', 'eatbar', 'bins', 'handcart', 'mopset']],
+  ['휠체어 정비실', ['gearhook', 'toolwall', 'washbay', 'chairstand', 'pumpmat', 'parkrow', 'waitbench']],
   ['의류 매장', ['hangwall', 'foldtable', 'tagtable', 'shopcounter', 'fitmirror', 'shopshelf']],
   ['제빵실', ['deckoven', 'floormixer', 'scaletable', 'pantable', 'packtable', 'cafeoven']],
 ];

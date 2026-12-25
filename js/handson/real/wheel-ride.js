@@ -1,0 +1,32 @@
+// 환자 모셔다드리기 (사실적인 화면): 인사하고 여쭤보기 → 브레이크 잠그고 발판 접기 → 천천히 앉혀 드리기 → 발판 내리기 → 브레이크 풀고 천천히 밀기.
+import { sfx, sleep, anim, clamp, lerp } from '../stage.js';
+import { STEPS } from '../kits/wheel-ride.js';
+import { ask, say, score } from '../kits/common.js';
+import { A, HALF, P, WC, brake, draw, follow, glove, granny, myHand, pull, warn } from './lib/ward.js';
+
+const CH = [-0.98, 0, 0.78]; const GO = 1.62; const SIT = 0.105; const WHO = '할머니';
+/** A point of the wheelchair, which faces +X here. */
+const at = (x, y, z) => [CH[0] + z, CH[1] + y, CH[2] - x];
+export const setup = { icon: '👵', sheet: '모셔다드리는 순서', steps: STEPS, view: { eye: [-0.55, 1.55, 2.75], look: [-0.42, 0.78, 0.25], fov: 48, table: 0.5, wall: 0.4, clear: true, room: [-2.2, 0.5, 1.8, 3.2], center: [-0.3, 0.6, 0.5], ext: 1.9 } };
+
+export async function run(task, st) {
+  const V = st.view; const cart = V.group(); cart.position.set(...CH); cart.rotation.y = HALF; V.mesh(draw(g => P.wheelchair(g, { fine: true, skip: ['feet', 'brakes'] })), { parent: cart }); const feet = [-1, 1].map((s) => { const f = V.group(cart); f.position.set(s * WC.foot[0], WC.foot[1], WC.foot[2]); return [false, true].map(up => { const m = V.mesh(draw(g => P.footrest(g, s, { up, fine: true })), { parent: f }); m.visible = !up; return m; }); }); const flip = up => feet.forEach(([a, b]) => { a.visible = !up; b.visible = up; });
+  const levers = [-1, 1].map(s => [false, true].map((v) => { const m = V.mesh(draw(g => P.brakeLever(g, s, v)), { parent: cart, at: [s * 0.25, WC.brake[1], WC.brake[2]] }); m.visible = !v; return m; })); const stop = v => levers.forEach(([a, b]) => { a.visible = !v; b.visible = v; });
+  const old = V.group(); const sits = V.mesh(granny(true), { parent: old }); const stands = V.mesh(granny(false), { parent: old }); stands.visible = false; const BENCHP = [0.0, 0.03, 0.0]; old.position.set(...BENCHP); V.onTick((dt, t) => { sits.scale.y = 1 + Math.sin(t * 1.6) * 0.0025; });
+  // ---------------------------------------------------------------- 1) 인사
+  st.step(0); st.hint('할머니께 어떻게 말씀드릴까요?'); await ask(st, task.choice, { who: WHO }); say(st, '아이고, 고마워요. 천천히 부탁해요.', WHO); await sleep(1500); say(st, '');
+  // ---------------------------------------------------------------- 2) 브레이크, 발판
+  st.step(1); const tapAt = async (p, obj, hint, r = 60) => { const h = st.part({ at: p, box: [-0.06, -0.05, -0.06, 0.06, 0.09, 0.06], obj, min: 130 }); st.allow(obj); st.hint(hint); st.zone(obj, h.x, h.y, r, r); st.guide('tap', h); await st.tap(h.el); st.stopGuide(); st.zone(obj); h.remove(); }; await tapAt(at(-0.25, WC.brake[1] + 0.04, WC.brake[2]), 'brake', '앉으실 때 휠체어가 밀리면 위험해요. <em>브레이크</em>를 잠가요'); stop(true); sfx.snap(); await sleep(250); await tapAt(at(-0.13, 0.12, 0.42), 'foot', '발에 걸리지 않게 <em>발판</em>을 위로 접어요'); flip(true); sfx.snap(); await sleep(250);
+  // ---------------------------------------------------------------- 3) 앉기
+  st.step(2); const SEAT = [CH[0] - 0.1, SIT, CH[2]]; const mid = [-0.42, 0, 0.72]; const hand = glove(st, -1); const pose = (k) => { const up = k > 0.12 && k < 0.88; sits.visible = !up; stands.visible = up; if (k <= 0.12) { old.position.set(...BENCHP); old.rotation.y = 0; } else if (k >= 0.88) { old.position.set(...SEAT); old.rotation.y = HALF; } else { const t = (k - 0.12) / 0.76; old.position.set(lerp(BENCHP[0], mid[0], t), Math.abs(Math.sin(t * 9)) * 0.01, lerp(0.24, mid[2], t)); old.rotation.y = lerp(0, HALF, clamp(t * 1.6 - 0.4, 0, 1)); } };
+  await pull(st, { way: (k) => [lerp(0.12, SEAT[0] + 0.2, k), 0.98 + Math.sin(k * Math.PI) * 0.12, lerp(0.42, CH[2] + 0.3, k)], from: [0.12, 0.98, 0.42], to: [SEAT[0] + 0.2, 0.98, CH[2] + 0.3], obj: 'help', min: 190, hand, zone: [110, 80], sound: 'ok', enough: 0.95, hint: '할머니 팔을 받쳐 드리며 <em>천천히</em> 휠체어로 모셔요 <small>"하나, 둘, 셋!" 하고 같이 움직여요</small>', step: pose }); hand.off(); pose(1); say(st, '편하게 앉았어요.', WHO); await sleep(900); say(st, '');
+  // ---------------------------------------------------------------- 4) 발판
+  st.step(3); await tapAt(at(-0.13, 0.3, 0.42), 'foot', '<em>발판</em>을 내리고 발을 올려 드려요 <small>발이 바닥에 끌리면 다쳐요</small>'); flip(false); sfx.snap(); st.floatText(st.xy(at(0, 0.3, 0.4)).x, st.xy(at(0, 0.3, 0.4)).y, '발이 편해요'); await sleep(500);
+  // ---------------------------------------------------------------- 5) 밀기
+  st.step(4); await tapAt(at(-0.25, WC.brake[1] + 0.04, WC.brake[2]), 'brake', '출발하기 전에 <em>브레이크</em>를 풀어요'); stop(false); sfx.snap(); await st.aim({ eye: [CH[0] - 1.28, 1.72, CH[2] + 0.1], look: [CH[0] + 1.1, 0.78, CH[2] + 0.1], fov: 60, table: 0.5, wall: 0.4 }, 900); const fists = [-1, 1].map(s => V.mesh(draw(g => myHand(g, s, A.glove, A.sleeve, 1.04, 0.9)), { parent: cart, at: [s * WC.grip[0], WC.grip[1] + 0.035, WC.grip[2] - 0.06], rot: [0, 0, 0] })); void fists;
+  const ride = (x) => { cart.position.x = CH[0] + x; old.position.x = SEAT[0] + x; }; const a = st.xy(at(0, 0.95, -0.4)); const b = { x: a.x, y: Math.max(120, a.y - 330) }; const grip = st.part({ at: at(0, 0.95, -0.42), box: [-0.1, -0.12, -0.32, 0.1, 0.14, 0.32], obj: 'push', min: 260 }); st.allow('push'); const tip = '손잡이를 잡고 <em>천천히</em> 밀어요 <small>위쪽으로 살살 끌어요. 빠르면 무서워하세요</small>'; st.hint(tip); st.guide('drag', a, b); let x = 0; let want = 0; let snd = null; let done = null; let scared = 0; let turn = 0;
+  const fin = new Promise((res) => { done = res; }); let g = null; const off = follow(st, grip.el, { down(p) { g = { p, x: want }; st.stopGuide(); snd ??= sfx.pump(); }, move(p) { if (!g) return; const now = performance.now(); const to = clamp(g.x + (g.p.y - p.y) / 330 * GO, want, GO); if (to - x > 0.42 && now - scared > 1800) { scared = now; warn(st, '너무 빨라요! <b>천천히</b> 밀어요', 1700); say(st, '어머, 무서워요!', WHO); setTimeout(() => say(st, ''), 1500); } want = Math.min(to, x + 0.45); }, up() { g = null; want = x; snd?.stop(); snd = null; if (done) st.guide('drag', a, b); } });
+  const tick = V.onTick((dt) => { if (!done) return; const d = Math.min(want - x, dt * 0.62); if (d > 0) { x += d; turn += d; ride(x); } if (x >= GO - 0.02) { const f = done; done = null; f(); } }); await fin; off(); tick(); snd?.stop(); grip.remove(); void turn;
+  sfx.great(); say(st, '정말 편하고 깨끗하네요. 고마워요!', WHO); st.sparkle(800, 380, 12); await sleep(2100); say(st, '');
+  await st.result({ head: '안전하게 모셨어요! 👵', rows: [['앉으실 때', '브레이크 잠그고 발판 접기'], ['출발할 때', '발 올리고 브레이크 풀기'], ['느낀 점', '내가 고친 휠체어, 뿌듯해요'], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) }; void anim; void brake;
+}

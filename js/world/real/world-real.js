@@ -19,6 +19,7 @@ import { drawBakeryAtlas } from './bakery-atlas.js';
 import { drawShopAtlas } from './shop-atlas.js';
 import { buildStreet } from './street-outside.js';
 import { drawStoreAtlas } from './store-atlas.js';
+import { drawWardAtlas } from './ward-atlas.js';
 import { CarSkin } from './car-skin.js';
 import { createSteam } from './steam.js';
 import { loadLight } from './light-store.js';
@@ -36,7 +37,7 @@ const PREF = 'jobx.view';
 const prefs = () => { try { return { quality: 'auto', sway: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(PREF) || '{}') }; } catch { return { quality: 'auto', sway: true }; } };
 
 /** What only the browser needs for each room: its printed sheet and the view outside. */
-const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet }, store: { print: drawStoreAtlas, outside: (W, D) => buildStreet(W, D, true) } };
+const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet }, store: { print: drawStoreAtlas, outside: (W, D) => buildStreet(W, D, true) }, ward: { print: drawWardAtlas, outside: buildYard } };
 
 export function canRunReal() {
   try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; }

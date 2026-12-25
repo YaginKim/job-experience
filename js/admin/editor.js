@@ -174,7 +174,7 @@ function tabPlace(j) {
       ${field('벽 색', input('place.wall', p.wall, { type: 'color' }))}
       ${field('바닥 무늬', styleSelect('place.floorStyle', FLOOR_STYLES, p.floorStyle))}
       ${field('벽 모양', styleSelect('place.wallStyle', WALL_STYLES, p.wallStyle))}
-      ${field('화면 방식', styleSelect('place.look', { '': '기본', real: '사실적 (보호작업장)', cafe: '사실적 (카페)', meal: '사실적 (급식실)', lib: '사실적 (도서관)', wash: '사실적 (스팀 세차장)', bakery: '사실적 (제빵실)', shop: '사실적 (의류 매장)', store: '사실적 (편의점)' }, p.look))}
+      ${field('화면 방식', styleSelect('place.look', { '': '기본', real: '사실적 (보호작업장)', cafe: '사실적 (카페)', meal: '사실적 (급식실)', lib: '사실적 (도서관)', wash: '사실적 (스팀 세차장)', bakery: '사실적 (제빵실)', shop: '사실적 (의류 매장)', store: '사실적 (편의점)', ward: '사실적 (휠체어 정비실)' }, p.look))}
     </div>${p.look ? '<p class="hint">사실적인 화면은 늦은 오후의 보호작업장 건물, 교내 카페, 이른 아침의 급식실, 점심시간의 이음 도서관, 지하 스팀 세차장, 카페 뒤 제빵실 가운데 하나로 보여요. 소품을 옮기면 처음 열 때 빛을 다시 계산해서, 잠깐 거칠게 보였다가 또렷해져요. 바닥 무늬와 벽 모양은 기본 화면에서만 쓰여요.</p>' : ''}<p class="hint">무늬는 고른 색을 바탕으로 그려져요. 위쪽 [▶ 미리 플레이]로 바로 확인할 수 있어요.</p></div>
     <div class="panel"><h3>평면도</h3>
       <p class="hint">오른쪽에서 소품을 고른 뒤 평면도를 클릭하면 놓여요. 놓인 소품은 끌어서 옮기고, 클릭해서 이름·방향을 바꿔요. 소품의 굵은 선이 앞면이에요. 노란 소품은 업무가 있는 곳, 파란 원은 시작 위치예요.</p>
