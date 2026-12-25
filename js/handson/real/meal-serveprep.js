@@ -12,7 +12,7 @@ const D = SERVE.T; const CART = [0, 0, 1.06]; const CH = 0.6; const PH = 0.15; c
 const PLACES = [[-0.68, -0.2], [-0.68, 0.22], [-0.12, -0.2], [-0.12, 0.22]].map(([x, z]) => [x, CH + PH + 0.002, CART[2] + z]); const SPRAY = { at: [0.83, CH, 0.9], rx: 0, ry: 0.5, rz: 0 }; const RAG = [0.8, CH, 1.24]; const bench = i => ({ at: [0.28 + i * 0.12, CH + 0.03, 0.86], rx: 1.05, ry: 0, rz: 0 });
 const TOOLS = [{ k: 'paddle', geo: ricePaddle, for: ['rice'] }, { k: 'ladle', geo: ladle, for: ['soup'] }, { k: 'tongs', geo: tongs, for: ['kimchi', 'meat'] }, { k: 'tongs2', geo: tongs, for: ['kimchi', 'meat'] }];
 const WHY = { paddle: '<b>주걱</b>은 밥을 푸는 도구예요', ladle: '<b>국자</b>는 국을 뜨는 도구예요', tongs: '<b>집게</b>는 반찬을 집는 도구예요', tongs2: '<b>집게</b>는 반찬을 집는 도구예요' };
-export const setup = { icon: '🍱', sheet: '배식대 준비 순서', steps: STEPS, view: { eye: [0, 1.98, 2.2], look: [0, 0.74, 0.42], fov: 50, table: CH, wall: 0.1, clear: true, room: [-1.5, 0.5, 1.5, 2.5], center: [0, 0.8, 0.5], ext: 1.5 } };
+export const setup = { icon: '🍱', sheet: '배식대 준비 순서', steps: STEPS, view: { eye: [0, 1.98, 2.2], look: [0, 0.68, 0.46], fov: 51, table: CH, wall: 0.1, clear: true, room: [-1.5, 0.5, 1.5, 2.5], center: [0, 0.8, 0.5], ext: 1.5 } };
 
 export async function run(task, st) {
   const V = st.view; st.put(g => trolley(g, 1.96, 0.94, CH), CART); WELLS.forEach(w => card(st, w.l, 0.2, 0.066, [w.at[0], D + 0.036, SERVE.wz - SERVE.gd / 2 - 0.04])); const cut = st.put(g => heatSwitch(g, false)); const lit = st.put(g => heatSwitch(g, true)); lit.visible = false;

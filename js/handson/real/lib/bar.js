@@ -10,8 +10,8 @@ import { surf } from '../../../world/real/geo.js';
 import { beansIn, grounds, tamped, brush, knob, dialKnob, crumb } from '../../../world/real/cafe-tools.js';
 
 const T = BAR.T; const GX = BAR.groups[0]; const HEAD = [GX, T + BAR.gy, BAR.gz]; const OUT = -0.95; // turned to the left = loose
-const FORK = [BAR.grinder, T + 0.1505, 0.08]; const MAT = [0.2, T, 0.2]; const ON_MAT = [0.2, T + 0.073, 0.195]; const TAMPER = [0.095, T, 0.275]; const KNOCK = [0.62, T, 0.2]; const BRUSH = [0.5, T, 0.318]; const DIRT = [0.385, T, 0.225];
-export const BAR_VIEW = { eye: [-0.2, 1.74, 1.38], look: [-0.2, 1.23, 0], fov: 39.5, table: T, wall: 0.2, clear: true, room: [-0.8, 0.4, 0.9, 1.4], center: [0.05, 1.1, 0.05], ext: 0.85 };
+const FORK = [BAR.grinder, T + 0.1505, 0.08]; const MAT = [0.2, T, 0.2]; const ON_MAT = [0.2, T + 0.073, 0.195]; const TAMPER = [0.095, T, 0.275]; const KNOCK = [0.62, T, 0.2]; const BRUSH = [0.46, T, 0.27]; const DIRT = [0.385, T, 0.225];
+export const BAR_VIEW = { eye: [-0.17, 1.76, 1.42], look: [-0.17, 1.21, 0], fov: 41, table: T, wall: 0.2, clear: true, room: [-0.8, 0.4, 0.9, 1.4], center: [0.05, 1.1, 0.05], ext: 0.85 };
 const SHOT_VIEW = { ...BAR_VIEW, eye: [-0.4, 1.55, 1.05], look: [-0.4, 1.25, 0.1], fov: 34 };
 export const HOP_AT = [BAR.grinder, T + BAR.hopper, -0.03];
 

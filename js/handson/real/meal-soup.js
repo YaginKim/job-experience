@@ -10,7 +10,7 @@ import { follow, puff } from './lib/cafe.js';
 import { FONT, HALF, arm, board, suds, draw } from './lib/meal.js';
 
 const TURNS = 3; const L = KETTLE.level; const HANDS = [0, 1.0, 0.66]; const MITTS = [0.6, 1.005, 0.06]; const STAND = { at: [-0.68, 0.17, 0.44], rx: -0.12, ry: 0, rz: 0.05 }; const K = KETTLE.knob; const LEAN = 0.52; const END = [0.36, L + 0.56, 0.4];
-export const setup = { icon: '🍲', sheet: '국 끓이기 순서', steps: STEPS, view: { eye: [0.02, 1.86, 1.42], look: [0.02, 0.86, 0.16], fov: 50, table: 0.97, wall: 0.3, clear: true, room: [-0.8, 0.45, 0.8, 2.0], center: [0, 0.9, 0.1], ext: 1.15 } };
+export const setup = { icon: '🍲', sheet: '국 끓이기 순서', steps: STEPS, view: { eye: [0.02, 1.86, 1.42], look: [0.02, 0.83, 0.18], fov: 51, table: 0.97, wall: 0.3, clear: true, room: [-0.8, 0.45, 0.8, 2.0], center: [0, 0.9, 0.1], ext: 1.15 } };
 
 export async function run(task, st) {
   const V = st.view;
