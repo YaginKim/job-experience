@@ -9,7 +9,7 @@ import { draw, paper, FONT } from './stage3.js';
 
 const ITEMS = [{ key: 'milk', name: '우유', base: 6 }, { key: 'soy', name: '두유', base: 2 }, { key: 'cream', name: '생크림', base: 1 }, { key: 'syrup', name: '바닐라 시럽', base: 2 }]; const [LOW, MID, TOP] = FRIDGE.shelves;
 const STOCK = [['milk', -0.27, TOP], ['milk', -0.17, TOP], ['milk', -0.07, TOP], ['soy', 0.12, TOP], ['soy', 0.22, TOP], ['cream', -0.22, MID], ['cream', -0.11, MID], ['syrup', 0.16, MID], ['milk', -0.12, LOW]];
-export const setup = { icon: '📋', sheet: '재고 확인 순서', steps: STEPS, view: { eye: [0.07, 1.42, 1.95], look: [0.07, 1.02, 0], fov: 44, table: 0, wall: 0.3, clear: true, room: [-0.8, 0.4, 1.1, 2.1], center: [0.1, 1.0, 0.4], ext: 1.3 } };
+export const setup = { icon: '📋', sheet: '재고 확인 순서', steps: STEPS, view: { eye: [0.13, 1.42, 1.95], look: [0.13, 1.02, 0], fov: 44.5, table: 0, wall: 0.3, clear: true, room: [-0.8, 0.4, 1.1, 2.1], center: [0.1, 1.0, 0.4], ext: 1.3 } };
 
 const syrup = (g) => { const a = surf('#a8651f', 0.12); g.lathe([[0, 0], [0.032, 0], [0.036, 0.004], [0.036, 0.15], [0.03, 0.175], [0.014, 0.195], [0.0135, 0.215]], 0, 0, 0, a, { seg: 34 }); g.cyl(0.0165, 0.02, 0, 0.212, 0, K.dark, { seg: 26 }); g.cyl(0.005, 0.03, 0, 0.232, 0, K.dark, { seg: 14 }); g.tube([[0, 0.262, 0], [-0.012, 0.268, 0.006], [-0.034, 0.262, 0.018]], 0.0048, K.dark, { seg: 10 }); };
 const W = 1000; const H = 1240; const rowY = i => 430 + i * 178; const GO = [270, 1100, 460, 110];
@@ -23,7 +23,7 @@ export async function run(task, st) {
   const hinge = [-0.4, 0, FRIDGE.hinge]; const door = st.part({ at: hinge, obj: 'fridge', pad: 0 }); door.add(fridgeDoor, { at: [0.4, 0, 0] }); const badge = V.sheet(360, 140, (x, w, h) => { x.fillStyle = '#12201c'; x.fillRect(0, 0, w, h); x.fillStyle = '#9fe8c0'; x.textAlign = 'center'; x.font = FONT(84, 800); x.fillText('3 ℃', w / 2, 100); }); V.mesh(paper(0.12, 0.047), { parent: door.node, paper: badge, at: [0.4, 1.62, 0.0462] });
 
   // ---------------------------------------------------------------- the clipboard in the hand
-  const Z = 1.22; const mid = st.lens.fold(1318, 432, { wall: Z, floor: -9 }); const lo = st.lens.fold(1318, 832, { wall: Z, floor: -9 }); const ph = Math.abs(mid[1] - lo[1]) * 1.66; const pw = ph * W / H; const tilt = -0.2; let rowsOn = {};
+  const Z = 1.22; const mid = st.lens.fold(1256, 432, { wall: Z, floor: -9 }); const lo = st.lens.fold(1256, 832, { wall: Z, floor: -9 }); const ph = Math.abs(mid[1] - lo[1]) * 1.66; const pw = ph * W / H; const tilt = -0.2; let rowsOn = {};
   const form = V.sheet(W, H, (x) => {
     x.fillStyle = '#fffdf6'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.fillStyle = '#33261d'; x.font = FONT(86, 900); x.fillText('재고표', W / 2, 190); x.fillStyle = '#8a6748'; x.font = FONT(48, 800); x.textAlign = 'left'; x.fillText('품목', 56, 310); x.textAlign = 'center'; x.fillText('기준', 400, 310); x.fillText('지금 개수', 628, 310); x.fillText('주문', 890, 310); x.fillStyle = '#c9b497'; x.fillRect(44, 334, W - 88, 5);
     ITEMS.forEach((it, i) => { const y = rowY(i); if (rowsOn[it.key]) { x.fillStyle = rowsOn[it.key]; x.fillRect(44, y - 84, W - 88, 168); } x.fillStyle = '#e4d8c4'; x.fillRect(44, y + 86, W - 88, 3); x.textAlign = 'left'; x.fillStyle = '#2e2119'; if (it.name.length > 4) { x.font = FONT(54, 900); x.fillText('바닐라', 56, y - 8); x.fillText('시럽', 56, y + 54); } else { x.font = FONT(62, 900); x.fillText(it.name, 56, y + 22); } x.textAlign = 'center'; x.fillStyle = '#6d5a4b'; x.font = FONT(62, 800); x.fillText(it.base, 400, y + 22);
