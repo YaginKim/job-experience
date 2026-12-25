@@ -248,11 +248,11 @@ void main() {
   vec3 tc = mix(vec3(0.10, 0.11, 0.05), haze, 0.13) * (0.6 + 0.8 * texture2D(uNoise, vec2(az * 7.0, el * 9.0)).g); c = mix(c, tc, smoothstep(tr + aa, tr - aa, el));
   gl_FragColor = vec4(c * uDay * 0.6, 1.0);
 }`;
-export const OUT_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
+export const OUT_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo; uniform vec3 uOutA; // uOutA: how much of the daylight is left outside
 ${COMMON}
 void main() { vec3 n = normalize(vN); bool leaf = abs(vMat.x - 2.0) < 0.5; if (leaf) { float h = texture2D(uNoise, vP.zy * 0.83 + vP.x * 0.31).r * 0.55 + texture2D(uNoise, vP.xy * 1.9 + vP.z * 0.7).g * 0.45; float e = abs(dot(n, normalize(uEye - vP))); if (h > 0.36 + 0.36 * e) discard; } float nl = max(dot(n, uSunDir), 0.0); if (leaf) nl = nl * 0.28 + 0.14 + 0.35 * pow(max(dot(normalize(vP - uEye), uSunDir), 0.0), 3.0) + 0.06; vec4 a = texture2D(uNoise, vP.xz * 0.11), b = texture2D(uNoise, vP.xz * 0.9 + vP.y); vec3 alb = vCol; if (n.y > 0.9 && vMat.x < 0.5) { alb *= 0.75 + 0.3 * a.b + 0.25 * b.g; }
   else alb *= 0.9 + 0.2 * b.g; if (abs(vMat.x - 2.0) < 0.5) alb *= 0.55 + 0.9 * texture2D(uNoise, vP.zy * 1.7 + vP.x).g;
-  vec3 c = alb * (uSunE / max(uDay, 1e-3) / PI * nl * 0.92 + vec3(0.62, 0.72, 0.92) * (0.6 + 0.4 * n.y)); vec3 v = normalize(uEye - vP); c += ggx(n, v, uSunDir, 0.5, vec3(0.04)) * uSunE / max(uDay, 1e-3) * 0.6; float d = length(uEye - vP); c = mix(c, skyCol(normalize(vec3(-v.x, 0.03, -v.z))), 1.0 - exp(-d * 0.0042)); gl_FragColor = vec4(c * uDay * 0.6, 1.0); }`;
+  vec3 c = alb * (uSunE / max(uDay, 1e-3) / PI * nl * 0.92 + vec3(0.62, 0.72, 0.92) * uOutA * (0.6 + 0.4 * n.y)); if (abs(vMat.x - 8.0) < 0.5) c += vCol * vMat.z * 9.0; vec3 v = normalize(uEye - vP); c += ggx(n, v, uSunDir, 0.5, vec3(0.04)) * uSunE / max(uDay, 1e-3) * 0.6; float d = length(uEye - vP); c = mix(c, skyCol(normalize(vec3(-v.x, 0.03, -v.z))), 1.0 - exp(-d * 0.0042)); gl_FragColor = vec4(c * uDay * 0.6, 1.0); }`;
 export const SKIRT_FRAG = /* glsl */`varying vec3 vP, vN, vCol, vMat; varying vec2 vUv; varying float vAo;
 ${COMMON}
 void main() { vec3 p = vec3(clamp(vP.x, -uRoom.x * 0.5, uRoom.x * 0.5), 0.3, clamp(vP.z, -uRoom.z * 0.5, uRoom.z * 0.5)); gl_FragColor = vec4(vec3(0.62, 0.58, 0.48) * probeE(p, normalize(-p * vec3(1.0, 0.0, 1.0))), 1.0); }`;

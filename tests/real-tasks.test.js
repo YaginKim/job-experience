@@ -16,6 +16,8 @@ import * as WP from '../js/world/real/wash-props.js';
 import * as WC from '../js/world/real/wash-car.js';
 import * as BP from '../js/world/real/bakery-props.js';
 import * as SP from '../js/world/real/shop-props.js';
+import * as KP from '../js/world/real/store-props.js';
+import { GOODS } from '../js/world/real/store-layout.js';
 import { josa } from '../js/handson/kits/common.js';
 import { isReal } from '../js/world/real/rooms.js';
 import { Geo } from '../js/world/real/geo.js';
@@ -29,7 +31,7 @@ test('작업장의 손 업무는 모두 사실적인 장면이 있다', () => {
 
 test('장면마다 순서표와 시점이 있고, 순서는 그림 화면과 같다', async () => {
   for (const f of readdirSync(new URL('../js/handson/real/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'stage3.js')) {
-    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash|bread|shop)-/.test(f) ? f : `fac-${f}`}`);
+    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash|bread|shop|conv)-/.test(f) ? f : `fac-${f}`}`);
     assert.equal(typeof m.run, 'function', f); assert.ok(m.setup.sheet && m.setup.icon, f); assert.deepEqual(m.setup.steps, flat.STEPS, f);
     const { eye, look, fov } = m.setup.view; assert.ok([...eye, ...look, fov].every(Number.isFinite), f); const c = taskLens(m.setup.view).project(look); assert.ok(Math.abs(c.x - VW / 2) < 1 && Math.abs(c.y - VH / 2) < 1, f);
   }
@@ -63,6 +65,7 @@ test('업무에 쓰는 모형에 잘못된 좌표나 법선이 없다', () => {
   for (const k of ['good', 'burnt', 'flat']) all.push([`muffin ${k}`, g => BP.muffin(g, 3, k)]); all.push(['bag', BP.pipingBag(0.5)], ['load', BP.load(BP.B.flour)], ['mound', BP.mound(BP.B.cocoa)], ['basket', BP.eggBasket(3)], ['jar', g => BP.jar(g, 'flour', BP.B.flour)]);
   for (const k of ['hanger', 'hangwall', 'foldtable', 'tagtable', 'shopcounter', 'fitmirror', 'shopshelf', 'door', 'hardTag', 'pin', 'opener', 'tagGun', 'tagGunFlat', 'stool', 'roundRack', 'saleStand', 'gate', 'dome', 'speaker', 'handbag', 'hat', 'lanyard', 'idCard', 'lintRoller', 'priceCard', 'careLabel', 'cardReader']) all.push([k, g => SP[k](g)]);
   for (const kind of ['tee', 'shirt', 'sweat', 'dress', 'pants', 'coat']) for (const lite of [true, 'mid', false]) all.push([`${kind} ${lite}`, g => SP.hung(g, { kind, lite, dye: lite ? 'breton' : 'navy', tag: true, mark: 2 })]); for (const top of [true, false]) all.push(['folded', g => SP.folded(g, 'coral', { top, art: 'g0', fine: top })]); all.push(['bag', g => SP.bag(g)], ['mannequin', g => SP.mannequin(g, { coat: 'brown' })], ['cubicles', g => SP.cubicles(g)], ['track', g => SP.track(g, 2, 3)], ['tub', g => SP.tub(g, 0.3, 0.2, 0.3, 'tags')], ['shoes', g => SP.shoes(g, 0, 0, 0)]);
+  for (const k of Object.keys(GOODS)) for (const fine of [true, false]) all.push([`good ${k} ${fine}`, g => KP.good(g, k, fine)]); for (const k of ['noodles', 'cooler', 'coolDoor', 'chiller', 'chest', 'convcounter', 'micro', 'gumRack', 'limeStool', 'eatbar', 'hotCorner', 'bins', 'binBag', 'cart', 'handcart', 'mopset', 'broom', 'dustpan', 'mop', 'bucket', 'shopBasket', 'pda', 'clipboard', 'vest', 'door', 'stockDoor', 'umbrellaStand']) all.push([k, g => KP[k](g)]); all.push(['open carton', g => KP.carton(g, 0.4, 0.2, 0.3, 9, true)], ['open bag', g => KP.binBag(g, KP.D.bagBlack, 1, false)]);
   for (const [name, fn] of all) {
     assert.equal(typeof fn, 'function', name); const g = new Geo(); fn(g); assert.ok(g.idx.length > 0, name); assert.ok(g.p.every(Number.isFinite), name); assert.ok(g.idx.every(i => i >= 0 && i < g.p.length / 3), name);
     for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < 0.01, name);

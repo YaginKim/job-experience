@@ -58,4 +58,12 @@ export const PROP_SIZES = {
   shopcounter: [1.8, 0.66],
   fitmirror: [0.9, 0.25],
   shopshelf: [1.8, 0.45],
+  gondola: [1.8, 0.9],
+  cooler: [2.4, 0.8],
+  chiller: [2.4, 0.85],
+  convcounter: [2, 0.7],
+  eatbar: [2, 0.48],
+  bins: [1.35, 0.42],
+  handcart: [1.05, 0.65],
+  mopset: [0.7, 0.4],
 };

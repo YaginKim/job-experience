@@ -6,8 +6,9 @@ import * as lib from './lib.js';
 import * as wash from './wash.js';
 import * as bakery from './bakery.js';
 import * as shop from './shop.js';
+import * as store from './store.js';
 
-const ROOMS = { real: workshop, cafe, meal, lib, wash, bakery, shop };
+const ROOMS = { real: workshop, cafe, meal, lib, wash, bakery, shop, store };
 export const isReal = look => Object.hasOwn(ROOMS, look || '');
 const of = place => ROOMS[place.look] || workshop;
 export const describe = (place, sizeOf) => of(place).describe(place, sizeOf);

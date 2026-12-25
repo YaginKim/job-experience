@@ -4278,6 +4278,456 @@
         "옷을 반듯하게 개거나 사이즈를 맞추는 일은 나에게 쉬웠나요, 어려웠나요? 왜 그랬나요?",
         "손님을 처음 만났을 때 밝게 인사하기 위해 나는 무엇을 연습하면 좋을까요?"
       ]
+    },
+    {
+      "id": "store",
+      "name": "편의점 알바",
+      "emoji": "🏪",
+      "color": "#8d9a26",
+      "summary": "환하게 불 켜진 저녁의 편의점! 새 물건을 확인해 채우고, 유통기한을 살피고, 손님을 맞이해요.",
+      "role": "편의점 직원",
+      "dayStart": "17:00",
+      "dayEnd": "20:00",
+      "realMinutes": 9,
+      "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
+      "place": {
+        "width": 11,
+        "depth": 9,
+        "floor": "#cbc3b4",
+        "wall": "#f3f4f0",
+        "floorStyle": "wood",
+        "wallStyle": "paint",
+        "look": "store",
+        "spawn": {
+          "x": 1.7,
+          "z": 3.1,
+          "rot": 30
+        },
+        "props": [
+          {
+            "id": "p_cool",
+            "type": "cooler",
+            "x": -0.35,
+            "z": -4.08,
+            "rot": 0,
+            "label": "음료·냉동 냉장고"
+          },
+          {
+            "id": "p_shelf",
+            "type": "gondola",
+            "x": -1.95,
+            "z": 1,
+            "rot": 90,
+            "label": "라면·과자 진열대"
+          },
+          {
+            "id": "p_fresh",
+            "type": "chiller",
+            "x": -5.05,
+            "z": -0.95,
+            "rot": 90,
+            "label": "도시락·우유 냉장 진열대"
+          },
+          {
+            "id": "p_till",
+            "type": "convcounter",
+            "x": 3.3,
+            "z": 1.15,
+            "rot": 90,
+            "label": "계산대"
+          },
+          {
+            "id": "p_bar",
+            "type": "eatbar",
+            "x": -3.35,
+            "z": 4.22,
+            "rot": 180,
+            "label": "먹고 가는 자리"
+          },
+          {
+            "id": "p_bins",
+            "type": "bins",
+            "x": -5.27,
+            "z": 1.75,
+            "rot": 90,
+            "label": "분리수거함"
+          },
+          {
+            "id": "p_cart",
+            "type": "handcart",
+            "x": 2.05,
+            "z": -2.4,
+            "rot": 0,
+            "label": "새로 온 물건"
+          },
+          {
+            "id": "p_mop",
+            "type": "mopset",
+            "x": 4.95,
+            "z": -4.28,
+            "rot": 0,
+            "label": "청소 도구"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 1.7,
+            "z": 4.45,
+            "rot": 180,
+            "label": "편의점 문"
+          }
+        ]
+      },
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "새 물건 옮기기",
+          "desc": "무거운 상자를 아래에 싣고 손수레를 밀어요.",
+          "prop": "p_cart",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-move"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "매입 전표와 맞춰 보기",
+          "desc": "상자 속 물건의 수를 세어 전표와 견주어요.",
+          "prop": "p_cart",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-check"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "빈자리 채우기",
+          "desc": "라면은 라면끼리, 과자는 과자끼리 채워요.",
+          "prop": "p_shelf",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정리 정돈",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-fill"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "냉장·냉동 나누어 넣기",
+          "desc": "차가운 곳을 잘 구분해서 넣어요.",
+          "prop": "p_cool",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-cold"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "유통기한 확인하기",
+          "desc": "날짜가 지난 상품을 빼고 날짜 순서로 놓아요.",
+          "prop": "p_fresh",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-date"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "먹고 가는 자리 닦기",
+          "desc": "남은 쓰레기를 치우고 손걸레로 닦아요.",
+          "prop": "p_bar",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정리 정돈",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-table"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "바닥 쓸고 닦기",
+          "desc": "빗자루로 쓸고 대걸레로 닦아요.",
+          "prop": "p_mop",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "체력",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-floor"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "쓰레기통 비우기",
+          "desc": "봉투를 묶어 꺼내고 재활용을 나눠요.",
+          "prop": "p_bins",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정리 정돈",
+          "appearAt": "18:20",
+          "deadline": "19:30",
+          "announce": "d_trash",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-trash"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "손님 계산하기",
+          "desc": "바코드를 찍고 삼각김밥을 데워 드려요.",
+          "prop": "p_till",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "친절함",
+          "appearAt": "19:00",
+          "deadline": "",
+          "announce": "d_pay",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "손님이 \"이거 계산해 주세요.\" 하고 물건을 올려놓았어요.",
+            "options": [
+              {
+                "text": "\"어서 오세요! 봉투 필요하세요?\" 하고 웃으며 묻는다",
+                "correct": true,
+                "feedback": "맞아요! 인사하고, 봉투가 필요한지 먼저 여쭤보면 좋아요."
+              },
+              {
+                "text": "아무 말 없이 바코드만 찍는다",
+                "correct": false,
+                "feedback": "짧은 인사 한마디가 손님을 기분 좋게 해요."
+              },
+              {
+                "text": "\"잠깐만요, 저 지금 바빠요.\" 하고 말한다",
+                "correct": false,
+                "feedback": "손님이 계산대에 오시면 하던 일을 멈추고 먼저 도와 드려요."
+              },
+              {
+                "text": "봉투에 마음대로 담고 봉툿값을 받는다",
+                "correct": false,
+                "feedback": "봉투는 돈을 내고 사는 거예요. 필요한지 꼭 여쭤봐요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "conv-pay"
+          }
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d_i1",
+          "speaker": "매니저님",
+          "text": "안녕하세요! 오늘 저녁에 함께 일할 편의점 직원이군요. 여기는 햇살마트 24예요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "매니저님",
+          "text": "새로 온 물건을 매장으로 옮기고, 빈자리를 채우고, 매장을 깨끗하게 정리하는 일을 해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "매니저님",
+          "text": "진열대 사이가 좁으니 천천히 다녀요. 작은 실수는 괜찮아요. 할 일은 오른쪽 위 메모에 있어요!",
+          "audio": ""
+        },
+        {
+          "id": "d_trash",
+          "speaker": "매니저님",
+          "text": "쓰레기통이 가득 찼어요. 봉투를 비우고 재활용도 나눠 줄래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_pay",
+          "speaker": "매니저님",
+          "text": "계산대에 손님이 오셨어요. 계산을 도와 드려요!",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "매니저님",
+          "text": "수고했어요! 물건이 꽉 차고 바닥도 반짝여서 가게가 환해졌어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "매니저님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
+      ],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "confused-crush"
+      ],
+      "competencies": [
+        "체력",
+        "꼼꼼함",
+        "정리 정돈",
+        "친절함"
+      ],
+      "info": {
+        "does": "새로 도착한 상품을 매입 전표와 견주어 확인하고, 진열대와 냉장고의 빈자리를 채워요. 유통기한을 살피고, 매장과 쓰레기통을 깨끗이 정리하고, 손님의 계산을 도와요.",
+        "path": "특별한 자격증 없이 시작할 수 있어요. 유통기한을 보려면 숫자를 읽고 날짜를 셀 수 있어야 해요. 하기 어려운 일이 있으면 매니저님과 상의해서 바꿀 수 있어요. 정리 정돈을 좋아하고 친절하면 잘 맞아요.",
+        "related": "마트 진열원, 물류센터 상품 분류원, 카페 직원, 학교 매점 직원"
+      },
+      "reflection": [
+        "좁은 진열대 사이를 다니며 물건을 세고 채우는 일은 나에게 잘 맞았나요?",
+        "일하다가 어려운 일이 생기면 누구에게, 어떻게 말하면 좋을까요?"
+      ]
     }
   ]
 }

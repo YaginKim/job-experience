@@ -18,6 +18,7 @@ import { buildRamp } from './wash-outside.js';
 import { drawBakeryAtlas } from './bakery-atlas.js';
 import { drawShopAtlas } from './shop-atlas.js';
 import { buildStreet } from './street-outside.js';
+import { drawStoreAtlas } from './store-atlas.js';
 import { CarSkin } from './car-skin.js';
 import { createSteam } from './steam.js';
 import { loadLight } from './light-store.js';
@@ -35,7 +36,7 @@ const PREF = 'jobx.view';
 const prefs = () => { try { return { quality: 'auto', sway: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(PREF) || '{}') }; } catch { return { quality: 'auto', sway: true }; } };
 
 /** What only the browser needs for each room: its printed sheet and the view outside. */
-const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet } };
+const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet }, store: { print: drawStoreAtlas, outside: (W, D) => buildStreet(W, D, true) } };
 
 export function canRunReal() {
   try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; }
@@ -70,7 +71,7 @@ export function createRealWorld(container, job) {
   const reprint = () => { if (!dead) { atlas.image = look.print(art); atlas.needsUpdate = true; envDirty = Math.max(envDirty, 1); } }; document.fonts?.ready?.then(reprint); look.art?.().then((a) => { art = a; reprint(); });
   const tiny3 = () => { const t = new THREE.Data3DTexture(new Uint16Array([half(0.25), 0, 0, 0]), 1, 1, 1); t.type = THREE.HalfFloatType; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
   const U = {
-    uSunDir: { value: new THREE.Vector3(...SUN_DIR) }, uSunE: { value: new THREE.Vector3() }, uMix: { value: new THREE.Vector3(1, 1, 0) }, uRoom: { value: new THREE.Vector3(W, H, D) }, uGlow: { value: new THREE.Vector3(...GLOW) }, uClean: { value: room.warm ? 1 : 0 }, uDay: { value: 1 }, uLamp: { value: 0 }, uSkyH: { value: new THREE.Vector3(...(room.light.sky?.h || [1.75, 1.42, 1.05])) }, uSkyZ: { value: new THREE.Vector3(...(room.light.sky?.z || [0.42, 0.68, 1.15])) }, uEnvOn: { value: 0 }, uTime: { value: 0 }, uEye: { value: new THREE.Vector3() },
+    uSunDir: { value: new THREE.Vector3(...SUN_DIR) }, uSunE: { value: new THREE.Vector3() }, uMix: { value: new THREE.Vector3(1, 1, 0) }, uRoom: { value: new THREE.Vector3(W, H, D) }, uGlow: { value: new THREE.Vector3(...GLOW) }, uClean: { value: room.warm ? 1 : 0 }, uDay: { value: 1 }, uLamp: { value: 0 }, uSkyH: { value: new THREE.Vector3(...(room.light.sky?.h || [1.75, 1.42, 1.05])) }, uOutA: { value: new THREE.Vector3(...(room.light.out || [1, 1, 1])) }, uSkyZ: { value: new THREE.Vector3(...(room.light.sky?.z || [0.42, 0.68, 1.15])) }, uEnvOn: { value: 0 }, uTime: { value: 0 }, uEye: { value: new THREE.Vector3() },
     uShadowM: { value: new THREE.Matrix4() }, uShadow: { value: null }, uShadowPx: { value: new THREE.Vector2() }, uShadowRange: { value: 1 }, uNoise: { value: noise }, uAtlas: { value: atlas }, uEnv: { value: null }, uEnvLod: { value: 7 }, uGlass: { value: null }, uGlassOn: { value: 0 }, uGlassPos: { value: new THREE.Vector3(...(room.mirror || [0, 0, 0])) }, uEnvPos: { value: new THREE.Vector3(...(room.env || [0.2, 1.7, 1.2])) },
     uPR: { value: tiny3() }, uPG: { value: tiny3() }, uPB: { value: tiny3() }, uLM: { value: null }, uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflOn: { value: 0 }, uReflLod: { value: 5 },
     uDyn: { value: new THREE.Vector4() }, uDynTopM: { value: new THREE.Matrix4() }, uDynSunM: { value: new THREE.Matrix4() }, uDynTop: { value: null }, uDynSun: { value: null },
