@@ -4,7 +4,7 @@ import { sfx, sleep, anim } from '../stage.js';
 import { josa, place, score } from '../kits/common.js';
 import { F, HALF, P, SAND, board, clear, deal, draw, fit, need, surf, words } from './lib/farm.js';
 
-const Y = P.KIT.h; const Z = 1.55; const CUPS = [[-0.24, Y, 0.13], [0.14, Y, 0.13]]; const CRATE = [0.62, Y, 0.06]; const PEB = surf('#a9a49b', 0.7, 0, 17);
+const Y = P.KIT.h; const Z = 1.55; const CUPS = [[-0.24, Y, 0.19], [0.14, Y, 0.19]]; const CRATE = [0.62, Y, 0.06]; const PEB = surf('#a9a49b', 0.7, 0, 17);
 const KINDS = { pink: SAND.pink, blue: SAND.blue, green: SAND.green, soil: ['흙', F.soil, '#5a3f26'], peb: ['자갈', PEB, '#8f8a84'] };
 const WANT = [['soil', 'pink', 'peb'], ['soil', 'blue', 'peb']]; const LIST = ['pink', 'soil', 'green', 'peb', 'blue', 'soil', 'peb'];
 export const setup = { icon: '🎁', sheet: '키트 만드는 순서', steps: STEPS, view: { eye: [0, 1.56, 1.2], look: [0, 0.79, 0.02], fov: 50, table: Y, wall: -0.12, clear: true, room: [-1.1, 0.4, 1.1, 2.0], center: [0, 0.85, 0], ext: 1.05 } };

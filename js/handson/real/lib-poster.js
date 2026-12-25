@@ -12,7 +12,7 @@ import { board, fit, draw, DARK } from './lib/lib.js';
 const BY = 1.55; const BZ = -0.0235; const PW = 0.32; const PH = 0.44; const SLOTS = [-0.46, 0, 0.46]; const BIN = [0.98, 0.62, 0.2]; const SHOW = [-0.47, 1.12, 0.45];
 const md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`; const day = n => new Date(Date.now() + n * 86400000);
 const PAPER = surf('#f6f3ea', 0.8);
-export const setup = { icon: '📌', sheet: '포스터 게시 순서', steps: STEPS, view: { eye: [0.14, 1.5, 1.72], look: [0.14, 1.38, 0], fov: 41, table: 0.3, wall: 0.0, clear: true, room: [-1.4, -0.2, 1.6, 2.2], center: [0, 1.2, 0.4], ext: 1.4 } };
+export const setup = { icon: '📌', sheet: '포스터 게시 순서', steps: STEPS, view: { eye: [0.08, 1.54, 1.76], look: [0.08, 1.44, 0], fov: 44, table: 0.3, wall: 0.0, clear: true, room: [-1.4, -0.2, 1.6, 2.2], center: [0, 1.2, 0.4], ext: 1.4 } };
 
 function poster(st, o, at, obj) {
   const p = st.part({ geo: g => g.box(PW, PH, 0.0015, 0, -PH / 2, 0, PAPER, { bev: 0 }), at, obj, min: 110, carry: { lift: 0.02 } });
