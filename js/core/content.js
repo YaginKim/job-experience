@@ -92,6 +92,15 @@ export const HANDSON_KITS = {
   'wheel-fix': '휠마스터 · 고치고 조립하기',
   'wheel-park': '휠마스터 · 접어서 세워 두기',
   'wheel-ride': '휠마스터 · 환자 모셔다드리기 (대화)',
+  'farm-ready': '농업 체험 · 위생 준비 (위생모·마스크·장갑)',
+  'farm-soak': '농업 체험 · 씨앗 불리기 (무게 재기)',
+  'farm-drum': '농업 체험 · 드럼에서 싹 틔우기',
+  'farm-rack': '농업 체험 · 선반에서 새싹 키우기',
+  'farm-wash': '농업 체험 · 새싹 씻기',
+  'farm-pack': '농업 체험 · 무게 재고 포장하기',
+  'farm-kit': '농업 체험 · 원예 키트 만들기',
+  'farm-plant': '농업 체험 · 상추 심기 수업 돕기 (대화)',
+  'farm-tidy': '농업 체험 · 수업 자리 정리하기',
   'care-ready': '간병보조원 · 일할 준비 (손 소독·마스크·앞치마)',
   'care-tray': '간병보조원 · 식판 찾아 나르기',
   'care-meal': '간병보조원 · 식사 준비해 드리기 (대화)',
@@ -136,7 +145,7 @@ export const HANDSON_KITS = {
 
 // Scenes that start with a conversation: the customer's words and the reply buttons
 // come from the task's 선택지 (choice), so the admin can still edit them.
-export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'bread-pack', 'shop-find', 'shop-pay', 'conv-pay', 'wheel-ride', 'care-meal', 'care-chair', 'rsp-say', 'rsp-help', 'rsp-tell', 'rsp-1350', 'rsp-friend', 'itv-wait', 'itv-talk', 'itv-solve', 'itv-end', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
+export const TALK_KITS = new Set(['cafe-order', 'cafe-allergy', 'cafe-complaint', 'fac-safety', 'fac-inspect', 'fac-conveyor', 'lib-loan', 'lib-search', 'lib-noise', 'meal-inspect', 'meal-allergy', 'meal-serve', 'wash-lost', 'wash-check', 'bread-pack', 'shop-find', 'shop-pay', 'conv-pay', 'wheel-ride', 'care-meal', 'care-chair', 'farm-plant', 'rsp-say', 'rsp-help', 'rsp-tell', 'rsp-1350', 'rsp-friend', 'itv-wait', 'itv-talk', 'itv-solve', 'itv-end', 'off-phone', 'off-visitor', 'off-privacy', 'off-sick']);
 /** 직접 해 보기 장면 중 업무의 '순서 단계'를 장면 속 목록(책, 서류)으로 쓰는 것 */
 export const SEQ_KITS = new Set(['lib-shelve', 'lib-cart', 'off-file']);
 

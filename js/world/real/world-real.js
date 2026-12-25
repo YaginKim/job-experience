@@ -23,6 +23,8 @@ import { drawWardAtlas } from './ward-atlas.js';
 import { drawCorpAtlas } from './corp-atlas.js';
 import { drawCareAtlas } from './care-atlas.js';
 import { buildCorpOutside } from './corp.js';
+import { drawFarmAtlas } from './farm-atlas.js';
+import { buildField } from './farm-outside.js';
 import { CarSkin } from './car-skin.js';
 import { createSteam } from './steam.js';
 import { loadLight } from './light-store.js';
@@ -40,7 +42,7 @@ const PREF = 'jobx.view';
 const prefs = () => { try { return { quality: 'auto', sway: !matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(PREF) || '{}') }; } catch { return { quality: 'auto', sway: true }; } };
 
 /** What only the browser needs for each room: its printed sheet and the view outside. */
-const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet }, store: { print: drawStoreAtlas, outside: (W, D) => buildStreet(W, D, true) }, ward: { print: drawWardAtlas, outside: buildYard }, corp: { print: drawCorpAtlas, outside: buildCorpOutside }, care: { print: drawCareAtlas, outside: buildCorpOutside } };
+const LOOKS = { real: { print: drawAtlas, outside: buildOutside }, cafe: { print: drawCafeAtlas, outside: buildCampus, art: loadArt }, meal: { print: drawMealAtlas, outside: buildYard }, lib: { print: drawLibAtlas, outside: buildYard, art: loadLibArt }, wash: { print: drawWashAtlas, outside: buildRamp }, bakery: { print: drawBakeryAtlas, outside: buildCampus }, shop: { print: drawShopAtlas, outside: buildStreet }, store: { print: drawStoreAtlas, outside: (W, D) => buildStreet(W, D, true) }, ward: { print: drawWardAtlas, outside: buildYard }, corp: { print: drawCorpAtlas, outside: buildCorpOutside }, care: { print: drawCareAtlas, outside: buildCorpOutside }, farm: { print: drawFarmAtlas, outside: buildField } };
 
 export function canRunReal() {
   try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g && !!g.getExtension('EXT_color_buffer_float'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; }
@@ -101,7 +103,7 @@ export function createRealWorld(container, job) {
   // Seen only by the mirror: below the floor there is nothing, so rays that miss the room get the light at the foot of the wall.
   const skirt = new THREE.Group(); skirt.visible = false; scene.add(skirt); const skirtM = new THREE.ShaderMaterial({ vertexShader: SH.VERT, fragmentShader: SH.SKIRT_FRAG, defines: defs, uniforms: U, side: THREE.DoubleSide });
   for (const [x0, z0, x1, z1] of [[-60, -60, -W / 2, 60], [W / 2, -60, 60, 60], [-W / 2, -60, W / 2, -D / 2], [-W / 2, D / 2, W / 2, 60]]) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const m = new THREE.Mesh(g, skirtM); m.frustumCulled = false; skirt.add(m); }
-  const gl = { p: [], n: [], i: [] }; for (const w of room.windows) { if (w.open) continue; const b = gl.p.length / 3; for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { gl.p.push(w.o[0] + w.e1[0] * a, w.o[1] + w.e2[1] * c, w.o[2] + w.e1[2] * a); gl.n.push(...w.n); } gl.i.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  const gl = { p: [], n: [], i: [] }; for (const w of room.windows) { if (w.open) continue; const b = gl.p.length / 3; for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { gl.p.push(w.o[0] + w.e1[0] * a + w.e2[0] * c, w.o[1] + w.e1[1] * a + w.e2[1] * c, w.o[2] + w.e1[2] * a + w.e2[2] * c); gl.n.push(...w.n); } gl.i.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   const pane = (s, gl) => { const b = gl.p.length / 3; const c = Math.cos(s.ry); const i = Math.sin(s.ry); const g = s.geo; for (let k = 0; k < g.p.length; k += 3) { gl.p.push(g.p[k] * c + g.p[k + 2] * i + s.x, g.p[k + 1], -g.p[k] * i + g.p[k + 2] * c + s.z); gl.n.push(g.n[k] * c + g.n[k + 2] * i, g.n[k + 1], -g.n[k] * i + g.n[k + 2] * c); } for (const k of g.idx) gl.i.push(k + b); };
   for (const s of room.panes || []) if (!s.tint) pane(s, gl);
   const toGlass = (gl, tint = 0) => { const gg = new THREE.BufferGeometry(); const n = gl.p.length / 3; gg.setAttribute('position', new THREE.Float32BufferAttribute(gl.p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(gl.n, 3)); const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c[i * 3] = tint; gg.setAttribute('aCol', new THREE.BufferAttribute(c, 3)); gg.setIndex(gl.i); return gg; };
@@ -115,11 +117,12 @@ export function createRealWorld(container, job) {
   // ---------------------------------------------------------------- sun shadow: the room does not move, so it is drawn once
   const sunCam = new THREE.OrthographicCamera(); let shadowRT = null;
   const cap = new THREE.Group(); cap.visible = false; scene.add(cap); // solid roof and eaves, seen by the sun only: the thin ribbed sheets leave gaps
-  for (const [w, h, d, x, y, z] of [[W + 1, 0.1, D + 1, 0, H + 0.1, 0], [0.3, 0.24, D + 1, -W / 2 - 0.2, H + 0.02, 0], [0.3, 0.24, D + 1, W / 2 + 0.2, H + 0.02, 0], [W + 1, 0.24, 0.3, 0, H + 0.02, -D / 2 - 0.2], [W + 1, 0.24, 0.3, 0, H + 0.02, D / 2 + 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(x, y, z); m.frustumCulled = false; cap.add(m); }
+  const TOP = room.top || H; // a glass roof rises above the eaves and lets the sun in
+  if (!room.top) for (const [w, h, d, x, y, z] of [[W + 1, 0.1, D + 1, 0, H + 0.1, 0], [0.3, 0.24, D + 1, -W / 2 - 0.2, H + 0.02, 0], [0.3, 0.24, D + 1, W / 2 + 0.2, H + 0.02, 0], [W + 1, 0.24, 0.3, 0, H + 0.02, -D / 2 - 0.2], [W + 1, 0.24, 0.3, 0, H + 0.02, D / 2 + 0.2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(x, y, z); m.frustumCulled = false; cap.add(m); }
   for (const [i, s] of room.shell.entries()) { const c = room.charts[s.chart]; if (c.n[1]) continue; for (const d of [0.03, 0.07]) { const m = new THREE.Mesh(shellMeshes[i].geometry); m.position.set(-c.n[0] * d, 0, -c.n[2] * d); m.frustumCulled = false; cap.add(m); } } // walls have thickness, so light cannot creep in where things touch them
   function drawShadow(size) {
     const d = new THREE.Vector3(...SUN_DIR); const c = new THREE.Vector3(0, H / 2, 0); sunCam.position.copy(c).addScaledVector(d, 30); sunCam.up.set(0, 1, 0); sunCam.lookAt(c); sunCam.updateMatrixWorld(); const inv = sunCam.matrixWorldInverse; const b = new THREE.Box3();
-    for (const x of [-W / 2 - 0.2, W / 2 + 0.1]) for (const y of [-0.05, H + 0.1]) for (const z of [-D / 2 - 0.2, D / 2 + 0.1]) b.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(inv));
+    for (const x of [-W / 2 - 0.2, W / 2 + 0.1]) for (const y of [-0.05, TOP + 0.1]) for (const z of [-D / 2 - 0.2, D / 2 + 0.1]) b.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(inv));
     sunCam.left = b.min.x; sunCam.right = b.max.x; sunCam.bottom = b.min.y; sunCam.top = b.max.y; sunCam.near = -b.max.z - 0.5; sunCam.far = -b.min.z + 0.5; sunCam.updateProjectionMatrix();
     const ew = b.max.x - b.min.x; const eh = b.max.y - b.min.y; const h = Math.min(size, Math.ceil(size * eh / ew / 16) * 16); shadowRT?.dispose(); shadowRT?.depthTexture?.dispose();
     shadowRT = new THREE.WebGLRenderTarget(size, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); shadowRT.depthTexture = new THREE.DepthTexture(size, h, THREE.UnsignedIntType);

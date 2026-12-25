@@ -21,6 +21,7 @@ import { GOODS } from '../js/world/real/store-layout.js';
 import * as HP from '../js/world/real/ward-props.js';
 import * as OP from '../js/world/real/corp-props.js';
 import * as NP from '../js/world/real/care-props.js';
+import * as FP from '../js/world/real/farm-props.js';
 import * as XP from '../js/world/real/box-parts.js';
 import { josa } from '../js/handson/kits/common.js';
 import { isReal } from '../js/world/real/rooms.js';
@@ -35,7 +36,7 @@ test('작업장의 손 업무는 모두 사실적인 장면이 있다', () => {
 
 test('장면마다 순서표와 시점이 있고, 순서는 그림 화면과 같다', async () => {
   for (const f of readdirSync(new URL('../js/handson/real/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'stage3.js')) {
-    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash|bread|shop|conv|wheel|rsp|itv|care)-/.test(f) ? f : `fac-${f}`}`);
+    const m = await import(`../js/handson/real/${f}`); const flat = await import(`../js/handson/kits/${/^(cafe|espresso|meal|lib|wash|bread|shop|conv|wheel|rsp|itv|care|farm)-/.test(f) ? f : `fac-${f}`}`);
     assert.equal(typeof m.run, 'function', f); assert.ok(m.setup.sheet && m.setup.icon, f); assert.deepEqual(m.setup.steps, flat.STEPS, f);
     const { eye, look, fov } = m.setup.view; assert.ok([...eye, ...look, fov].every(Number.isFinite), f); const c = taskLens(m.setup.view).project(look); assert.ok(Math.abs(c.x - VW / 2) < 1 && Math.abs(c.y - VH / 2) < 1, f);
   }
@@ -53,7 +54,8 @@ test('작은 부품도 손가락으로 누를 만큼 누르는 자리가 넓다'
 
 test('업무에 쓰는 모형에 잘못된 좌표나 법선이 없다', () => {
   const plain = ['screw', 'bolt', 'driver', 'radio', 'flatBox', 'foamBlock', 'tapeGun', 'booklet', 'filmRoll', 'stopBox', 'stopCap', 'tower', 'dummy', 'dummyHands', 'boot', 'helmet', 'chinStrap', 'goggles', 'earphones', 'slippers', 'wrench', 'scissors', 'broom', 'boxBody'];
-  const all = [...['blank', 'leftWall', 'midWalls', 'rightWall', 'flatOne', 'glueBrush', 'gluePot', 'handBrush', 'scrap'].map(k => [k, g => XP[k](g)]), ['blankPile', g => XP.blankPile(g, 5)], ['flatPile', g => XP.flatPile(g, 5, 0.6, true)], ...plain.map(k => [k, P[k]]), ...Object.entries(P.parts), ...Object.entries(P.binPile), ...Object.entries(P.scraps), ['wholeFan', g => P.wholeFan(g)], ['cargo', g => P.cargo(g, 0.4, 0.3, 0.3, 1)], ['arm', g => P.arm(g, 1)], ['glove', g => P.glove(g, -1)], ['gloveOn', P.gloveOn(1)], ['crumbs', P.crumbs(1, 4)]];
+  const farm = [...['hairNet', 'gloves', 'netBox', 'hosePost', 'tapKnob', 'drumStand', 'drumLid', 'lidGlass', 'rackFrame', 'sinkWater', 'skimmer', 'scale', 'scoop', 'pack', 'dome', 'cupRim', 'cupGlass', 'pebbles', 'crateBox', 'soilBag', 'woodChair', 'flowerPot', 'seedling', 'plugTray', 'trowel', 'wateringCan', 'door', 'coldDoor', 'plantShelf', 'tray', 'basket', 'carton', 'lettuce', 'potted', 'pinch'].map(k => [`farm ${k}`, g => FP[k](g)]), ['leafBed', g => FP.leafBed(g, 2, 1.2)], ['tub', g => FP.tub(g, 1, 0.7, 0.4, { fill: [FP.F.water, 0.3] })], ['drumBody', g => FP.drumBody(g, FP.FILL)], ['punnets', g => FP.punnets(g, 5)], ['bowlOf', g => FP.bowlOf(g, FP.F.soil)], ['bagOf', g => FP.bagOf(g, FP.F.soil)], ['earth', g => FP.earth(g, 0.5, 1)], ...[0, 1, 2, 3].map(i => [`seedBag ${i}`, g => FP.seedBag(g, i, i > 1)]), ...['alfalfa', 'broccoli', 'redcab', 'radish'].map(k => [`sprouts ${k}`, g => FP.sprouts(g, 0.4, 0.3, 0.1, { kind: k })])];
+  const all = [...farm, ...['blank', 'leftWall', 'midWalls', 'rightWall', 'flatOne', 'glueBrush', 'gluePot', 'handBrush', 'scrap'].map(k => [k, g => XP[k](g)]), ['blankPile', g => XP.blankPile(g, 5)], ['flatPile', g => XP.flatPile(g, 5, 0.6, true)], ...plain.map(k => [k, P[k]]), ...Object.entries(P.parts), ...Object.entries(P.binPile), ...Object.entries(P.scraps), ['wholeFan', g => P.wholeFan(g)], ['cargo', g => P.cargo(g, 0.4, 0.3, 0.3, 1)], ['arm', g => P.arm(g, 1)], ['glove', g => P.glove(g, -1)], ['gloveOn', P.gloveOn(1)], ['crumbs', P.crumbs(1, 4)]];
   for (const k of ['carton', 'beanBag', 'cloth', 'clothOn', 'tissue', 'brush', 'grounds', 'tamped', 'crumb', 'valve', 'jug', 'iceBin', 'scoop', 'domeLid', 'straw', 'payCard', 'coaster', 'discardBin', 'guest']) all.push([k, CT[k]]);
   for (const k of ['pitcher', 'cup', 'saucer', 'plate', 'paperCup', 'portafilter', 'wand', 'hopper', 'tamper', 'tampMat', 'knockBox', 'dishRack', 'spongePad', 'serveTray', 'cardReader', 'pager', 'posStand', 'fridgeDoor']) all.push([k, CP[k]]);
   for (const k of ['watch', 'ring', 'clothesStand', 'valuables', 'gloveBox', 'timerBody', 'milkCarton', 'milkCrate', 'porkBox', 'onionBox', 'probe', 'inkPad', 'carrot', 'potato', 'cabbage', 'knife', 'board', 'shovel', 'ricePaddle', 'ladle', 'tongs', 'leftovers', 'sprayBottle', 'ragCloth', 'mop', 'mopBucket', 'wasteBin', 'pegBasket']) all.push([k, MT[k]]);

@@ -15,7 +15,7 @@ const real = jobs.filter(j => isReal(j.place.look));
 const sizeOf = t => PROP_SIZES[t];
 
 test('사실적인 화면을 쓰는 직업은 조립 작업장, 카페, 도서관, 급식실, 스팀 세차장, 제빵실, 의류 매장, 편의점, 휠체어 정비실, 병실, 회사 사무실, 면접실이다', () => {
-  assert.deepEqual(real.map(j => j.id).sort(), ['assembly', 'baker', 'cafe', 'cafeteria', 'caregiver', 'carwash', 'clothes', 'interview', 'library', 'respect', 'store', 'wheelmaster']);
+  assert.deepEqual(real.map(j => j.id).sort(), ['assembly', 'baker', 'cafe', 'cafeteria', 'caregiver', 'carwash', 'clothes', 'farm', 'interview', 'library', 'respect', 'store', 'wheelmaster']);
 });
 
 test('구워 둔 빛 파일이 현재 배치와 맞는다 (다르면 node tools/bake.js)', () => {

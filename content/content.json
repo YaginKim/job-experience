@@ -5665,6 +5665,456 @@
       ]
     },
     {
+      "id": "farm",
+      "name": "농업 체험",
+      "emoji": "🌱",
+      "color": "#3f8f46",
+      "summary": "햇살이 쏟아지는 유리온실! 씨앗을 불려 새싹을 키우고 포장해요. 상추 심기 수업도 도와요.",
+      "role": "새싹재배사 · 원예교육보조교사",
+      "dayStart": "09:30",
+      "dayEnd": "12:30",
+      "realMinutes": 10,
+      "hidden": false,
+      "entry": {
+        "job": "",
+        "prop": ""
+      },
+      "place": {
+        "width": 16,
+        "depth": 11,
+        "floor": "#4a7a5e",
+        "wall": "#ece6d6",
+        "floorStyle": "concrete",
+        "wallStyle": "panel",
+        "look": "farm",
+        "spawn": {
+          "x": 0.9,
+          "z": 3.6,
+          "rot": 12
+        },
+        "props": [
+          {
+            "id": "p_hook",
+            "type": "farmhook",
+            "x": 2.35,
+            "z": 5.3,
+            "rot": 180,
+            "label": "위생복 걸이"
+          },
+          {
+            "id": "p_soak",
+            "type": "soaktub",
+            "x": 1.75,
+            "z": -4.3,
+            "rot": 0,
+            "label": "씨앗 불리는 통"
+          },
+          {
+            "id": "p_drum",
+            "type": "drum",
+            "x": 4.2,
+            "z": -4.3,
+            "rot": 0,
+            "label": "드럼 재배기"
+          },
+          {
+            "id": "p_rack",
+            "type": "growrack",
+            "x": 7.5,
+            "z": -1.4,
+            "rot": -90,
+            "label": "LED 재배 선반"
+          },
+          {
+            "id": "p_wash",
+            "type": "washtank",
+            "x": 3.7,
+            "z": -0.7,
+            "rot": 0,
+            "label": "새싹 세척대"
+          },
+          {
+            "id": "p_pack",
+            "type": "packbench",
+            "x": 5.2,
+            "z": 4.98,
+            "rot": 180,
+            "label": "포장대"
+          },
+          {
+            "id": "p_kit",
+            "type": "kitbench",
+            "x": -7.35,
+            "z": 1.55,
+            "rot": 90,
+            "label": "원예 키트 작업대"
+          },
+          {
+            "id": "p_class",
+            "type": "classtable",
+            "x": -4.55,
+            "z": 2.7,
+            "rot": 0,
+            "label": "원예 수업 탁자"
+          },
+          {
+            "id": "p_door",
+            "type": "door",
+            "x": 0.4,
+            "z": 5.45,
+            "rot": 180,
+            "label": "온실 문"
+          }
+        ]
+      },
+      "dialogue": [
+        {
+          "id": "d_i1",
+          "speaker": "농장장님",
+          "text": "어서 와요! 여기는 푸른들 새싹 농장이에요. 유리온실이라 햇빛이 참 좋지요?",
+          "audio": ""
+        },
+        {
+          "id": "d_i2",
+          "speaker": "농장장님",
+          "text": "새싹재배사는 씨앗을 물에 불리고, 싹을 틔워 키우고, 씻어서 포장해요. 사람이 먹는 것이라 깨끗함이 가장 중요해요.",
+          "audio": ""
+        },
+        {
+          "id": "d_i3",
+          "speaker": "농장장님",
+          "text": "오늘은 나무 마루에서 상추 심기 수업도 열려요. 원예 선생님을 도와주세요. 할 일은 오른쪽 위 메모에 있어요!",
+          "audio": ""
+        },
+        {
+          "id": "d_class",
+          "speaker": "원예 선생님",
+          "text": "이제 상추 심기 수업을 시작할게요. 옆에서 어려워하는 분을 도와줄래요?",
+          "audio": ""
+        },
+        {
+          "id": "d_tidy",
+          "speaker": "원예 선생님",
+          "text": "수업이 끝났어요. 다음 분들이 쓸 수 있게 탁자를 정리해 주세요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o1",
+          "speaker": "농장장님",
+          "text": "수고했어요! 덕분에 싱싱한 새싹이 가게로 가고, 수업에 온 분들도 즐거워하셨어요.",
+          "audio": ""
+        },
+        {
+          "id": "d_o2",
+          "speaker": "농장장님",
+          "text": "업무 보고서를 보면서 오늘 하루를 돌아봐요.",
+          "audio": ""
+        }
+      ],
+      "intro": [
+        "d_i1",
+        "d_i2",
+        "d_i3"
+      ],
+      "outro": [
+        "d_o1",
+        "d_o2"
+      ],
+      "bgm": [
+        "carousel-chords"
+      ],
+      "competencies": [
+        "청결",
+        "꼼꼼함",
+        "정확성",
+        "친절함"
+      ],
+      "info": {
+        "does": "새싹재배사는 씨앗을 물에 불리고, 기계와 선반에서 새싹을 키우고, 씻어서 무게를 재고 포장해요. 원예교육보조교사는 꽃과 채소를 심는 수업의 재료를 준비하고, 참여한 사람들을 옆에서 도와요.",
+        "path": "식물을 좋아하고 차근차근 일하면 시작할 수 있어요. 새싹 일은 저울의 숫자를 읽고 위생을 잘 지켜야 해요. 원예 수업 일은 색과 순서를 잘 구분하고 친절하게 설명할 수 있으면 좋아요. 서서 일하는 시간이 많아요.",
+        "related": "스마트팜 작업원, 버섯재배사, 화훼 농장 직원, 도시농업 관리사 보조, 식물원 도우미"
+      },
+      "reflection": [
+        "씨앗이 새싹이 되기까지 어떤 순서로 자랐나요?",
+        "식물을 키우는 일과 사람을 돕는 일 중 어느 쪽이 나에게 더 잘 맞았나요?"
+      ],
+      "tasks": [
+        {
+          "id": "t1",
+          "name": "위생 준비하기",
+          "desc": "위생모, 마스크, 장갑을 순서대로 갖춰요.",
+          "prop": "p_hook",
+          "type": "handson",
+          "minutes": 5,
+          "skill": "청결",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-ready"
+          }
+        },
+        {
+          "id": "t2",
+          "name": "씨앗 불리기",
+          "desc": "주문서대로 씨앗 무게를 재서 물에 불려요.",
+          "prop": "p_soak",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-soak"
+          }
+        },
+        {
+          "id": "t3",
+          "name": "드럼에서 싹 틔우기",
+          "desc": "불린 씨앗을 칸마다 나누어 넣고 싹을 틔워요.",
+          "prop": "p_drum",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-drum"
+          }
+        },
+        {
+          "id": "t4",
+          "name": "선반에서 새싹 키우기",
+          "desc": "새싹이 눌리지 않게 골고루 뒤집어 줘요.",
+          "prop": "p_rack",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "꼼꼼함",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-rack"
+          }
+        },
+        {
+          "id": "t5",
+          "name": "새싹 씻기",
+          "desc": "껍질을 걷어 내고 물기를 빼요.",
+          "prop": "p_wash",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "청결",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-wash"
+          }
+        },
+        {
+          "id": "t6",
+          "name": "무게 재고 포장하기",
+          "desc": "모둠 새싹을 100 g씩 담아 포장해요.",
+          "prop": "p_pack",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-pack"
+          }
+        },
+        {
+          "id": "t7",
+          "name": "원예 키트 만들기",
+          "desc": "색깔을 보고 재료를 나누어 담아요.",
+          "prop": "p_kit",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "정확성",
+          "appearAt": "",
+          "deadline": "",
+          "announce": "",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-kit"
+          }
+        },
+        {
+          "id": "t8",
+          "name": "상추 심기 수업 돕기",
+          "desc": "재료를 놓고, 어려워하는 분을 도와드려요.",
+          "prop": "p_class",
+          "type": "handson",
+          "minutes": 15,
+          "skill": "친절함",
+          "appearAt": "11:10",
+          "deadline": "11:55",
+          "announce": "d_class",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "수업에 온 이웃 할머니가 \"흙을 얼마나 넣어야 하는지 모르겠어요.\" 하고 말씀하세요. 어떻게 할까요?",
+            "options": [
+              {
+                "text": "\"제가 먼저 보여 드릴게요. 같이 해 볼까요?\" 하고 천천히 알려 드린다",
+                "correct": true,
+                "feedback": "참 좋아요! 먼저 보여 드리고 직접 해 보시게 하면 금방 배우세요."
+              },
+              {
+                "text": "화분을 가져와서 내가 다 해 버린다",
+                "correct": false,
+                "feedback": "대신 해 버리면 배울 수 없어요. 옆에서 도와드려요."
+              },
+              {
+                "text": "\"그것도 모르세요?\" 하고 말한다",
+                "correct": false,
+                "feedback": "마음이 상하실 수 있어요. 상냥하게 알려 드려요."
+              },
+              {
+                "text": "못 들은 척하고 지나간다",
+                "correct": false,
+                "feedback": "도움이 필요한 분이에요. 다가가서 여쭤봐요."
+              }
+            ]
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-plant"
+          }
+        },
+        {
+          "id": "t9",
+          "name": "수업 자리 정리하기",
+          "desc": "남은 재료를 나누고 탁자를 닦아요.",
+          "prop": "p_class",
+          "type": "handson",
+          "minutes": 10,
+          "skill": "청결",
+          "appearAt": "11:55",
+          "deadline": "",
+          "announce": "d_tidy",
+          "after": "",
+          "hold": {
+            "seconds": 2.5,
+            "text": "작업 중..."
+          },
+          "choice": {
+            "question": "",
+            "options": []
+          },
+          "sequence": {
+            "prompt": "",
+            "steps": []
+          },
+          "handson": {
+            "kit": "farm-tidy"
+          }
+        }
+      ]
+    },
+    {
       "id": "respect",
       "name": "직장 내 괴롭힘 대처하기",
       "emoji": "🛡️",

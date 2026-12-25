@@ -160,6 +160,14 @@ export const PROP_TYPES = {
     box(g, 0.8, 0.02, 0.34, '#c9a26b', -0.08, 0.85, 0.05); box(g, 0.34, 0.08, 0.8, '#b98e5f', 0.68, 0.85, 0); box(g, 0.4, 0.07, 0.34, '#d7b47e', -0.68, 0.85, 0.05);
     cyl(g, 0.05, 0.08, '#f0efe9', 0.3, 0.85, -0.32);
   } },
+  farmhook: { name: '위생복 걸이와 거울', build(g) { box(g, 0.62, 1.5, 0.24, '#c4cacd', -0.29, 0, -0.05); box(g, 0.5, 1.5, 0.05, '#cfe0e6', 0.36, 0.35, -0.12); box(g, 0.2, 0.12, 0.14, '#ffffff', -0.44, 1.5, -0.05); } },
+  soaktub: { name: '씨앗 불리는 통', build(g) { cyl(g, 0.5, 0.42, '#8c3b28', 0.05, 0, 0.2, {}, 0.58); cyl(g, 0.5, 0.03, '#6a4a36', 0.05, 0.36, 0.2); box(g, 0.72, 0.62, 0.42, '#c4cacd', -0.6, 0, -0.32); for (let i = 0; i < 3; i++) box(g, 0.18, 0.28, 0.13, ['#d9902f', '#3a8f4d', '#8a4fa0'][i], -0.82 + i * 0.22, 0.62, -0.32); } },
+  drum: { name: '드럼 재배기', build(g) { box(g, 1.3, 0.4, 1.3, '#8d959a', 0, 0, 0); box(g, 1.25, 1.25, 1.25, '#c4cacd', 0, 0.44, -0.02); box(g, 1.05, 1.05, 0.06, '#cfd6a0', 0, 0.54, 0.62); box(g, 0.05, 1.2, 0.08, '#3a4147', 0, 0.46, 0.64); box(g, 1.2, 0.05, 0.08, '#3a4147', 0, 1.04, 0.64); } },
+  growrack: { name: 'LED 재배 선반', build(g) { for (const [x, z] of [[-0.74, -0.3], [0.74, -0.3], [-0.74, 0.3], [0.74, 0.3]]) box(g, 0.04, 2, 0.04, '#c4cacd', x, 0, z); for (let i = 0; i < 5; i++) { box(g, 1.5, 0.03, 0.62, '#aeb6ba', 0, 0.28 + i * 0.36, 0); for (const s of [-1, 1]) { box(g, 0.62, 0.07, 0.5, i % 2 ? '#2358b8' : '#cf2f28', s * 0.36, 0.31 + i * 0.36, 0); box(g, 0.56, 0.05, 0.44, '#b9c878', s * 0.36, 0.37 + i * 0.36, 0); } } } },
+  washtank: { name: '새싹 세척대', build(g) { table(g, 1.5, 0.8, 0.86, '#c4cacd', '#8d959a'); box(g, 0.9, 0.02, 0.62, '#7f9a8c', -0.22, 0.86, 0); box(g, 0.42, 0.17, 0.34, '#cf2f28', 0.5, 0.86, 0); } },
+  packbench: { name: '새싹 포장대', build(g) { table(g, 1.9, 0.82, 0.86, '#c4cacd', '#8d959a'); for (const x of [-0.66, -0.12]) { box(g, 0.52, 0.2, 0.36, '#1f9a86', x, 0.86, -0.16); box(g, 0.46, 0.06, 0.3, '#b9c878', x, 1.04, -0.16); } box(g, 0.28, 0.09, 0.3, '#ffffff', 0.34, 0.86, 0.02); box(g, 0.24, 0.14, 0.17, '#fafbf9', 0.72, 0.86, -0.2); } },
+  kitbench: { name: '원예 키트 작업대', build(g) { table(g, 1.7, 0.78, 0.76, '#c39a68', '#a87f50'); for (const [x, c] of [[-0.56, '#d978a4'], [-0.3, '#4f94cf'], [-0.04, '#5fae62']]) cyl(g, 0.1, 0.06, c, x, 0.76, -0.22); box(g, 0.4, 0.16, 0.3, '#eebc2c', 0.6, 0.76, -0.18); } },
+  classtable: { name: '원예 수업 탁자', build(g) { table(g, 2.2, 0.92, 0.74, '#cda878', '#a87f50'); for (const [x, z] of [[-0.62, -0.2], [0.55, -0.2], [-0.62, 0.22], [0.55, 0.22]]) { cyl(g, 0.06, 0.1, '#b8623e', x, 0.74, z); cyl(g, 0.07, 0.08, '#87b04a', x, 0.84, z); } for (const [x, z] of [[-0.62, -0.75], [0.55, -0.75], [-0.62, 0.78], [0.55, 0.78]]) box(g, 0.4, 0.45, 0.38, '#cda878', x, 0, z); } },
   buckets: { name: '원료 통', build(g) {
     for (const [x, z] of [[-0.2, -0.18], [0.17, -0.2], [-0.04, 0.19]]) { cyl(g, 0.132, 0.37, '#e07a1f', x, 0, z, {}, 0.156); cyl(g, 0.146, 0.07, '#2c6e50', x, 0.1, z); }
   } },
@@ -453,6 +461,7 @@ export const PROP_CATEGORIES = [
   ['휠체어 정비실', ['gearhook', 'toolwall', 'washbay', 'chairstand', 'pumpmat', 'parkrow', 'waitbench']],
   ['회사 사무실', ['mydesk', 'matedesk', 'talkset', 'pantry', 'infoboard', 'callspot']],
   ['면접실', ['stylemirror', 'packtable', 'introboard', 'waitrow', 'reception', 'posechair', 'interview']],
+  ['유리온실 농장', ['farmhook', 'soaktub', 'drum', 'growrack', 'washtank', 'packbench', 'kitbench', 'classtable']],
   ['병실', ['carehook', 'mealcart', 'linen', 'bedauto', 'bedhand', 'chairspot']],
   ['의류 매장', ['hangwall', 'foldtable', 'tagtable', 'shopcounter', 'fitmirror', 'shopshelf']],
   ['제빵실', ['deckoven', 'floormixer', 'scaletable', 'pantable', 'packtable', 'cafeoven']],

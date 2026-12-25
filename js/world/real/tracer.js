@@ -124,10 +124,10 @@ export class Tracer {
     const { bvh, room } = this; const S = this.light.sunDir; const pts = []; const g = Math.round(Math.sqrt(n));
     for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
       let q = (i + this.rnd()) / g * this.wArea; let w = room.windows[0]; for (const o of room.windows) { w = o; if (q <= o.area) break; q -= o.area; }
-      const cs = -(w.n[0] * S[0] + w.n[2] * S[2]); if (cs <= 0) continue; const a = Math.min(1, q / w.area); const b = (j + this.rnd()) / g;
-      if (!bvh.trace(w.o[0] + w.e1[0] * a, w.o[1] + w.e2[1] * b, w.o[2] + w.e1[2] * a, -S[0], -S[1], -S[2], 60, false)) continue;
+      const cs = -(w.n[0] * S[0] + w.n[1] * S[1] + w.n[2] * S[2]); if (cs <= 0) continue; const a = Math.min(1, q / w.area); const b = (j + this.rnd()) / g;
+      const wx = w.o[0] + w.e1[0] * a + w.e2[0] * b; const wy = w.o[1] + w.e1[1] * a + w.e2[1] * b; const wz = w.o[2] + w.e1[2] * a + w.e2[2] * b; if (!bvh.trace(wx, wy, wz, -S[0], -S[1], -S[2], 60, false)) continue;
       const t = bvh.t; const k = bvh.hit * 12; const c = bvh.id[bvh.hit] * 3; let nx = t[k + 9]; let ny = t[k + 10]; let nz = t[k + 11]; if (nx * S[0] + ny * S[1] + nz * S[2] < 0) { nx = -nx; ny = -ny; nz = -nz; }
-      const x = w.o[0] + w.e1[0] * a - S[0] * bvh.hitT + nx * EPS; const y = w.o[1] + w.e2[1] * b - S[1] * bvh.hitT + ny * EPS; const z = w.o[2] + w.e1[2] * a - S[2] * bvh.hitT + nz * EPS;
+      const x = wx - S[0] * bvh.hitT + nx * EPS; const y = wy - S[1] * bvh.hitT + ny * EPS; const z = wz - S[2] * bvh.hitT + nz * EPS;
       if (!bvh.trace(x, y, z, S[0], S[1], S[2], 60, true)) pts.push(x, y, z, nx, ny, nz, cs, this.col[c], this.col[c + 1], this.col[c + 2]);
     }
     this.spots = Float64Array.from(pts); this.spotK = this.wArea / (g * g) * (pts.length / 10) * this.light.glass / (Math.PI * Math.PI);
@@ -148,8 +148,8 @@ export class Tracer {
     this.fromSpots(px, py, pz, nx, ny, nz, wr, wg, wb, out, sun ? 0.25 : 2); // straight sun on the point itself is drawn live
     { // one point on one window, chosen by area
       let q = this.rnd() * this.wArea; let w = room.windows[0]; for (const o of room.windows) { w = o; q -= o.area; if (q <= 0) break; }
-      const a = this.rnd(); const b = this.rnd(); let dx = w.o[0] + w.e1[0] * a - px; let dy = w.o[1] + w.e2[1] * b - py; let dz = w.o[2] + w.e1[2] * a - pz;
-      const r2 = dx * dx + dy * dy + dz * dz; const r = Math.sqrt(r2); dx /= r; dy /= r; dz /= r; const c = nx * dx + ny * dy + nz * dz; const cw = -(w.n[0] * dx + w.n[2] * dz);
+      const a = this.rnd(); const b = this.rnd(); let dx = w.o[0] + w.e1[0] * a + w.e2[0] * b - px; let dy = w.o[1] + w.e1[1] * a + w.e2[1] * b - py; let dz = w.o[2] + w.e1[2] * a + w.e2[2] * b - pz;
+      const r2 = dx * dx + dy * dy + dz * dz; const r = Math.sqrt(r2); dx /= r; dy /= r; dz /= r; const c = nx * dx + ny * dy + nz * dz; const cw = -(w.n[0] * dx + w.n[1] * dy + w.n[2] * dz);
       if (c > 0 && cw > 0 && !bvh.trace(px, py, pz, dx, dy, dz, r + 0.3, true)) { const s = skyRadiance(dx, dy, dz, this.sky, SUN_DIR, this.light.sky); let k = c * cw * this.wArea * GLASS / (r2 * Math.PI); if (sun && k > 2) k = 2; out[3] += wr * s[0] * k; out[4] += wg * s[1] * k; out[5] += wb * s[2] * k; }
     }
     { // one point on one lamp
@@ -203,7 +203,7 @@ export class Tracer {
       // light straight from a window and a lamp: facing each sample point, cos = 1, so divide E/π by 4 to get L·dω/4π
       const w = this.room.windows[(this.rnd() * this.room.windows.length) | 0]; const u = this.rnd(); const v = this.rnd();
       {
-        let ex = w.o[0] + w.e1[0] * u - px; let ey = w.o[1] + w.e2[1] * v - py; let ez = w.o[2] + w.e1[2] * u - pz; const r2 = Math.max(0.04, ex * ex + ey * ey + ez * ez); const l = Math.sqrt(r2); ex /= l; ey /= l; ez /= l; const cw = -(w.n[0] * ex + w.n[2] * ez);
+        let ex = w.o[0] + w.e1[0] * u + w.e2[0] * v - px; let ey = w.o[1] + w.e1[1] * u + w.e2[1] * v - py; let ez = w.o[2] + w.e1[2] * u + w.e2[2] * v - pz; const r2 = Math.max(0.04, ex * ex + ey * ey + ez * ez); const l = Math.sqrt(r2); ex /= l; ey /= l; ez /= l; const cw = -(w.n[0] * ex + w.n[1] * ey + w.n[2] * ez);
         if (cw > 0 && !this.bvh.trace(px, py, pz, ex, ey, ez, l + 0.3, true)) { const s = skyRadiance(ex, ey, ez, this.sky, SUN_DIR, this.light.sky); const k = cw * w.area * this.room.windows.length * GLASS / (r2 * 4 * Math.PI); o.fill(0); o[3] = s[0] * k; o[4] = s[1] * k; o[5] = s[2] * k; put(ex, ey, ez, 1); }
       }
       if (this.spots.length) { // and from a sunlit spot
