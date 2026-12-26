@@ -74,10 +74,22 @@
         "name": "이른 오후, 매일 읽는 책 그리고 왈츠",
         "by": "letsrwk",
         "file": "audio/bgm/early-afternoon-waltz.mp3"
+      },
+      {
+        "id": "m1",
+        "name": "Dream Big, Little Star",
+        "by": "",
+        "file": "audio/bgm/m1-1798248320119.mp3"
+      },
+      {
+        "id": "m2",
+        "name": "Pixelated Love",
+        "by": "",
+        "file": "audio/bgm/m2-1798248320120.mp3"
       }
     ],
     "select": [
-      "carousel-chords"
+      "m2"
     ],
     "report": [
       "end-credits-piano"
@@ -1651,7 +1663,7 @@
         "d_o2"
       ],
       "bgm": [
-        "confused-crush"
+        "early-afternoon-waltz"
       ],
       "competencies": [
         "위생 관념",
@@ -6121,8 +6133,7 @@
         "d_o2"
       ],
       "bgm": [
-        "carousel-chords",
-        "early-afternoon-waltz"
+        "m1"
       ],
       "competencies": [
         "청결",
@@ -6619,7 +6630,9 @@
         "d_o1",
         "d_o2"
       ],
-      "bgm": [],
+      "bgm": [
+        "carousel-chords"
+      ],
       "competencies": [
         "자기 보호",
         "소통",
@@ -7096,7 +7109,9 @@
         "d_o1",
         "d_o2"
       ],
-      "bgm": [],
+      "bgm": [
+        "carousel-chords"
+      ],
       "competencies": [
         "표현력",
         "예절",
