@@ -50,6 +50,30 @@
         "name": "Even credit rolls",
         "by": "letsrwk",
         "file": "audio/bgm/end-credits-piano.mp3"
+      },
+      {
+        "id": "daejeon-nostalgia",
+        "name": "E minor Daejeon Nostalgia",
+        "by": "letsrwk",
+        "file": "audio/bgm/daejeon-nostalgia.mp3"
+      },
+      {
+        "id": "campanella-gayageum",
+        "name": "Uijeongbu campanella freestyle gayageum ver",
+        "by": "letsrwk",
+        "file": "audio/bgm/campanella-gayageum.mp3"
+      },
+      {
+        "id": "fizzy-dizzy-summer",
+        "name": "fizzy dizzy summer",
+        "by": "letsrwk",
+        "file": "audio/bgm/fizzy-dizzy-summer.mp3"
+      },
+      {
+        "id": "early-afternoon-waltz",
+        "name": "이른 오후, 매일 읽는 책 그리고 왈츠",
+        "by": "letsrwk",
+        "file": "audio/bgm/early-afternoon-waltz.mp3"
       }
     ],
     "select": [
