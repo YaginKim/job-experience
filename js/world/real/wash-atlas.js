@@ -56,6 +56,15 @@ export function drawWashAtlas() {
   on('fire', (w, h) => { fill('#fff', 0, 0, w, h); fill(RED, 0, 0, w, 76); fill(RED, 0, h - 40, w, 40); text('소화기', w / 2, 150, F(64, 800), INK, 'center'); text('안전핀을 뽑아요', w / 2, 196, F(26, 600), '#56707f', 'center'); });
   on('caution', (w, h) => { fill(YEL, 0, 0, w, h); x.fillStyle = INK; x.beginPath(); x.moveTo(w / 2, 34); x.lineTo(w / 2 + 92, 190); x.lineTo(w / 2 - 92, 190); x.closePath(); x.fill(); x.fillStyle = YEL; x.beginPath(); x.moveTo(w / 2, 62); x.lineTo(w / 2 + 70, 178); x.lineTo(w / 2 - 70, 178); x.closePath(); x.fill(); disc(INK, w / 2 + 6, 92, 10); line([[w / 2 + 2, 106], [w / 2 - 10, 134], [w / 2 + 14, 150], [w / 2 + 34, 142]], INK, 10); line([[w / 2 - 10, 134], [w / 2 - 34, 152]], INK, 9); text('미끄럼', w / 2, 278, F(74, 800), INK, 'center'); text('주의', w / 2, 364, F(74, 800), INK, 'center'); });
   on('tank', (w, h) => { fill('#e7f1f6', 0, 0, w, h); text('물탱크', w / 2, 118, F(92, 800), BLUE, 'center'); text('수돗물 200 L', w / 2, 190, F(42, 700), INK, 'center'); });
+  on('novice', (w, h) => { // the beginner's sticker, shapes read off the teacher's photograph
+    const Y = '#ecc53c'; fill('#14171a', 0, 0, w, h); x.save(); x.translate(-93, -325); x.strokeStyle = Y; x.lineWidth = 9; x.beginPath(); x.roundRect(113, 349, 615, 335, 16); x.stroke(); const bar = (a, b, c, d) => fill(Y, a, b, c - a, d - b); const path = (d) => { x.fillStyle = Y; x.fill(new Path2D(d)); };
+    bar(173, 383, 233, 420); bar(147, 440, 259, 476); path('M188 475C188 505 165 525 134 532L151 561C182 549 200 532 206 517C212 532 226 549 249 561L265 530C240 523 222 503 222 475Z'); bar(189, 576, 216, 608); bar(134, 605, 273, 641);
+    bar(296, 397, 324, 539); bar(374, 397, 402, 539); bar(296, 438, 402, 476); bar(296, 503, 402, 539); bar(336, 538, 362, 605); bar(280, 603, 419, 640);
+    path('M438 440A56 62 0 1 1 550 440A56 62 0 1 1 438 440ZM461 440A33 27 0 1 0 527 440A33 27 0 1 0 461 440Z'); bar(424, 517, 565, 553); bar(485, 552, 508, 605); bar(442, 575, 469, 655); bar(442, 618, 551, 655);
+    bar(583, 396, 662, 432); path('M606 431C606 475 596 500 575 515L592 546C608 533 617 518 620 503C624 518 632 533 646 546L663 513C645 500 638 478 638 431Z'); bar(658, 444, 686, 480); bar(684, 380, 705, 585); bar(599, 563, 625, 655); bar(599, 618, 707, 655); x.restore();
+  });
+  on('kia', (w, h) => { fill('#0d0f11', 0, 0, w, h); const c = '#e6eaec'; const p = 22; line([[78, 46], [78, 114]], c, p); line([[136, 46], [92, 80], [136, 114]], c, p); line([[166, 46], [166, 114]], c, p); line([[196, 114], [224, 50], [252, 114]], c, p); });
+  on('stonic', (w, h) => { fill('#e9ecec', 0, 0, w, h); x.save(); x.transform(1.35, 0, -0.2, 1, 24, 0); text('STONIC', 0, 66, F(74, 800), '#3b4044'); x.restore(); });
   sign('vac', '실내 청소기', '#b3211c', 76);
   on('arrow', (w, h) => { fill('#1f6f86', 0, 0, w, h); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(60, 150); x.lineTo(170, 60); x.lineTo(170, 115); x.lineTo(250, 115); x.lineTo(250, 185); x.lineTo(170, 185); x.lineTo(170, 240); x.closePath(); x.fill(); text('출구', w / 2, 350, F(92, 800), '#fff', 'center'); });
   return cv;

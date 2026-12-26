@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CarSkin, carHull, SKIN } from '../js/world/real/car-skin.js';
 import { CAR, carBody } from '../js/world/real/wash-car.js';
-import { CAR_NO } from '../js/world/real/wash-layout.js';
+import { STONIC, STICKER, stonicBody, stonicGlass, hoodAt } from '../js/world/real/wash-stonic.js';
+import { CAR_NO, WASH_SHEETS, WASH_ATLAS, wsheet } from '../js/world/real/wash-layout.js';
 import * as SH from '../js/world/real/shaders.js';
-import { Geo } from '../js/world/real/geo.js';
+import { Geo, MAT } from '../js/world/real/geo.js';
 import { carOwner } from '../js/world/real/car-owner.js';
 import { person } from '../js/world/real/meal-tools.js';
 import { HANDSON_KITS, normalizeContent } from '../js/core/content.js';
@@ -18,6 +19,19 @@ const near = (p, r) => skin.region(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2
 test('자동차는 실제 크기에 가깝다 (길이 4.165, 높이 1.55)', () => {
   const g = new Geo(); carBody(g); const b = g.bounds();
   assert.ok(Math.abs(b[5] - b[2] - CAR.L) < 0.06, `길이 ${(b[5] - b[2]).toFixed(3)}`); assert.ok(Math.abs(b[4] - CAR.H) < 0.03, `높이 ${b[4].toFixed(3)}`); assert.ok(b[1] > -0.01);
+});
+
+test('옆 칸의 흰 스토닉은 실제 크기에 가깝고, 초보운전 스티커가 로고 바로 위 보닛에 놓인다', () => {
+  const g = new Geo(); stonicBody(g); const b = g.bounds(); assert.ok(Math.abs(b[5] - b[2] - STONIC.L) < 0.06, `길이 ${(b[5] - b[2]).toFixed(3)}`); assert.ok(b[1] > -0.01); assert.ok(g.p.every(Number.isFinite));
+  for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < 0.01); for (const p of stonicGlass()) assert.ok(p.geo.p.every(Number.isFinite));
+  const printed = (name) => { const r = wsheet(name); const q = []; for (let i = 0; i < g.count; i++) { const [u, v] = [g.uv[i * 2], g.uv[i * 2 + 1]]; if (g.m[i * 3] === MAT.PRINT && u >= r[0] && u <= r[2] && v >= r[1] && v <= r[3]) q.push([g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]]); } return q; };
+  const note = printed('novice'); const logo = printed('kia').filter(p => p[2] > 0); assert.ok(note.length > 20 && logo.length > 20); const gap = Math.min(...logo.map(p => p[2])) - Math.max(...note.map(p => p[2]));
+  assert.ok(gap > 0 && gap < 0.06, `로고와 스티커 사이 ${gap.toFixed(3)}`); for (const p of note) assert.ok(Math.abs(p[1] - hoodAt(p[0], p[2])) < 0.01); assert.ok(STICKER.w / STICKER.h > 1.6 && STICKER.w / STICKER.h < 1.85);
+});
+
+test('세차장 인쇄물 자리는 서로 겹치지 않는다', () => {
+  const L = Object.entries(WASH_SHEETS); for (const [a, p] of L) assert.ok(p[0] + p[2] <= WASH_ATLAS[0] && p[1] + p[3] <= WASH_ATLAS[1], a);
+  L.forEach(([a, p], i) => L.slice(i + 1).forEach(([b, q]) => assert.ok(p[0] + p[2] <= q[0] || q[0] + q[2] <= p[0] || p[1] + p[3] <= q[1] || q[1] + q[3] <= p[1], `${a} ${b}`)));
 });
 
 test('화면에서 차를 향해 그은 선은 차 표면에 닿는다', () => {

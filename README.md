@@ -43,7 +43,7 @@
 
 방마다 파일이 따로 있습니다. `rooms.js`가 직업에 맞는 방을 고르고, 조립 작업장은 `workshop.js`, 카페(포딩 카페)는 `cafe.js`(방과 빛)·`cafe-layout.js`(벽, 통창, 그림 자리)·`cafe-props.js`(가구와 기계)·`cafe-outside.js`(창밖)·`cafe-tools.js`(업무에서 드는 물건과 손님)입니다. 벽에 건 그림은 `assets/art/`에 있습니다.
 
-스팀 세차장은 `wash.js`(지하 주차장과 형광등)·`wash-props.js`(기계와 도구)·`wash-outside.js`(경사로)·`wash-car.js`(자동차)입니다. 자동차는 2018년식 코나의 치수와 비율을 사진에서 재어 곡면으로 만든 모형이고 상표는 넣지 않았습니다. 차 색은 `wash-car.js`의 `lagoon`, 번호판은 `wash-layout.js`의 `CAR_NO`에서 바꿉니다. 차에 묻은 때·물방울·왁스는 `car-skin.js`가 차 표면을 감싸는 그림 한 장으로 기억해서, 도구가 닿은 자리만 바뀝니다. 스팀은 `steam.js`가 매 순간 움직입니다.
+스팀 세차장은 `wash.js`(지하 주차장과 형광등)·`wash-props.js`(기계와 도구)·`wash-outside.js`(경사로)·`wash-car.js`(자동차)입니다. 자동차는 2018년식 코나의 치수와 비율을 사진에서 재어 곡면으로 만든 모형이고 상표는 넣지 않았습니다. 차 색은 `wash-car.js`의 `lagoon`, 번호판은 `wash-layout.js`의 `CAR_NO`에서 바꿉니다. 옆 칸의 흰 차는 `wash-stonic.js`의 2017년식 기아 스토닉이고, 보닛 로고 바로 위의 초보운전 스티커는 같은 파일의 `STICKER`에서 크기와 자리를 바꿉니다. 차에 묻은 때·물방울·왁스는 `car-skin.js`가 차 표면을 감싸는 그림 한 장으로 기억해서, 도구가 닿은 자리만 바뀝니다. 스팀은 `steam.js`가 매 순간 움직입니다.
 
 의류 매장은 `shop.js`(방과 빛)·`shop-props.js`(옷, 옷걸이, 진열대, 계산대, 거울, 도구)·`shop-atlas.js`(인쇄물과 옷감 무늬)·`street-outside.js`(유리창 밖 거리)입니다. 가격은 `shop-layout.js`의 `PRICES`, 사이즈는 `SIZES`에서 바꿉니다. 가게 이름은 `SHOP_NAME`, 간판 색은 `SHOP_BLUE`예요. 펼쳐 놓은 옷(티셔츠·셔츠·바지)은 `js/handson/real/lib/flatwear.js`입니다. 모든 직장에서 벽에 거는 장식 그림과 옷에는 글자를 넣지 않아요(`tests/clothes.test.js`가 확인해요).
 

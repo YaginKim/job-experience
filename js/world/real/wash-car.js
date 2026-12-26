@@ -16,7 +16,7 @@ export const C = {
 };
 
 // ---------------------------------------------------------------- the shell
-const curve = (pts) => (v) => { // smooth line through [at, value] points
+export const curve = (pts) => (v) => { // smooth line through [at, value] points
   if (v <= pts[0][0]) return pts[0][1]; const n = pts.length; if (v >= pts[n - 1][0]) return pts[n - 1][1]; let i = 0; while (v > pts[i + 1][0]) i++;
   const [x0, y0] = pts[i]; const [x1, y1] = pts[i + 1]; const h = x1 - x0; const s = (y1 - y0) / h; const a = i ? (y0 - pts[i - 1][1]) / (x0 - pts[i - 1][0]) : s; const b = i < n - 2 ? (pts[i + 2][1] - y1) / (pts[i + 2][0] - x1) : s;
   const lim = (p, q) => (p * q <= 0 ? 0 : 2 * p * q / (p + q)); const m0 = i ? lim(a, s) : s; const m1 = i < n - 2 ? lim(b, s) : s; const t = (v - x0) / h; const t2 = t * t; const t3 = t2 * t; // never overshoots
@@ -38,7 +38,7 @@ const zOf = (t, y = 0.4) => shellAt(t, y)[2];
 /** The angle on the driver's side where the shell passes z. */
 export function angleAt(z, y = 0.6) { let a = 0; let b = PI; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (zOf(m, y) > z) a = m; else b = m; } return (a + b) / 2; }
 const topY = t => top(zOf(t, 0.75));
-function footY(t) { let y = 0.2; const at = z => { let h = 0.21; for (const q of [CAR.zf, CAR.zr]) { const d = Math.abs(z - q); if (d < CAR.arch) h = Math.max(h, CAR.r + Math.sqrt(CAR.arch ** 2 - d * d)); } return h; }; if (Math.abs(Math.sin(t)) < 0.6) return at(9); for (let i = 0; i < 6; i++) y = at(zOf(t, y)); return y; }
+function footY(t) { const at = z => { let h = 0.21; for (const q of [CAR.zf, CAR.zr]) { const d = Math.abs(z - q); if (d < CAR.arch) h = Math.max(h, CAR.r + Math.sqrt(CAR.arch ** 2 - d * d)); } return h; }; if (Math.abs(Math.sin(t)) < 0.6) return at(9); for (let y = 0.76; y > 0.21; y -= 0.004) { const h = at(zOf(t, y)); if (h > y) return h; } return 0.21; /* from above: where the panel first meets the wheel arch */ }
 export const edge = (t, inset = 0) => { const y = topY(t); const p = shellAt(t, y); const l = Math.hypot(p[0], p[2]) || 1; return [p[0] - p[0] / l * inset, y, p[2] - p[2] / l * inset]; };
 
 const angles = (() => { // samples around half the car, close together at the wheel arches and door edges
@@ -47,14 +47,15 @@ const angles = (() => { // samples around half the car, close together at the wh
   a.sort((p, q) => p[0] - q[0]); const out = []; for (const [t, k] of a) { const l = out[out.length - 1]; if (!l || t - l[0] > 0.004 || (k && t - l[0] > 1e-5)) out.push([t, k]); } return out.map(p => p[0]);
 })();
 
-/** Lays a sheet over P(a, b) at the given sample grid; normals come from the surface itself. out(p) = a direction that must be outside. */
-function lay(g, P, as, bOf, s, { out = p => [p[0], p[1] - 0.55, p[2] * 0.4], keep = null, off = 0, uv = null } = {}) {
+/** Lays a sheet over P(a, b) at the given sample grid; normals come from the surface itself. out(p) = a direction that must be outside.
+ * uv(i, j, a, b): i and j run 0 … 1 over the grid. */
+export function lay(g, P, as, bOf, s, { out = p => [p[0], p[1] - 0.55, p[2] * 0.4], keep = null, off = 0, uv = null } = {}) {
   const e = 2e-3; const nb = bOf(as[0]).length; const V = []; const N = []; let vote = 0; const B = as.map(bOf);
   as.forEach((a, i) => B[i].forEach((b) => { const p = P(a, b); const p1 = P(a + e, b); const p0 = P(a - e, b); const q1 = P(a, b + e); const q0 = P(a, b - e); const u = [0, 1, 2].map(k => p1[k] - p0[k]); const v = [0, 1, 2].map(k => q1[k] - q0[k]); const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); V.push(p); N.push(l > 1e-13 ? n.map(k => k / l) : null); if (l > 1e-13) { const o = out(p); vote += Math.sign(n[0] * o[0] + n[1] * o[1] + n[2] * o[2]) * Math.min(1, l * 1e4); } }));
-  const f = vote < 0 ? -1 : 1; const turn = f * Math.sign(as[as.length - 1] - as[0]) * Math.sign(B[0][nb - 1] - B[0][0]); const base = g.count; V.forEach((p, i) => { let n = N[i]; if (!n) n = N[i + nb] || N[i - nb] || N[i + 1] || N[i - 1] || [0, f, 0]; const r = uv ? uv((Math.floor(i / nb)) / (as.length - 1), (i % nb) / (nb - 1)) : [p[2], p[1]]; g.vert(p[0] + n[0] * f * off, p[1] + n[1] * f * off, p[2] + n[2] * f * off, n[0] * f, n[1] * f, n[2] * f, r[0], r[1], s); });
+  const f = vote < 0 ? -1 : 1; const turn = f * Math.sign(as[as.length - 1] - as[0]) * Math.sign(B[0][nb - 1] - B[0][0]); const base = g.count; V.forEach((p, i) => { let n = N[i]; if (!n) n = N[i + nb] || N[i - nb] || N[i + 1] || N[i - 1] || [0, f, 0]; const ia = Math.floor(i / nb); const r = uv ? uv(ia / (as.length - 1), (i % nb) / (nb - 1), as[ia], B[ia][i % nb]) : [p[2], p[1]]; g.vert(p[0] + n[0] * f * off, p[1] + n[1] * f * off, p[2] + n[2] * f * off, n[0] * f, n[1] * f, n[2] * f, r[0], r[1], s); });
   for (let i = 0; i < as.length - 1; i++) for (let j = 0; j < nb - 1; j++) { if (keep && !keep((as[i] + as[i + 1]) / 2, (B[i][j] + B[i][j + 1]) / 2, j)) continue; const k = base + i * nb + j; const m = k + nb; if (turn > 0) g.idx.push(k, m, m + 1, k, m + 1, k + 1); else g.idx.push(k, m + 1, m, k, k + 1, m + 1); }
 }
-const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+export const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 const VS = [0, 0.1325, 0.17, 0.215, 0.27, 0.34, 0.41, 0.48, 0.55, 0.62, 0.68, 0.74, 0.79, 0.84, 0.88, 0.92, 0.96, 1];
 const levels = (t) => { const a = footY(t); const b = topY(t); return VS.map(v => a + (b - a) * v); };
 /** A piece of trim lying on the shell between two angles and two heights. */
@@ -125,8 +126,8 @@ function pillars(g, side, paint, roof) { // everything of the glasshouse that is
   lay(g, P, span(-0.225, -0.4, 3), () => span(0.0, V1 + 0.03, 8), C.black, { ...out, off: -0.001 });
 }
 function handle(g, z, side, paint) { const y = 0.915; const t = angleAt(z, y); decal(g, side * angleAt(z + 0.06, y), side * angleAt(z - 0.07, y), 0.894, 0.936, C.black, { nu: 8, nv: 4, off: 0.0015 }); const p = shellAt(t, y); g.at(p[0] * side + side * 0.02, y, z, () => { pillow(g, 0.022, 0.03, 0.2, 0, -0.012, 0, paint, { e: 0.5 }); for (const a of [-0.08, 0.08]) g.box(0.03, 0.016, 0.02, -side * 0.012, -0.006, a, C.black, { bev: 0.003 }); }); }
-function mirrorCap(g, side, paint) {
-  g.at(side * 0.985, 1.075, 0.56, () => { g.skin((u, v) => { const a = u * 2 * PI; const b = (v - 0.5) * PI; const k = Math.cos(b) ** 0.55; const c = Math.cos(a); const s = Math.sin(a); return [Math.sin(b) * 0.118, 0.012 + Math.sign(s) * Math.abs(s) ** 0.7 * k * 0.078, Math.max(-0.052, c * k * 0.095)]; }, 36, 22, paint); g.box(0.2, 0.122, 0.004, 0, -0.049, -0.0535, C.black, { bev: 0.0015 }); g.box(0.182, 0.108, 0.003, 0, -0.042, -0.0562, surf('#dfe5e7', 0.05, 1, PAINT), { bev: 0.001 }); g.box(0.12, 0.012, 0.012, side * 0.05, 0.0, 0.083, C.amber, { bev: 0.004 }); });
+export function mirrorCap(g, side, paint, lamp = C.amber) {
+  g.at(side * 0.985, 1.075, 0.56, () => { g.skin((u, v) => { const a = u * 2 * PI; const b = (0.5 - v) * PI; const k = Math.cos(b) ** 0.55; const c = Math.cos(a); const s = Math.sin(a); return [Math.sin(b) * 0.118, 0.012 + Math.sign(s) * Math.abs(s) ** 0.7 * k * 0.078, Math.max(-0.052, c * k * 0.095)]; }, 36, 22, paint); g.box(0.2, 0.122, 0.004, 0, -0.049, -0.0535, C.black, { bev: 0.0015 }); g.box(0.182, 0.108, 0.003, 0, -0.042, -0.0562, surf('#dfe5e7', 0.05, 1, PAINT), { bev: 0.001 }); g.box(0.12, 0.012, 0.012, side * 0.05, 0.0, 0.083, lamp, { bev: 0.004 }); });
   g.at(side * 0.86, 1.01, 0.58, () => g.loft([[0, 0, 0, 0.018, 0.05], [side * 0.03, 0.03, 0, 0.02, 0.045], [side * 0.07, 0.045, -0.01, 0.02, 0.04]], C.black, { seg: 18 }));
 }
 
@@ -196,7 +197,7 @@ function lining(g, paint) {
   { const a = (z, y, k = 0.088) => { const p = shellAt(angleAt(z, y), y); return [p[0] - k, y, p[2]]; }; g.tube([...span(1.0, 0.39, 6).map(y => a(CAR.door[1] - 0.012, y)), a(CAR.door[1] - 0.05, 0.352), ...span(0.62, -0.2, 6).map(z => a(z, 0.349)), a(CAR.door[0] + 0.05, 0.352), ...span(0.39, 1.04, 6).map(y => a(CAR.door[0] + 0.012, y))], 0.008, C.seal, { seg: 8, steps: 3 }); }
   MATS.forEach(([x, y, z], i) => { const f = () => floorMat(g, x, y - 0.012, z); if (i) f(); else g.part('work', f); }); g.patch([-0.78, FLOOR_Y, -1.23], [1.56, 0, 0], [0, 0.74, -0.2], C.carpet, { max: 0.4 }); g.box(1.1, 0.02, 0.3, 0, 1.06, -1.52, C.dash, { bev: 0.004, max: 0.4 });
 }
-function cabin(g) { const st = C.dash;
+export function cabin(g) { const st = C.dash;
   // dashboard
   const prof = [[0.955, 0.9], [0.945, 0.74], [0.955, 0.56], [0.94, 0.47], [0.9, 0.425], [0.83, 0.41], [0.76, 0.42], [0.66, 0.46], [0.5, 0.6]]; const py = curve(prof.map((p, i) => [i, p[0]])); const pz = curve(prof.map((p, i) => [i, p[1]])); lay(g, (q, v) => [q * (0.775 - 0.02 * v / 8), py(v) - 0.012 * q ** 4, pz(v) - 0.02 * q * q + 0.012 * Math.exp(-((q / 0.2) ** 2)) * (v > 2 && v < 6 ? -1 : 0)], span(-1, 1, 30), () => span(0, 8, 24), st, { out: () => [0, 0.5, -1] });
   g.box(1.44, 0.03, 0.012, 0, 0.79, 0.411, C.trim, { bev: 0.004, max: 0.3 }); for (const [x, w] of [[-0.64, 0.17], [-0.36, 0.3], [0.0, 0.26], [0.66, 0.14]]) { g.box(w, 0.052, 0.01, x, 0.835, 0.409, C.black, { bev: 0.004 }); for (let i = 0; i < 4; i++) g.box(w - 0.02, 0.0028, 0.006, x, 0.842 + i * 0.011, 0.4035, C.dashLt, { bev: 0 }); }

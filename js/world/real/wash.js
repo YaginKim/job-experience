@@ -3,12 +3,13 @@
 import { Geo, MAT, surf, hex } from './geo.js';
 import { walls, wallSheet, propOutline, placeKey } from './workshop.js';
 import { wsheet } from './wash-layout.js';
-import { carBody, carGlass, C as PAINT } from './wash-car.js';
+import { carGlass } from './wash-car.js';
+import { stonicBody, stonicGlass } from './wash-stonic.js';
 import * as P from './wash-props.js';
 
 const { M } = P;
 export const H = 3.3;
-export const VERSION = 'wash-7'; // raise when the model or the light changes
+export const VERSION = 'wash-8'; // raise when the model or the light changes
 const deg = Math.PI / 180; const LY = 2.72; // height of the tubes
 
 // Mid-morning sun looking down the ramp; the tubes do nearly all the work.
@@ -63,8 +64,8 @@ export function describe(place, sizeOf = () => [0.8, 0.6]) {
   P.hangingHose(st, car.x - 1.95, car.z + 1.55, H, 1.62, M.hoseRed, 0.16); P.hangingHose(st, car.x + 1.75, car.z - 1.35, H, 1.62, M.hoseBlk, -0.14);
   { const run = [[-3.6, H - 0.5, N + 0.62], [-3.6, H - 0.5, -3.0], [car.x - 1.95, H - 0.12, car.z + 1.55]]; st.tube(run, 0.012, M.hoseRed, { seg: 8, steps: 8 }); }
 
-  // ---- the next bay: another car, finished and waiting
-  { const x = 4.6; const z = -2.55; if (stand(x, z, 2.0, 4.2, g => carBody(g, PAINT.white, PAINT.white, 'plate2'))) for (const p of carGlass()) panes.push({ geo: p.geo, x, z, ry: 0, tint: p.tint }); }
+  // ---- the next bay: a white Stonic, finished and waiting
+  { const x = 4.6; const z = -2.55; if (stand(x, z, 2.0, 4.2, g => stonicBody(g))) for (const p of stonicGlass()) panes.push({ geo: p.geo, x, z, ry: 0, tint: p.tint }); }
   stand(2.05, -5.55, 0.7, 0.7, g => P.floorFan(g), 0.35); stand(1.45, -3.1, 0.62, 0.75, g => P.vacuum(g), -0.5); stand(6.45, -5.85, 0.8, 0.8, g => P.waterTank(g)); stand(-2.35, -5.75, 0.32, 0.32, g => { P.stool(g); g.at(0, 0.46, 0, () => P.bucket(g, 0.13, 0.24)); }, 0.2); stand(-1.95, -5.95, 0.3, 0.3, g => { P.stool(g); g.at(0, 0.03, 0, () => P.stool(g)); }, -0.15); stand(-2.75, -5.95, 0.3, 0.3, g => P.bucket(g, 0.14, 0.27, M.blue), 0);
   stand(6.9, -1.0, 0.32, 0.32, g => P.stool(g), 0.3); stand(7.2, -1.45, 0.3, 0.3, g => P.bucket(g), 0); stand(7.55, 0.6, 0.35, 0.35, g => extinguisher(g), -Math.PI / 2);
 
