@@ -7,12 +7,14 @@ import { iceBin, scoop, cubes, jug, domeLid, straw } from '../../world/real/cafe
 import { surf, MAT, seeded } from '../../world/real/geo.js';
 import { draw } from './stage3.js';
 import { C, makeCup, makeGuest, liquid, stream, rain, puff } from './lib/cafe.js';
+import { livePerson, plain } from './lib/people.js';
 
 const T = 0.74; const GUEST = [-0.1, T, -0.37]; const HOT = [-0.1, T, -0.19]; const TRAY = [0.2, T, 0.1]; const SERVE = [-0.1, T, -0.17];
 const CT = 0.94; const BIN = [-0.3, CT, 0.06]; const CUP = [0.02, CT, 0.08]; const JUG = [0.26, CT, 0.06]; const SHOT = [0.43, CT, 0.08]; const LID = [0.58, CT + 0.006, 0.08];
 const TABLE_VIEW = { eye: [0.02, 1.5, 1.02], look: [0.02, 1.0, -0.2], fov: 49, table: T, wall: -0.1, clear: true, room: [-0.7, 0.3, 0.6, 1.5], center: [-0.1, 0.95, -0.1], ext: 0.95 };
 const MAKE_VIEW = { eye: [0.12, 1.55, 1.06], look: [0.12, 1.06, 0.05], fov: 42, table: CT, wall: 0.08, clear: true, room: [-0.8, 0.3, 0.9, 1.4], center: [0.1, 1.05, 0], ext: 0.85 };
 export const setup = { icon: '🧊', sheet: '항의 응대 순서', steps: STEPS, view: TABLE_VIEW };
+const SEAT = [0.45, -0.34]; // the height of the chair, how far from the table
 const LOOK = { sweater: surf('#c08a3e', 0.95, 0, MAT.FABRIC), hair: surf('#2b211d', 0.5), mask: null, top: 0.43 };
 
 const TUM = { r0: 0.031, r1: 0.043, h: 0.12 }; const at = k => lerp(TUM.r0, TUM.r1, k); const N = 24;
@@ -30,9 +32,9 @@ function tumbler(st, pos, o = {}) {
 
 export async function run(task, st) {
   // ---------------------------------------------------------------- 1) the guest at table 3
-  const table = () => { st.put(g => serveTray(g, 0.4, 0.28), TRAY); const g = makeGuest(st, LOOK, GUEST); g.show(); return g; }; const hotCup = (pos) => { const c = makeCup(st, { at: pos, obj: 'drink', plate: true, turn: 0.4, carry: { lift: 0.05 } }); c.fill(0.86, {}); return c; };
-  let guest = table(); const hot = hotCup(HOT); let warm = 0; const steam = st.view.onTick((dt) => { warm += dt; if (warm > 0.7) { warm = 0; puff(st, [hot.p[0], hot.p[1] + 0.08, hot.p[2]], 1, { size: 0.5, up: 70, spread: 14 }); } });
-  st.step(0); st.allow(); st.hint('3번 테이블 손님이 화가 났어요'); await sleep(500); guest.react('no'); await ask(st, task.choice, { onWrong: () => guest.react('no') }); guest.react('yes'); say(st, '…네, 그럼 빨리 다시 부탁해요. 아이스 아메리카노요.'); await sleep(1500);
+  const table = async () => { st.put(g => serveTray(g, 0.4, 0.28), TRAY); const live = await livePerson(st, 'wind', [GUEST[0], 0, SEAT[1]], 0, { sit: SEAT[0], arms: 'table', lamp: 1.35 }); if (live) { live.smile(0, 10); return live; } const g = plain(st, makeGuest(st, LOOK, GUEST)); g.show(); return g; }; const hotCup = (pos) => { const c = makeCup(st, { at: pos, obj: 'drink', plate: true, turn: 0.4, carry: { lift: 0.05 } }); c.fill(0.86, {}); return c; };
+  let guest = await table(); const hot = hotCup(HOT); let warm = 0; const steam = st.view.onTick((dt) => { warm += dt; if (warm > 0.7) { warm = 0; puff(st, [hot.p[0], hot.p[1] + 0.08, hot.p[2]], 1, { size: 0.5, up: 70, spread: 14 }); } });
+  st.step(0); st.allow(); st.hint('3번 테이블 손님이 화가 났어요'); await sleep(500); guest.react('no'); guest.speak(2600); await ask(st, task.choice, { onWrong: () => guest.react('no') }); guest.react('yes'); guest.tell('…네, 그럼 빨리 다시 부탁해요. 아이스 아메리카노요.'); await sleep(1500);
 
   // ---------------------------------------------------------------- 2) the wrong drink
   st.step(1); st.allow('drink'); await place(st, hot, { to: st.spot([TRAY[0], T + 0.008, TRAY[2]]), r: 125, zone: [130, 60], hint: '<em>잘못 나온 음료</em>를 <em>쟁반</em>에 담아 가져가요' }); sfx.clink(); hot.lock(); say(st, ''); st.toast('바로 새로 만들어요!', 1000); await sleep(900); steam();
@@ -57,8 +59,8 @@ export async function run(task, st) {
   st.step(5); st.allow('lid'); await place(st, ld, { to: st.spot([CUP[0], top, CUP[2]]), r: 90, zone: [72, 34], hint: '<em>뚜껑</em>을 컵 위에 덮어요' }); ld.remove(); cup.cap(); sfx.snap(); await anim(420, t => cup.straw(t), ease.out); sfx.tap(); const e = above(0, 0.12); st.floatText(e.x, e.y, '아이스 아메리카노!'); st.sparkle(e.x, e.y + 60); await sleep(1100);
 
   // ---------------------------------------------------------------- 7) back to the guest
-  if (!(await st.move(task.prop, TABLE_VIEW))) throw new Error('no table'); guest = table(); const good = tumbler(st, [TRAY[0], T + 0.008, TRAY[2]]).full(); st.step(6); st.allow('cup'); say(st, ''); await place(st, good, { to: st.spot(SERVE), r: 130, zone: [100, 46], hint: '새로 만든 <em>아이스 아메리카노</em>를 손님 앞에 놓아요' });
-  sfx.clink(); good.lock(); guest.react('yes'); say(st, '빨리 바꿔 주셔서 고마워요. 아까는 화내서 미안해요.'); sfx.great(); await sleep(2400); say(st, ''); void K;
+  if (!(await st.move(task.prop, TABLE_VIEW))) throw new Error('no table'); guest = await table(); const good = tumbler(st, [TRAY[0], T + 0.008, TRAY[2]]).full(); st.step(6); st.allow('cup'); say(st, ''); await place(st, good, { to: st.spot(SERVE), r: 130, zone: [100, 46], hint: '새로 만든 <em>아이스 아메리카노</em>를 손님 앞에 놓아요' });
+  sfx.clink(); good.lock(); guest.react('yes'); guest.tell('빨리 바꿔 주셔서 고마워요. 아까는 화내서 미안해요.'); sfx.great(); await sleep(2400); say(st, ''); void K;
   await st.result({ head: '항의 응대 끝! 🧊', rows: [['한 일', '사과하고 아이스 아메리카노를 새로 만들어 드렸어요'], ['실수', `${st.mistakes}번`]], quality: score(st) });
   await st.close(); return { quality: score(st) };
 }

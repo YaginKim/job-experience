@@ -5,6 +5,8 @@ import { ask, say, score } from '../kits/common.js';
 import { surf, MAT } from '../../world/real/geo.js';
 import { person } from '../../world/real/meal-tools.js';
 import { BOX, P, TOP, card, draw, film } from './lib/bakery.js';
+import { visitor } from './lib/shop.js';
+import { livePerson, plain } from './lib/people.js';
 
 const NET = [-0.44, TOP, 0.03]; const SPOTS = Array.from({ length: 10 }, (_, i) => [NET[0] - 0.24 + (i % 5) * 0.12, TOP + 0.0068, NET[2] + (i < 5 ? -0.085 : 0.075)]); const BAD = { 3: 'burnt', 6: 'flat' }; const PLATE = [-0.02, TOP, -0.16]; const BOXES = Array.from({ length: 4 }, (_, i) => [0.2 + (i % 2) * 0.23, TOP + 0.001, -0.02 + Math.floor(i / 2) * 0.17]); const LIDS = [0.72, TOP, -0.12]; const ROLL = [0.72, TOP, 0.14];
 export const setup = { icon: '📦', sheet: '포장 순서', steps: STEPS, view: { eye: [0.05, 1.6, 0.94], look: [0.05, 0.9, 0.05], fov: 50, table: TOP, wall: 0.05, clear: true, room: [-0.8, 0.38, 0.8, 1.9], center: [0, 0.92, 0.05], ext: 1.0 } };
@@ -28,7 +30,7 @@ export async function run(task, st) {
   st.floatText(st.xy([0.3, TOP, 0.05]).x, 330, '포장 완성!'); sfx.ok(); await sleep(600);
 
   // ---------------------------------------------------------------- 4) 알려 주기
-  st.step(3); st.allow(); const who = st.put(g => { person(g, { sweater: surf('#3f6b5c', 0.95, 0, MAT.FABRIC), long: true, hair: surf('#3a2820', 0.7) }); g.at(0, 1.42, -0.148, () => P.recolour(g, P.B.apron, surf('#2c2a28', 0.9), q => P.bakerApron(q))); }, [1.55, 0, 0.62], [0, -1.15, 0]); await st.aim({ eye: [0.0, 1.55, 1.12], look: [0.92, 1.36, 0.6], fov: 48 }, 900); await anim(700, (t) => { who.position.x = 1.9 - 0.35 * t; }); V.onTick((dt, t) => { who.scale.y = 1 + Math.sin(t * 1.6) * 0.0025; }); st.hint('카페 직원이 머핀을 가지러 왔어요. 이름표를 떠올리며 <em>정확히</em> 알려 줘요');
-  if (task.choice?.question) await ask(st, task.choice, { who: '카페 직원', onWrong: () => anim(600, (_, t) => { who.rotation.y = -1.15 + Math.sin(t * 12) * 0.08 * (1 - t); }) }); say(st, ''); await anim(600, (_, t) => { who.rotation.x = Math.sin(t * Math.PI) * 0.1; }); sfx.great(); await sleep(400);
+  st.step(3); st.allow(); const who = await livePerson(st, 'track', [2.1, 0, 0.62], -1.15) || plain(st, visitor(st, (g) => { person(g, { sweater: surf('#3f6b5c', 0.95, 0, MAT.FABRIC), long: true, hair: surf('#3a2820', 0.7) }); g.at(0, 1.42, -0.148, () => P.recolour(g, P.B.apron, surf('#2c2a28', 0.9), q => P.bakerApron(q))); }, [1.9, 0, 0.62], -1.15)); await st.aim({ eye: [0.0, 1.55, 1.12], look: [0.92, 1.36, 0.6], fov: 48 }, 900); await who.walk(1.55, 0.62, 1100, -1.15); st.hint('카페 직원이 머핀을 가지러 왔어요. 이름표를 떠올리며 <em>정확히</em> 알려 줘요');
+  who.speak(2400); if (task.choice?.question) await ask(st, task.choice, { who: '카페 직원', onWrong: () => who.react('no') }); who.tell('아, 우유가 들어 있군요. 손님께 꼭 말씀드릴게요!', '카페 직원'); sfx.great(); await who.react('yes'); await sleep(1300); say(st, '');
   await st.result({ head: '머핀 포장 끝! 📦', rows: [['팔 머핀', '8개 (4상자)'], ['골라낸 것', '탄 머핀 1개, 꺼진 머핀 1개'], ['이름표', '밀 · 달걀 · 우유가 들어 있어요'], ['실수', `${st.mistakes}번`]], quality: score(st) }); await st.close(); return { quality: score(st) };
 }

@@ -1,10 +1,10 @@
-// 자료 찾기 도와드리기: 어르신 부탁에 대답 고르기(관리자 선택지) → 검색 PC에서 '공룡' 검색 →
-// 결과 중 손주에게 읽어 줄 수 있고 지금 빌릴 수 있는 책 고르기 → 청구기호를 메모지에 옮겨 적기 → 메모 건네기.
+// 자료 찾기 도와드리기: 이용자 부탁에 대답 고르기(관리자 선택지) → 검색 PC에서 '공룡' 검색 →
+// 결과 중 조카에게 읽어 줄 수 있고 지금 빌릴 수 있는 책 고르기 → 청구기호를 메모지에 옮겨 적기 → 메모 건네기.
 import { openStage, Piece, sfx, sleep, ease } from '../stage.js';
 import { OUT, ask, say, setMood, personSvg, shuffle, score } from './common.js';
 import { room } from './library.js';
 
-export const STEPS = ['어르신께 대답하기', '검색 PC에서 검색하기', '알맞은 책 고르기', '청구기호를 메모지에 적기', '메모를 어르신께 드리기'];
+export const STEPS = ['이용자에게 대답하기', '검색 PC에서 검색하기', '알맞은 책 고르기', '청구기호를 메모지에 적기', '메모를 이용자에게 드리기'];
 const DESK = 620;
 const MON = { x0: 580, y0: 140, w: 540, h: 340 };
 const MX = MON.x0 + MON.w / 2;
@@ -14,7 +14,7 @@ const MEMO = { x: 1170, y: 596 };
 const WORDS = ['공룡', '요리', '우주', '자동차'];
 const RESULTS = [
   { title: '티라노가 나타났어요', kind: '어린이 그림책', call: '유 808 티2', state: '대출 가능', ok: true },
-  { title: '공룡 화석 연구', kind: '전문서 (어른)', call: '457.5 공27', state: '대출 가능', why: '어른이 공부하는 어려운 책이에요. 손주에게 읽어 줄 책이 아니에요' },
+  { title: '공룡 화석 연구', kind: '전문서 (어른)', call: '457.5 공27', state: '대출 가능', why: '어른이 공부하는 어려운 책이에요. 조카에게 읽어 줄 책이 아니에요' },
   { title: '공룡 대탐험', kind: '어린이 그림책', call: '유 457 공1', state: '대출 중', why: '지금 다른 사람이 빌려 가서 서가에 없어요. <b>대출 가능</b>한 책을 골라요' },
 ];
 
@@ -38,9 +38,9 @@ export async function run(task) {
   // ---------------------------------------------------------------- 1) 대답
   st.step(0); st.allow();
   scr.innerHTML = `<text x="${MX}" y="${MON.y0 + 170}" text-anchor="middle" font-size="32" font-weight="900" fill="#2f6aa5">📚 자료 검색</text>`;
-  st.hint('어르신이 책을 찾고 계세요. 뭐라고 할까요?');
-  await ask(st, task.choice, { who: '어르신' });
-  say(st, '그래 주면 고맙지요.', '어르신');
+  st.hint('이용자가 책을 찾고 있어요. 뭐라고 할까요?');
+  await ask(st, task.choice, { who: '이용자' });
+  say(st, '정말요? 고마워요!', '이용자');
 
   // ---------------------------------------------------------------- 2) 검색
   st.step(1); st.allow('word');
@@ -53,13 +53,13 @@ export async function run(task) {
     <text x="${MON.x0 + 18}" y="${MON.y0 + 116}" font-size="20" font-weight="800" fill="#6b7680">검색어 고르기</text>
     ${words.map((w, i) => `<g id="lsW${i}" data-obj="word" data-w="${w}"><rect x="${MON.x0 + 16 + i * (cw + 10)}" y="${MON.y0 + 134}" width="${cw}" height="62" rx="31" fill="#dff3ff" stroke="#2f6aa5" stroke-width="2"/>
       <text x="${MON.x0 + 16 + i * (cw + 10) + cw / 2}" y="${MON.y0 + 174}" text-anchor="middle" font-size="26" font-weight="900" fill="#2f6aa5">${w}</text></g>`).join('')}`;
-  st.hint('어르신이 찾는 책에 맞는 <em>검색어</em>를 눌러요');
+  st.hint('이용자가 찾는 책에 맞는 <em>검색어</em>를 눌러요');
   const right = words.indexOf('공룡');
   st.guide('tap', { x: MON.x0 + 16 + right * (cw + 10) + cw / 2, y: MON.y0 + 165 });
   await new Promise((res) => {
     words.forEach((w, i) => $(`#lsW${i}`).addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (w !== '공룡') { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">어르신은 <b>${w}</b> 책이 아니라 <b>공룡</b> 책을 찾으세요</span>`, 2000); return; }
+      if (w !== '공룡') { st.addMistake(); sfx.no(); st.toast(`<span class="hs-warn">이용자는 <b>${w}</b> 책이 아니라 <b>공룡</b> 책을 찾고 있어요</span>`, 2000); return; }
       res();
     }));
   });
@@ -84,7 +84,7 @@ export async function run(task) {
       <text x="${MON.x0 + 24}" y="${y + 70}" font-size="19" font-weight="800" fill="#6b7680">${r.kind} · ${r.call}</text>
       <rect x="${MON.x0 + MON.w - 136}" y="${y + 26}" width="116" height="36" rx="18" fill="${r.state === '대출 가능' ? '#3cb371' : '#e2463a'}"/>
       <text x="${MON.x0 + MON.w - 78}" y="${y + 51}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${r.state}</text></g>`; }).join('')}`;
-  st.hint('<em>손주에게 읽어 줄 수 있고</em>, <em>지금 빌릴 수 있는</em> 책을 골라요');
+  st.hint('<em>조카에게 읽어 줄 수 있고</em>, <em>지금 빌릴 수 있는</em> 책을 골라요');
   const okRow = rows.findIndex(r => r.ok);
   await new Promise((res) => {
     rows.forEach((r, i) => $(`#lsR${i}`).addEventListener('pointerdown', (e) => {
@@ -104,7 +104,7 @@ export async function run(task) {
   st.scene.insertAdjacentHTML('beforeend', `<g id="lsCall" data-obj="call"><rect x="-70" y="-20" width="140" height="40" rx="8" fill="#2f6aa5" ${OUT}/><text y="7" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${call}</text></g>`);
   const tag = new Piece($('#lsCall'), MON.x0 + 170, rowY + RH + 22).set({ s: 0.3 });
   await tag.to({ s: 1 }, 260, ease.back);
-  st.hint('어르신이 서가에서 찾으실 수 있게 <em>청구기호</em>를 <em>메모지</em>에 옮겨 적어요');
+  st.hint('이용자가 서가에서 찾을 수 있게 <em>청구기호</em>를 <em>메모지</em>에 옮겨 적어요');
   st.zone('memo', MEMO.x, MEMO.y, 70, 50);
   st.guide('drag', { x: tag.x, y: tag.y }, MEMO);
   await st.drag(tag, { zones: [{ x: MEMO.x, y: MEMO.y, r: 110 }] });
@@ -118,7 +118,7 @@ export async function run(task) {
 
   // ---------------------------------------------------------------- 5) 건네기
   st.step(4); st.allow('memo');
-  st.hint('<em>메모</em>를 어르신께 드려요');
+  st.hint('<em>메모</em>를 이용자에게 드려요');
   st.zone('hand', HAND.x, HAND.y, 80, 60);
   st.guide('drag', MEMO, HAND);
   await st.drag(memo, { zones: [{ x: HAND.x, y: HAND.y, r: 140 }] });
@@ -126,7 +126,7 @@ export async function run(task) {
   memo.el.removeAttribute('data-obj'); sfx.snap();
   await memo.to({ x: HAND.x + 20, y: HAND.y + 20, s: 0.6, r: -8 }, 200);
   setMood(st, 'lsGran', 'happy');
-  say(st, '어린이 서가에서 이 번호를 찾으면 되는구나. 고마워요!', '어르신');
+  say(st, '어린이 서가에서 이 번호를 찾으면 되는군요. 고마워요!', '이용자');
   sfx.great();
   await sleep(2200);
   say(st, '');

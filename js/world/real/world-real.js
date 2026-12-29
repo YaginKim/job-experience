@@ -286,7 +286,8 @@ export function createRealWorld(container, job) {
 
   const api = {
     update, controls, level: 'high', frameMs: 0, lightStage: '', real: true,
-    setActiveProps(ids) { activeIds = new Set(ids); setMarkers(ids); }, getTarget: () => target, focusOn, unfocus, openTask,
+    /** Tasks waiting in the room; while a task is being done their marks stay away. */
+    setActiveProps(ids) { activeIds = new Set(ids); if (!focus?.view) setMarkers(ids); }, getTarget: () => target, focusOn, unfocus, openTask,
     /** id of the first prop of this kind, for tasks that use two places */
     propOf: type => job.place.props.find(p => p.type === type)?.id,
     getPlayer: () => ({ x: player.x, z: player.z, y: player.y, yaw: head.rotation.y }), propLabel: id => propAt.get(id)?.prop.label || '',

@@ -1,6 +1,7 @@
 // The order counter of 포딩 카페 seen from behind it: till, card reader, pagers, and the guest on the other side.
 import { draw, FONT } from '../stage3.js';
 import { makeGuest, HALF } from './cafe.js';
+import { livePerson, plain } from './people.js';
 import { POS, posStand, cardReader, pager } from '../../../world/real/cafe-props.js';
 
 export const CT = 0.94; export const GUEST = [0.04, 0.958, -0.2]; export const TILL = [0.475, CT, -0.02]; export const READER = [0.24, CT, -0.03]; export const PAGER = [-0.13, CT, 0.02];
@@ -18,5 +19,10 @@ export function dressCounter(st, { screen = null, pagers = true } = {}) {
 }
 /** Corners in the room of a rectangle on the till's screen, given in screen pixels (940 × 705). */
 export function onTill(x, y, w, h) { const c = Math.cos(POS.tilt); const s = Math.sin(POS.tilt); return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([a, b]) => { const u = (a / 940 - 0.5) * POS.w; const v = (0.5 - b / 705) * POS.h; return [TILL[0] + u, TILL[1] + POS.y + v * c, TILL[2] + POS.z + v * s + 0.002]; }); }
-export const counterGuest = (st, opt) => makeGuest(st, { top: 0.42, ...opt }, GUEST);
+/** The guest on the other side: a lifelike one, or the simple figure opt when the model cannot be loaded. */
+export async function counterGuest(st, name, opt) {
+  const g = await livePerson(st, name, [GUEST[0] - 1.5, 0, STAND], 0); if (!g) return plain(st, makeGuest(st, { top: 0.42, ...opt }, GUEST));
+  g.come = () => g.walk(GUEST[0], STAND, 1700, 0); g.show = () => { g.mesh.position.x = GUEST[0]; }; return g;
+}
+const STAND = -0.36;
 export { draw };

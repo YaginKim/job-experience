@@ -22,8 +22,8 @@ const ON_CUP = { at: [0, 0.034, 0.0478], rot: [0.28, 0, 0] };
 
 export async function run(task, st) {
   // ---------------------------------------------------------------- 1) the conversation
-  dressCounter(st); let guest = counterGuest(st, GUEST); st.step(0); st.allow(); st.hint('손님이 와요'); await sleep(350); await guest.come(-0.9, 1000);
-  await ask(st, task.choice, { onWrong: () => guest.react('no') }); guest.react('yes'); say(st, '다행이다… 그럼 두유 라테로 주세요. 꼭 깨끗하게 부탁해요!'); await sleep(2300); say(st, '');
+  dressCounter(st); let guest = await counterGuest(st, 'tweed', GUEST); st.step(0); st.allow(); st.hint('손님이 와요'); await sleep(350); await guest.come(-0.9, 1000); guest.speak(2600);
+  await ask(st, task.choice, { onWrong: () => guest.react('no') }); guest.react('yes'); guest.tell('다행이다… 그럼 두유 라테로 주세요. 꼭 깨끗하게 부탁해요!'); await sleep(2300); say(st, '');
 
   // ---------------------------------------------------------------- 2) a clean pitcher
   const bar = st.propOf('espresso'); const there = await st.move(bar || task.prop, BREW_VIEW); if (!there) throw new Error('no bar'); const V = st.view; dressBar(st); const swap = Math.random() < 0.5; const A = [0.235, T, 0.225]; const B = [0.385, T, 0.225];
@@ -58,8 +58,8 @@ export async function run(task, st) {
   const face = [CUP[0] + ON_CUP.at[0], T + ON_CUP.at[1], CUP[2] + ON_CUP.at[2]]; await place(st, sticker, { to: st.spot(face, ON_CUP.rot), r: 84, zone: [62, 40], hint: "<em>'두유' 스티커</em>를 잔에 붙여요<small>다른 직원도 알 수 있게 표시해요</small>" }); sfx.snap(); sticker.lock(); st.sparkle(sticker.x, sticker.y); await sleep(900);
 
   // ---------------------------------------------------------------- 7) to the guest
-  if (!(await st.move(task.prop, COUNTER_VIEW))) throw new Error('no counter'); dressCounter(st); guest = counterGuest(st, GUEST); guest.show(); const mine = makeCup(st, { at: [-0.2, CT, 0.16], obj: 'cup', turn: 0.5, carry: { lift: 0.05 } }); mine.fill(0.94, { milk: 1, art: 0.8 }); st.view.mesh(paper(0.048, 0.024), { parent: mine.node, paper: label(st), ...ON_CUP });
-  st.step(6); st.allow('cup'); await place(st, mine, { to: st.spot([HANDS[0], CT + 0.018, HANDS[2]]), r: 130, zone: [100, 46], hint: '<em>잔</em>을 손님 앞에 놓아 드려요' }); sfx.clink(); mine.lock(); guest.react('yes'); say(st, '두유로, 깨끗한 피처로 만들어 주셨네요. 정말 고마워요!'); sfx.great(); await sleep(2200); say(st, '');
+  if (!(await st.move(task.prop, COUNTER_VIEW))) throw new Error('no counter'); dressCounter(st); guest = await counterGuest(st, 'tweed', GUEST); guest.show(); const mine = makeCup(st, { at: [-0.2, CT, 0.16], obj: 'cup', turn: 0.5, carry: { lift: 0.05 } }); mine.fill(0.94, { milk: 1, art: 0.8 }); st.view.mesh(paper(0.048, 0.024), { parent: mine.node, paper: label(st), ...ON_CUP });
+  st.step(6); st.allow('cup'); guest.pose('take', 600); await place(st, mine, { to: st.spot([HANDS[0], CT + 0.018, HANDS[2]]), r: 130, zone: [100, 46], hint: '<em>잔</em>을 손님 앞에 놓아 드려요' }); sfx.clink(); mine.lock(); guest.react('yes'); guest.tell('두유로, 깨끗한 피처로 만들어 주셨네요. 정말 고마워요!'); sfx.great(); await sleep(2200); say(st, '');
   await st.result({ head: '알레르기 손님 응대 끝! 🥛', rows: [['만든 음료', '두유 라테 (깨끗한 피처)'], ['실수', `${st.mistakes}번`]], quality: score(st) });
   await st.close(); return { quality: score(st) };
 }
