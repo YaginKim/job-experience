@@ -24,14 +24,14 @@ const rose = tile('stripe', 2.6, [0.82, 0.79, 0.78], [0.72, 0.36, 0.34], { fold:
 const print = { kind: 8, pic: 'print', scale: 1, a: [0.80, 0.80, 0.80], rough: 0.80, f0: 0.022, sheen: 0.08, fold: 0.0014 };
 
 /** Pictures of hair, eyes and lashes that several people share lie in assets/people/face; the others have their own hair. */
-const HAIR = { black: ['fish', 'tweed', 'wind', 'leather', 'track', 'photo', 'coat'], ash: ['stripe', 'pink', 'red'] }; const SHORT_LASH = ['fish', 'tweed', 'wind', 'leather', 'track', 'coat', 'stripe'];
+const HAIR = { black: ['boucle', 'fish', 'tweed', 'wind', 'leather', 'track', 'photo', 'coat'], ash: ['stripe', 'pink', 'red'] }; const SHORT_LASH = ['fish', 'tweed', 'wind', 'leather', 'track', 'coat', 'stripe'];
 export function faceFile(name, what) { if (what === 'eye') return 'face/eye.jpg'; if (what === 'lash') return `face/lash-${SHORT_LASH.includes(name) ? 'short' : 'long'}.webp`; const c = Object.keys(HAIR).find(k => HAIR[k].includes(name)); return c ? `face/hair-${c}.webp` : 'hair.webp'; }
 
 /** Hair that grows out of the head, and brows of the same colour: a = tint, sheen = how much it shines; brows: scale = how strong. */
 const tress = (brow, sheen = 1, strong = 0.82) => ({ hair: { a: [1, 1, 1], sheen }, brows: { a: brow, scale: strong }, eyes: { scale: 0.35 } });
 
 export const LOOKS = {
-  boucle: { jacket: teddy, pocket: teddy, top: dark, shorts: dark, trim: dark, boot: { kind: 6, pic: 'sherpa', scale: 24, a: [0.30, 0.150, 0.070], bump: 0.0006, sheen: 0.16, rough: 0.95, f0: 0.02 }, sole: plain([0.27, 0.145, 0.072]), tights: { kind: 7 } },
+  boucle: { ...tress([0.018, 0.015, 0.014]), jacket: teddy, pocket: teddy, top: dark, shorts: dark, trim: dark, boot: { kind: 6, pic: 'sherpa', scale: 24, a: [0.30, 0.150, 0.070], bump: 0.0006, sheen: 0.16, rough: 0.95, f0: 0.02 }, sole: plain([0.27, 0.145, 0.072]), tights: { kind: 7 } },
   /* a fish costume */
   fish: { ...tress([0.018, 0.015, 0.014]), print, printb: 'print', seam: plain([0.030, 0.032, 0.045]), dark: BLACK, cap: plain([0.012, 0.012, 0.014], { fold: 0.0012 }), tee: plain([0.075, 0.075, 0.080]), pants: BLACK, sock: plain([0.74, 0.73, 0.71]), shoe: shoe([0.018, 0.018, 0.021], { rough: 0.85 }), sole: shoe([0.70, 0.69, 0.66]), beads: plain([0.55, 0.42, 0.36], { rough: 0.25, f0: 0.05, sheen: 0, fold: 0 }) },
   tweed: { ...tress([0.018, 0.015, 0.014]), jacket: tweed, lapel: tweed, pocket: tweed, vest: plain([0.012, 0.013, 0.016], { fold: 0.0008 }), vline: 'vest', btn: plain([0.02, 0.02, 0.022], { rough: 0.3, f0: 0.04, sheen: 0, fold: 0 }), chain: metal([0.62, 0.40, 0.11]), shirt: plain([0.70, 0.64, 0.51]), shcol: 'shirt', tie: plain([0.060, 0.034, 0.026], { fold: 0.0012, sheen: 0.10 }), tie2: plain([0.66, 0.23, 0.020], { sheen: 0.10 }), pants: BLACK, shoe: shoe([0.014, 0.013, 0.013], { rough: 0.35 }), sole: shoe([0.012, 0.012, 0.012]), gtop: plain([0.115, 0.010, 0.020], { rough: 0.18, f0: 0.05, sheen: 0, fold: 0 }), gwire: metal([0.55, 0.52, 0.47]) },
