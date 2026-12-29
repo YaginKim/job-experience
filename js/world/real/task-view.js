@@ -1,10 +1,11 @@
 // A task close-up inside the realistic room. The room keeps its baked light; the things the student
 // moves are lit by the same probes and sun, and throw their own shadows, drawn afresh every frame.
 import { taskLens } from './task-math.js';
+import { dress, loadPerson } from './people.js';
 
 const MOVE = 3; const FILM = 4; const GLASS = 5; // layers: things that cast shadows, see-through things, the magnifier
 
-export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry, sunDir, camera, mirror, size, inside }, at, cfg) {
+export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry, sunDir, camera, mirror, size, inside, msaa = () => 0 }, at, cfg) {
   const root = new THREE.Group(); root.position.set(at.x, 0, at.z); scene.add(root);
   // A task that does not need the prop's own face may look from another side when a wall is in the way.
   const spin = (ry, p) => [at.x + p[0] * Math.cos(ry) + p[2] * Math.sin(ry), at.z - p[0] * Math.sin(ry) + p[2] * Math.cos(ry)];
@@ -37,6 +38,8 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
     const g = toGeometry([{ geo }]); own.add(g); const m = new THREE.Mesh(g, paper || alpha < 1 ? material(alpha, paper?.tex) : solid); m.frustumCulled = false; m.layers.set(layer); m.rotation.order = 'YXZ'; m.position.set(...p); m.rotation.set(...rot); m.renderOrder = order || (alpha < 1 ? 9 : 0); parent.add(m); return m;
   }
   const group = (parent = root) => { const g = new THREE.Group(); parent.add(g); return g; };
+  /** A lifelike person (people.js) standing at the origin of parent. Hair stays out of the shadows: its cards would throw solid ones. */
+  async function person(name, parent = root) { const d = await loadPerson(name); if (gone) return null; const p = dress(d, { U, defs, own, solid: MOVE, thin: FILM }); parent.add(p.node); ticks.add(() => { p.cover.value = msaa() ? 1 : 0; }); return p; }
   /** A printed sheet the kit can draw on again and again (work orders, check lists, labels). */
   function sheet(w, h, draw) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; own.add(tex);
@@ -50,7 +53,7 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
     const rt = new THREE.WebGLRenderTarget(640, 640, { type: THREE.HalfFloatType, samples: 4 }); own.add(rt); const m = new THREE.ShaderMaterial({ vertexShader: SH.LENS_VERT, fragmentShader: SH.LENS_FRAG, uniforms: { uPic: { value: rt.texture }, uOn: { value: 1 } }, transparent: true, side: THREE.DoubleSide }); own.add(m);
     const g = new THREE.CircleGeometry(r, 48); own.add(g); const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.layers.set(GLASS); o.renderOrder = 30; parent.add(o); zoom = { rt, mat: m, x: 800, y: 450, half: 60, on: true }; return o;
   }
-  const ticks = new Set(); let move = null; let k = lens.k; // k = half the height of the picture at 1 m
+  const ticks = new Set(); let move = null; let gone = false; let k = lens.k; // k = half the height of the picture at 1 m
 
   let part = { s: 1, x: 800, y: 450 }; // the part of the task picture on the screen: see handson/zoom.js
   const view = {
@@ -58,7 +61,7 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
     /** Lets the camera draw only the enlarged part, so it is as sharp as the whole. */
     frame(cam, w, h) { if (part.s < 1.001) { if (cam.view?.enabled) cam.clearViewOffset(); return; } const k = Math.min(w / 1600, h / 900); const a = w / part.s; const b = h / part.s; cam.setViewOffset(w, h, w / 2 + (part.x - 800) * k - a / 2, h / 2 + (part.y - 450) * k - b / 2, a, b); },
     get closer() { return part.s; },
-    root, lens, eye, quat: pose.quaternion.clone(), dist: Math.hypot(...cfg.look.map((v, i) => v - cfg.eye[i])), mesh, group, sheet, glass, GLASS,
+    root, lens, eye, quat: pose.quaternion.clone(), dist: Math.hypot(...cfg.look.map((v, i) => v - cfg.eye[i])), mesh, group, person, sheet, glass, GLASS,
     zoomAt(x, y, half) { Object.assign(zoom, { x, y, half }); }, zoomOn(v) { zoom.on = v; zoom.mat.uniforms.uOn.value = v ? 1 : 0; },
     fovNow: () => Math.atan(camera.aspect >= 16 / 9 ? k : k * 16 / 9 / camera.aspect) * 360 / Math.PI, fit(cam) { cam.fov = view.fovNow(); },
     /** Walks on to another close-up of the same place; the lens jumps at once, the camera follows. */
@@ -78,7 +81,7 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
         zoomCam.position.copy(camera.position); zoomCam.quaternion.copy(camera.quaternion); zoomCam.fov = camera.fov; zoomCam.aspect = w / h; zoomCam.near = 0.04; zoomCam.far = 100; zoomCam.setViewOffset(w, h, cx - e, cy - e, e * 2, e * 2); zoomCam.updateMatrixWorld(); renderer.setRenderTarget(zoom.rt); renderer.clear(); renderer.render(scene, zoomCam);
       }
     },
-    dispose() { camera.clearViewOffset(); scene.remove(root); for (const o of own) o.dispose(); for (const l of [top, sun]) { l.rt.depthTexture.dispose(); l.rt.dispose(); } depthMat.dispose(); U.uDyn.value.set(0, 0, 0, 0); U.uDynTop.value = U.uDynSun.value = null; ticks.clear(); },
+    dispose() { gone = true; camera.clearViewOffset(); scene.remove(root); for (const o of own) o.dispose(); for (const l of [top, sun]) { l.rt.depthTexture.dispose(); l.rt.dispose(); } depthMat.dispose(); U.uDyn.value.set(0, 0, 0, 0); U.uDynTop.value = U.uDynSun.value = null; ticks.clear(); },
   };
   return view;
 }
