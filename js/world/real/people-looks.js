@@ -1,5 +1,5 @@
 // What the lifelike people (people.js) wear: one line for each piece of the model, colours are linear.
-// kind 1 = cloth with a repeating pattern (assets/people/cloth), 2 = plain cloth, leather, metal, 6 = suede, 7 = tights, 8 = printed cloth.
+// kind 1 = cloth with a repeating pattern (assets/people/cloth), 2 = plain cloth, leather, metal, 6 = suede, 7 = tights, 8 = printed cloth, 9 = stripes or ribs that go round the body.
 
 const plain = (a, o = {}) => ({ kind: 2, a, ...o });
 const tile = (pic, scale, a, b, o = {}) => ({ kind: 1, pic, scale, a, b, rough: 0.95, f0: 0.015, sheen: 0.10, fold: 0.0004, ...o });
@@ -23,8 +23,13 @@ const sky = tile('stripe', 2.6, [0.78, 0.80, 0.82], [0.23, 0.46, 0.74], { fold: 
 const rose = tile('stripe', 2.6, [0.82, 0.79, 0.78], [0.72, 0.36, 0.34], { fold: 0.0010 });
 const print = { kind: 8, pic: 'print', scale: 1, a: [0.80, 0.80, 0.80], rough: 0.80, f0: 0.022, sheen: 0.08, fold: 0.0014 };
 
+/* the pupils of the cafeteria: the colours they always had */
+const round = (pic, repeat, a, b, o = {}) => ({ kind: 9, pic, scale: repeat, a, b, rough: 0.95, f0: 0.014, sheen: 0.08, fold: 0.0010, ...o });
+const YELLOW = [0.60, 0.325, 0.048]; const GREEN = [0.085, 0.265, 0.135]; const IVORY = [0.74, 0.72, 0.64]; const BLUE = [0.050, 0.100, 0.195]; const white = plain([0.76, 0.76, 0.75]);
+const trainers = { shoe: shoe([0.74, 0.74, 0.73], { rough: 0.5 }), sole: shoe([0.70, 0.70, 0.69]), lace: plain([0.66, 0.66, 0.65]) };
+
 /** Pictures of hair, eyes and lashes that several people share lie in assets/people/face; the others have their own hair. */
-const HAIR = { black: ['boucle', 'fish', 'tweed', 'wind', 'leather', 'track', 'photo', 'coat'], ash: ['stripe', 'pink', 'red'] }; const SHORT_LASH = ['fish', 'tweed', 'wind', 'leather', 'track', 'coat', 'stripe'];
+const HAIR = { black: ['boucle', 'fish', 'tweed', 'wind', 'leather', 'track', 'photo', 'coat', 'polo', 'band', 'ribbed'], ash: ['stripe', 'pink', 'red'] }; const SHORT_LASH = ['fish', 'tweed', 'wind', 'leather', 'track', 'coat', 'stripe', 'polo', 'ribbed'];
 export function faceFile(name, what) { if (what === 'eye') return 'face/eye.jpg'; if (what === 'lash') return `face/lash-${SHORT_LASH.includes(name) ? 'short' : 'long'}.webp`; const c = Object.keys(HAIR).find(k => HAIR[k].includes(name)); return c ? `face/hair-${c}.webp` : 'hair.webp'; }
 
 /** Hair that grows out of the head, and brows of the same colour: a = tint, sheen = how much it shines; brows: scale = how strong. */
@@ -46,4 +51,7 @@ export const LOOKS = {
   stripe: { ...tress([0.050, 0.040, 0.035]), jacket: sky, jcol: sky, pocket: sky, stitch: plain([0.15, 0.33, 0.56]), cordl: plain([0.78, 0.79, 0.80]), tee: plain([0.75, 0.75, 0.74]), teecol: 'tee', pants: plain([0.145, 0.160, 0.185], { fold: 0.0008 }), shoe: shoe([0.50, 0.35, 0.12], { rough: 0.8 }), sole: shoe([0.58, 0.44, 0.20]), lace: plain([0.62, 0.50, 0.26]) },
   pink: { ...tress([0.045, 0.036, 0.031]), jacket: rose, jcol: rose, bow: plain([0.58, 0.29, 0.30]), skirt: plain([0.125, 0.17, 0.245], { fold: 0.0008 }), sock: plain([0.76, 0.76, 0.75]), shoe: shoe([0.020, 0.019, 0.020], { rough: 0.28, f0: 0.04 }), sole: shoe([0.017, 0.017, 0.017]), strap: 'shoe' },
   red: { ...tress([0.045, 0.036, 0.031]), jacket: plain([0.58, 0.040, 0.036], { fold: 0.0012 }), jcol: 'jacket', tee: plain([0.76, 0.76, 0.74]), teecol: 'tee', pants: denim([0.44, 0.59, 0.76], [0.17, 0.29, 0.46]), shoe: shoe([0.026, 0.024, 0.024]), sole: shoe([0.045, 0.040, 0.036]) },
+  polo: { ...tress([0.018, 0.015, 0.014]), ...trainers, jacket: round('lines', 2 / 0.088, YELLOW, [0.045, 0.058, 0.105]), jcol: plain(YELLOW), stand: 'jcol', pocket: 'jcol', cuff: 'jcol', stitch: plain([0.36, 0.19, 0.026]), btn: plain([0.050, 0.058, 0.090], { rough: 0.35, f0: 0.04, sheen: 0, fold: 0 }), pants: denim([0.070, 0.092, 0.150], [0.024, 0.032, 0.058]), welt: 'pants', strap: plain([0.014, 0.012, 0.011], { rough: 0.45, f0: 0.035, sheen: 0 }), case: metal([0.58, 0.58, 0.59]) },
+  band: { ...tress([0.018, 0.015, 0.014]), ...trainers, jacket: round('bands', 2 / 0.080, GREEN, IVORY), jcol: tile('rib', 9.0, GREEN, [0.045, 0.145, 0.072], { bump: 0.0010 }), cuff: plain(IVORY), pants: denim([0.060, 0.078, 0.126], [0.020, 0.027, 0.048]) },
+  ribbed: { ...tress([0.018, 0.015, 0.014]), jacket: round('rib1', 2.4 / 0.013, BLUE, [0.018, 0.038, 0.078], { bump: 0.0016, sheen: 0.16 }), jcol: plain(BLUE, { sheen: 0.14 }), rib: 'jcol', shirt: white, shcol: white, cuff: white, skirt: plain([0.062, 0.080, 0.128], { fold: 0.0008 }), seam: plain([0.030, 0.040, 0.066]), sock: tile('rib', 9.0, [0.024, 0.028, 0.042], [0.010, 0.012, 0.018], { bump: 0.0006 }), shoe: shoe([0.74, 0.74, 0.73], { rough: 0.32, f0: 0.04 }), strap: 'shoe', sole: shoe([0.10, 0.075, 0.055]), gwire: plain([0.016, 0.015, 0.017], { rough: 0.25, f0: 0.05, sheen: 0, fold: 0 }) },
 };

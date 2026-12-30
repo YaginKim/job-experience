@@ -10,7 +10,7 @@ const BASE = new URL('../../../assets/people/', import.meta.url);
 const cache = new Map();
 
 export { LOOKS };
-/** How a piece of the model is shaded: 0 skin, 1 cloth with a pattern, 2 plain cloth, leather or metal, 3 hair, 4 eye, 5 brows and lashes, 6 suede, 7 tights, 8 printed cloth. */
+/** How a piece of the model is shaded: 0 skin, 1 cloth with a pattern, 2 plain cloth, leather or metal, 3 hair, 4 eye, 5 brows and lashes, 6 suede, 7 tights, 8 printed cloth, 9 cloth whose pattern goes round the body and the sleeves (second number of the uv). */
 export const KIND = { head: 0, hands: 0, legs: 0, hair: 3, eyes: 4, brows: 5, lashes: 5 };
 const PIC = { 0: 'skin', 3: 'hair', 4: 'eye', 5: 'lash' };
 /** What the look says about one piece; a word instead of a description means "like that piece". */
@@ -57,10 +57,14 @@ void main() {
   vec3 n0 = n; float dist = length(uEye - p); vec2 q = abs(ln.y) > 0.6 ? vLP.xz : (abs(ln.x) > abs(ln.z) ? vLP.zy : vLP.xy); vec4 n3 = texture2D(uNoise, q * 7.3), n2 = texture2D(uNoise, q * 1.9);
 #if KIND == 0
   vec3 t = texture2D(uPic, vUv).rgb; alb = pow(t, vec3(2.2)) * vec3(0.66, 0.635, 0.63); rough = 0.47 + 0.10 * (n3.g - 0.5); f0 = 0.028; wrap = vec3(0.34, 0.12, 0.07); n = bump(n, p, texture2D(uNoise, q * 23.0).r * 0.00010, 1.0);
-#elif KIND == 1 || KIND == 6
+#elif KIND == 1 || KIND == 6 || KIND == 9
+#if KIND == 9
+  float h = texture2D(uPic, vec2(0.5, vUv.y * uS)).r;
+#else
   vec3 w = pow(abs(ln), vec3(4.0)); w /= w.x + w.y + w.z; float h = dot(w, vec3(texture2D(uPic, vLP.zy * uS).r, texture2D(uPic, vLP.xz * uS).r, texture2D(uPic, vLP.xy * uS).r));
-#if KIND == 1
-  alb = mix(uB, uA, smoothstep(0.0, 0.85, h)) * (0.95 + 0.10 * n3.r); n = bump(n, p, h * uBump + n2.g * uFold, 1.0); ao *= mix(1.0, 0.62 + 0.38 * h, min(1.0, uBump * 200.0)); if (!gl_FrontFacing) alb *= 0.16;
+#endif
+#if KIND != 6
+  alb = mix(uB, uA, smoothstep(0.0, 0.85, h)) * (0.95 + 0.10 * n3.r); n = bump(n, p, h * uBump + n2.g * uFold, 1.0); ao *= mix(1.0, 0.62 + 0.38 * h, min(1.0, uBump * 200.0)); if (!gl_FrontFacing) alb *= KIND == 9 ? 0.5 : 0.16;
 #else
   alb = uA * (0.80 + 0.30 * h) * (0.90 + 0.2 * n2.g); n = bump(n, p, h * uBump, 1.0);
 #endif

@@ -11,10 +11,11 @@ export const POSES = {
   table: { up: [-30, 0, 6], low: [-37, -34, 0], hand: [0, -56, 0] }, // sitting, the hands on the table
   wave: { ...REST, right: { up: [-6, 0, 48], low: [-16, 0, 112], hand: [0, -60, 0] } },
 };
-const sides = (n) => { const { right, ...left } = POSES[n]; return [left, right || left]; };
+const sides = (n) => { const { right, ...left } = POSES[n] || n; return [left, right || left]; };
 
 /**
  * Puts somebody into the task: at = [x, y, z], ry = the way they face (0 = towards +Z), the body 0.3 m behind that point like person().
+ * arms = a name from POSES or joint turns of one's own; state.hold = 1 keeps the arms still in walking (they carry something).
  * sit = the height of the seat: starts sitting on it. lamp = more light on them where the room is dim.
  * Resolves to null when the model cannot be loaded in time, so that the task can go on with the simple figure.
  */
@@ -23,13 +24,13 @@ export async function livePerson(st, name, at, ry = 0, { wait = 9000, sit = 0, a
   const p = await Promise.race([st.view.person(name, body).catch(() => null), new Promise((r) => { setTimeout(() => r(null), wait); })]);
   if (!p) { box.parent?.remove(box); return null; }
   p.lamp(lamp); const hip = p.bones.get('pelvis').o.getWorldPosition(st.v3.clone()).y - box.getWorldPosition(st.v3.clone()).y; // how high the hips are when they stand
-  const s = { arms: sides(arms), sit: sit ? 1 : 0, seat: sit || 0.45, wave: 0, stride: 0, phase: 0, nod: 0, shake: 0, smile: 0.25, talk: 0, look: 0, blink: 2 }; const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+  const s = { arms: sides(arms), hold: 0, sit: sit ? 1 : 0, seat: sit || 0.45, wave: 0, stride: 0, phase: 0, nod: 0, shake: 0, smile: 0.25, talk: 0, look: 0, blink: 2 }; const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const pose = (t) => {
     const br = Math.sin(t * 1.55); const sw = Math.sin(t * 0.43); const w = s.stride; const a = Math.sin(s.phase); const l = [Math.max(0, Math.cos(s.phase)), Math.max(0, -Math.cos(s.phase))];
     p.turn('pelvis', 0, w * a * 5, sw * 0.5 * (1 - w)); p.turn('spine_01', 0, 0, -sw * 0.5 * (1 - w)); p.turn('spine_02', -br * 0.35, -w * a * 6, 0); p.turn('spine_03', -br * 0.5, 0, sw * 0.3);
     p.turn('neck_01', s.nod * 0.35 + br * 0.3, s.look * 0.35 + s.shake * 0.4, 0); p.turn('head', s.nod * 0.65 + Math.sin(t * 0.61), s.look * 0.65 + s.shake * 0.6 + 1.6 * Math.sin(t * 0.37), sw * 0.8);
     SIDES.forEach(([e, m], i) => {
-      const g = w * a * m; const A = s.arms[i]; const wv = i ? s.wave * Math.sin(t * 9) : 0; p.turn('clavicle' + e, 0, 0, br * 0.35 * m); p.turn('upperarm' + e, A.up[0] + g * 20 + sw * 0.6, A.up[1] * m, A.up[2] * m); p.turn('lowerarm' + e, A.low[0] - Math.abs(g) * 10, A.low[1] * m, A.low[2] * m + wv * 16); p.turn('hand' + e, A.hand[0], A.hand[1] * m, A.hand[2] * m);
+      const g = w * a * m; const h = g * (1 - s.hold); const A = s.arms[i]; const wv = i ? s.wave * Math.sin(t * 9) : 0; p.turn('clavicle' + e, 0, 0, br * 0.35 * m); p.turn('upperarm' + e, A.up[0] + h * 20 + sw * 0.6 * (1 - s.hold), A.up[1] * m, A.up[2] * m); p.turn('lowerarm' + e, A.low[0] - Math.abs(h) * 10, A.low[1] * m, A.low[2] * m + wv * 16); p.turn('hand' + e, A.hand[0], A.hand[1] * m, A.hand[2] * m);
       p.turn('thigh' + e, -g * 21 - s.sit * 77, 0, s.sit * 3 * m); p.turn('calf' + e, w * (6 + l[i] * 34) + s.sit * 76, 0, 0); p.turn('foot' + e, g * 8 + s.sit * 2, 0, 0);
     });
     p.lift(-w * 0.012 * (1 - Math.cos(s.phase * 2)) - s.sit * (hip - s.seat - 0.095));
