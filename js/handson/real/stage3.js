@@ -9,9 +9,9 @@ const ROT = ['rx', 'ry', 'rz'];
 
 /** One movable thing. `p` is where it is (metres, task frame); x, y is the same spot on the task picture. */
 export class Part {
-  constructor(st, { geo = null, at = [0, 0, 0], rot = [0, 0, 0], obj = '', tag = '', hit = true, pad = 10, min = 84, wall = null, floor = null, carry = null, box = null, path = null } = {}) {
+  constructor(st, { geo = null, at = [0, 0, 0], rot = [0, 0, 0], obj = '', tag = '', hit = true, pad = 10, min = 84, wall = null, floor = null, carry = null, box = null, path = null, outline = null } = {}) {
     this.st = st; this.node = st.view.group(); this.node.rotation.order = 'YXZ'; this.p = [...at]; [this.rx, this.ry, this.rz] = rot; this.r = 0; this.s = 1; this.lift = 0; this.held = false;
-    this.wall = wall; this.floor = floor; this.carry = carry; this.path = path; this.wz = null; this.pad = pad; this.min = min; this.box = box; this.hit = hit;
+    this.wall = wall; this.floor = floor; this.carry = carry; this.path = path; this.wz = null; this.pad = pad; this.min = min; this.box = box; this.hit = hit; this.outline = outline; // outline: the thing's own shape for the finger ([x, y, z] in its own frame), for things that hang close together
     this.el = document.createElementNS(NS, 'g'); if (obj) this.el.setAttribute('data-obj', obj); this.shape = document.createElementNS(NS, 'polygon'); this.shape.setAttribute('fill', '#fff'); this.shape.setAttribute('opacity', '0.01'); if (hit) this.el.appendChild(this.shape);
     if (tag) { this.tag = document.createElementNS(NS, 'text'); this.tag.setAttribute('class', 'hs-tag'); this.tag.textContent = tag; this.el.appendChild(this.tag); }
     st.scene.appendChild(this.el); st.parts.add(this); if (geo) this.add(geo); Object.assign(this, st.lens.project(this.p)); this.apply();
@@ -55,7 +55,7 @@ export class Part {
     this.node.position.set(...this.p); this.node.rotation.set(this.rx, this.ry, this.rz); if (this.r) this.node.rotateOnWorldAxis(this.flat ? this.st.up : this.st.front, -this.r * Math.PI / 180); this.node.scale.setScalar(this.s);
     const b = this.box; if (!b || (!this.hit && !this.tag)) return this; this.node.updateMatrix(); const v = this.st.v3; const pts = [];
     for (let i = 0; i < 8; i++) { v.set(b[i & 1 ? 3 : 0], b[i & 2 ? 4 : 1], b[i & 4 ? 5 : 2]).applyMatrix4(this.node.matrix); pts.push(this.st.lens.project([v.x, v.y, v.z])); }
-    const f = fingerShape(pts, this.pad, this.min); if (this.hit) this.shape.setAttribute('points', f.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' '));
+    const f = this.outline ? this.outline.map((q) => { v.set(...q).applyMatrix4(this.node.matrix); return this.st.lens.project([v.x, v.y, v.z]); }) : fingerShape(pts, this.pad, this.min); if (this.hit) this.shape.setAttribute('points', f.map(q => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' '));
     if (this.tag) { const xs = pts.map(q => q.x); this.tag.setAttribute('x', ((Math.min(...xs) + Math.max(...xs)) / 2).toFixed(1)); this.tag.setAttribute('y', (Math.max(...pts.map(q => q.y)) + 20).toFixed(1)); }
     return this;
   }

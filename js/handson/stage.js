@@ -193,6 +193,12 @@ export function openStage({ title, sheet, steps, real = false }) {
     if (!el) { el = document.createElementNS(NS, 'ellipse'); el.setAttribute('class', 'hs-zone'); zonesG.appendChild(el); zoneEls.set(key, el); }
     el.setAttribute('cx', x); el.setAttribute('cy', y); el.setAttribute('rx', rx); el.setAttribute('ry', ry);
   }
+  /** A pale area with corners, for places that lie side by side: points = [{x, y}…]. lit: this is where the carried thing would land now. */
+  function area(key, points, lit = false) {
+    let el = zoneEls.get(key);
+    if (!el) { el = document.createElementNS(NS, 'polygon'); zonesG.appendChild(el); zoneEls.set(key, el); }
+    el.setAttribute('class', `hs-area${lit ? ' lit' : ''}`); if (points) el.setAttribute('points', points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+  }
   function clearZones() { for (const k of [...zoneEls.keys()]) zone(k); }
 
   // ---- helping hand: shows where to tap or drag.
@@ -278,6 +284,7 @@ export function openStage({ title, sheet, steps, real = false }) {
    * opts.anchor(): point tested against zones (default piece position).
    * A carried thing looks bigger and hides the spot under it, so a drop also counts when that point just misses
    * but the finger or the middle of the thing is on the spot.
+   * A zone may have has(point) instead of r: an area that says itself what lies in it.
    * right: which zone is the right one (a number or a function), -1 when this piece belongs nowhere; without it any free zone will do.
    */
   function drag(piece, { zones, grab, move, anchor, wrongDrop, cancel, right, slow } = {}) {
@@ -305,7 +312,7 @@ export function openStage({ title, sheet, steps, real = false }) {
         if (!g || done) return;
         root.classList.remove('dragging');
         const at = anchor ? anchor() : { x: piece.x, y: piece.y };
-        let i = zones.findIndex(z => !z.used && far(at, z) <= z.r); if (i < 0) i = nearly(at); const moved = g.p && far(g.p, g.from) > 60; g = null;
+        let i = zones.findIndex(z => !z.used && (z.has ? z.has(at) : far(at, z) <= z.r)); if (i < 0) i = nearly(at); const moved = g.p && far(g.p, g.from) > 60; g = null;
         if (i >= 0) { done = true; over(); off(); res(i); return; }
         const open = zones.filter(z => !z.used);
         if (wrongDrop && wrongDrop(at)) { /* the kit counted it */ } else if (moved && open.length === 1) floatText(open[0].x, open[0].y - 20, '여기에 놓아요', '#d0591d');
@@ -372,7 +379,7 @@ export function openStage({ title, sheet, steps, real = false }) {
 
   return mine = live = {
     zoom, root, svg, scene, defs: svg.querySelector('defs'), fx,
-    point, step, hint, wrong, allow, toast, zone, clearZones, guide, stopGuide, want, help, endOf,
+    point, step, hint, wrong, allow, toast, zone, area, clearZones, guide, stopGuide, want, help, endOf,
     tap, drag, hold, floatText, sparkle, result, close,
     get mistakes() { return mistakes; },
     addMistake() { mistakes += 1; },

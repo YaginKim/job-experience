@@ -207,7 +207,7 @@ function timeInput(path, val, emptyHint) {
 function tabTasks(j) {
   const skills = [...new Set([...j.competencies, ...j.tasks.map(t => t.skill).filter(Boolean)])];
   return `<datalist id="skills">${skills.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
-  <div class="panel"><h3>업무</h3><p class="hint">업무 하나 = 학생이 할 일 하나예요. 위치를 고르면 그 소품 위에 느낌표가 떠요. "나타나는 시각"을 정하면 그 시각에 돌발 상황처럼 등장해요. 업무 점수는 업무마다 10점이고, 역량별 결과에 합산돼요.</p>
+  <div class="panel"><h3>업무</h3><p class="hint">업무 하나 = 학생이 할 일 하나예요. <b>맨 위의 첫 업무(안전·위생·작업 준비)를 마쳐야 나머지 업무가 나타나요.</b> 위치를 고르면 그 소품 위에 느낌표가 떠요. "나타나는 시각"을 정하면 그 시각에 돌발 상황처럼 등장해요. 같은 위치에 먼저 할 업무가 남아 있으면 그 업무를 마친 뒤에 나타나고, 늦어진 만큼 마감 시각도 뒤로 밀려요. 업무 점수는 업무마다 10점이고, 역량별 결과에 합산돼요.</p>
   ${j.tasks.map((t, i) => `<div class="item">
     <div class="item-head"><b>${i + 1}. ${esc(t.name)}</b><span class="idtag">${esc(t.id)}</span>
       <button class="btn small" data-act="task-move" data-i="${i}" data-d="-1">↑</button><button class="btn small" data-act="task-move" data-i="${i}" data-d="1">↓</button>

@@ -2,7 +2,7 @@ import { normalizeContent, bgmTracks, jobsInside, jobsToPick } from './core/cont
 import { setCircleLabel } from './core/label.js';
 import { formatKoreanClock, parseHM } from './core/time.js';
 import {
-  createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
+  createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize, dueAt, gate,
 } from './core/state.js';
 import { playLines, cancelDialogue, audioSrc } from './ui/dialogue.js';
 import { playBgm } from './ui/bgm.js';
@@ -141,6 +141,7 @@ export async function play(job, { onExit, content = app.content, resume = null, 
   async function announce(list) {
     const urgent = list.filter(t => t.appearAt && parseHM(t.appearAt) > game.start);
     if (urgent.length) toast(`⚡ 새 업무: ${urgent.map(t => t.name).join(', ')}`);
+    else if (game.results[job.tasks[0]?.id] && list.length === availableTasks(game).length) toast('👍 준비를 마쳤어요! 이제 다른 업무를 할 수 있어요');
     const lines = list.map(t => t.announce).filter(Boolean);
     if (lines.length) await busy(() => playLines(job, lines));
   }
@@ -160,10 +161,10 @@ export async function play(job, { onExit, content = app.content, resume = null, 
     ];
     $('memo-list').innerHTML = items.map(({ t, cls, mark }) => {
       const where = located(t) ? world.propLabel(t.prop) : '';
-      const due = t.deadline && cls !== 'done' && cls !== 'missed' ? ` · ${formatKoreanClock(parseHM(t.deadline))}까지` : '';
+      const due = t.deadline && cls !== 'done' && cls !== 'missed' ? ` · ${formatKoreanClock(Math.min(game.end, dueAt(game, t)))}까지` : '';
       const direct = !cls.includes('done') && !cls.includes('missed') && !located(t) ? `<button data-direct="${esc(t.id)}">바로 하기</button>` : '';
       return `<li class="${cls}"><span>${mark}</span><span><span class="name">${esc(t.name)}</span><span class="where">${esc(where)}${due}</span>${direct}</span></li>`;
-    }).join('') || '<li><span></span><span>지금은 할 일이 없어요</span></li>';
+    }).join('') + (gate(game) ? '<li class="wait"><span>🔒</span><span>이 일을 마치면 나머지 업무가 나타나요</span></li>' : '') || '<li><span></span><span>지금은 할 일이 없어요</span></li>';
     $('memo-list').querySelectorAll('[data-direct]').forEach(b => b.addEventListener('click', () => {
       const t = job.tasks.find(x => x.id === b.dataset.direct); if (t) doTask(t);
     }));

@@ -63,7 +63,7 @@ export function toGeometry(list, { lm = null, page = null, ao = null, hide = nul
 
 function markerTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.fillStyle = '#ffcc00'; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.fill(); x.lineWidth = 8; x.strokeStyle = '#7a5600'; x.stroke(); x.fillStyle = '#3d2b00'; x.font = 'bold 84px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 64, 70); return new THREE.CanvasTexture(c);
+  x.fillStyle = '#ffffff'; x.beginPath(); x.arc(64, 64, 63, 0, 7); x.fill(); /* a white rim, so that it stands out from anything behind it */ x.fillStyle = '#ffc400'; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = '#5e4200'; x.stroke(); x.fillStyle = '#3d2b00'; x.font = 'bold 84px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 64, 70); return new THREE.CanvasTexture(c);
 }
 
 export function createRealWorld(container, job) {
@@ -206,7 +206,7 @@ export function createRealWorld(container, job) {
   const markMat = (tex, tint, bill) => new THREE.ShaderMaterial({ vertexShader: SH.MARK_VERT, fragmentShader: SH.MARK_FRAG, uniforms: { uAdapt: U.uAdapt, uKey: U.uKey, uMap: { value: tex }, uUseMap: { value: tex ? 1 : 0 }, uTint: { value: new THREE.Vector4(...tint) }, uBill: { value: bill } }, transparent: true, depthWrite: false, depthTest: !bill, side: THREE.DoubleSide });
   const markTex = markerTexture(); const markM = markMat(markTex, [1, 1, 1, 1], 1); const markers = new Map(); const propAt = new Map(room.props.map((p, i) => [p.id, { prop: job.place.props[i], box: p.geo.bounds(), x: p.x, z: p.z }]));
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.64, 64), markMat(null, [1, 0.78, 0.1, 0.75], 0)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; ring.visible = false; ring.layers.set(MARKS); ring.renderOrder = 12; scene.add(ring);
-  function setMarkers(ids) { const want = new Set(ids); for (const [id, s] of markers) if (!want.has(id)) { scene.remove(s); markers.delete(id); } for (const id of want) { if (markers.has(id) || !propAt.has(id)) continue; const o = propAt.get(id); const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), markM); s.scale.setScalar(0.27); s.frustumCulled = false; s.renderOrder = 20; s.layers.set(MARKS); s.userData.y = Math.min(o.box[4] + 0.34, H - 1.0); s.position.set(o.prop.x, s.userData.y, o.z); scene.add(s); markers.set(id, s); } }
+  function setMarkers(ids) { const want = new Set(ids); for (const [id, s] of markers) if (!want.has(id)) { scene.remove(s); markers.delete(id); } for (const id of want) { if (markers.has(id) || !propAt.has(id)) continue; const o = propAt.get(id); const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), markM); s.scale.setScalar(0.27); s.frustumCulled = false; s.renderOrder = 20; s.layers.set(MARKS); s.userData.y = Math.min(o.box[4] + 0.34, H - 0.62); /* above the place, not in front of what stands or hangs there */ s.position.set(o.prop.x, s.userData.y, o.z); scene.add(s); markers.set(id, s); } }
 
   // ---------------------------------------------------------------- walking with a body camera
   const sp = job.place.spawn || { x: 0, z: 0, rot: 0 }; const player = { x: sp.x, z: sp.z, y: 0, vy: 0 }; const head = new THREE.PerspectiveCamera(); head.rotation.order = 'YXZ'; head.rotation.y = THREE.MathUtils.degToRad(sp.rot || 0);

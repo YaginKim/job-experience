@@ -4,18 +4,18 @@ import { parseHM, formatHM } from '../js/core/time.js';
 import { validateContent, normalizeJob, normalizeContent, bgmTracks } from '../js/core/content.js';
 import { DEFAULT_VOLUME, bgmGain, speechDuck, getVolume, setVolume, isMuted, setMuted, onVolume } from '../js/core/volume.js';
 import {
-  createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize,
+  createGame, tick, availableTasks, newlyAppeared, completeTask, isDayOver, summarize, dueAt, opensAt, gate,
 } from '../js/core/state.js';
 
 function sampleJob(extra = {}) {
   return normalizeJob({
     id: 'cafe', name: '카페', dayStart: '09:00', dayEnd: '11:00', realMinutes: 4,
-    place: { width: 10, depth: 8, props: [{ id: 'p1', type: 'counter', x: 0, z: 0 }] },
+    place: { width: 10, depth: 8, props: [{ id: 'p1', type: 'counter', x: 0, z: 0 }, { id: 'p2', type: 'counter', x: 3, z: 0 }] },
     tasks: [
       { id: 't1', name: '주문 받기', prop: 'p1', type: 'choice', minutes: 10, skill: '소통',
         choice: { question: 'q', options: [{ text: 'a', correct: true }, { text: 'b' }] } },
       { id: 't2', name: '청소', prop: 'p1', type: 'hold', minutes: 15, skill: '꼼꼼함', deadline: '09:30' },
-      { id: 't3', name: '단체 주문', prop: 'p1', type: 'sequence', minutes: 20, skill: '소통', appearAt: '10:00',
+      { id: 't3', name: '단체 주문', prop: 'p2', type: 'sequence', minutes: 20, skill: '소통', appearAt: '10:00',
         sequence: { prompt: 'p', steps: ['a', 'b', 'c'] } },
     ],
     dialogue: [],
@@ -39,13 +39,39 @@ test('clock advances so the whole day takes realMinutes', () => {
 
 test('tasks with appearAt are hidden until then and announced once', () => {
   const g = createGame(sampleJob());
-  assert.deepEqual(newlyAppeared(g).map(t => t.id), ['t1', 't2']);
+  assert.deepEqual(newlyAppeared(g).map(t => t.id), ['t1']); assert.equal(gate(g).id, 't1'); // getting ready comes first
+  completeTask(g, 't1'); assert.equal(gate(g), null);
+  assert.deepEqual(newlyAppeared(g).map(t => t.id), ['t2']);
   assert.deepEqual(newlyAppeared(g), []);
-  assert.deepEqual(availableTasks(g).map(t => t.id), ['t1', 't2']);
+  assert.deepEqual(availableTasks(g).map(t => t.id), ['t2']);
   g.clock = parseHM('10:00');
   assert.deepEqual(newlyAppeared(g).map(t => t.id), ['t3']);
-  // t2's deadline (09:30) has passed by 10:00
-  assert.deepEqual(availableTasks(g).map(t => t.id).sort(), ['t1', 't3']);
+  // t2's deadline (09:30, moved to 09:40 because it only showed up at 09:10) has passed by 10:00
+  assert.deepEqual(availableTasks(g).map(t => t.id), ['t3']);
+});
+
+test('돌발 업무는 같은 자리의 앞선 업무를 마쳐야 나타나고, 늦어진 만큼 마감도 밀린다', () => {
+  const base = { type: 'hold', minutes: 10, prop: 'p1' };
+  const g = createGame(sampleJob({ tasks: [{ ...base, id: 'a', name: 'a' }, { ...base, id: 'b', name: 'b', appearAt: '09:20', deadline: '09:40' }, { ...base, id: 'c', name: 'c', appearAt: '09:30' }, { ...base, id: 'far', name: 'far', prop: 'p2', appearAt: '09:20', deadline: '09:40' }] }));
+  const now = () => availableTasks(g).map(t => t.id); g.job.tasks.unshift({ ...base, id: 'ready', name: 'ready', prop: 'p3', minutes: 0 }); completeTask(g, 'ready');
+  g.clock = parseHM('09:50'); assert.deepEqual(now(), ['a']); assert.equal(isDayOver(g), false); // b waits and is not missed; elsewhere the clock decides
+  completeTask(g, 'a'); assert.equal(g.clock, parseHM('10:00')); assert.deepEqual(now(), ['b']); assert.equal(dueAt(g, g.job.tasks[2]), parseHM('10:20'));
+  g.clock = parseHM('10:21'); assert.deepEqual(now(), ['c']); assert.deepEqual(summarize(g).missed.map(t => t.id), ['b', 'far']);
+  completeTask(g, 'c'); assert.equal(isDayOver(g), true);
+});
+
+test('모든 직업에서 돌발 업무는 한 자리에 다른 업무와 함께 떠 있지 않다', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const c = normalizeContent(JSON.parse(await readFile(new URL('../content/content.json', import.meta.url), 'utf8'))); let seen = 0; for (const j of c.jobs) { const g = createGame(j); g.clock = g.end - 1; assert.deepEqual(availableTasks(g).map(t => t.id), [j.tasks[0].id], j.id); }
+  for (const j of c.jobs) for (const order of [l => l[0], l => l.at(-1), () => null]) {
+    const g = createGame(j);
+    for (let m = 0; m < 400 && !isDayOver(g); m++) {
+      const av = availableTasks(g); for (const t of av) if (t.appearAt && t.prop) { seen += 1; assert.deepEqual(av.filter(o => o.prop === t.prop).map(o => o.name), [t.name], `${j.id} ${g.clock}`); }
+      const t = m % 7 === 6 && order(av); if (t) completeTask(g, t.id); else g.clock = Math.min(g.end, g.clock + 1);
+    }
+    assert.ok(isDayOver(g), j.id); if (order(['x'])) for (const t of summarize(g).missed) assert.ok(Number.isFinite(opensAt(g, t)), `${j.id} ${t.name}`); // whoever keeps working gets to see every task
+  }
+  assert.ok(seen > 20);
 });
 
 test('completing a task jumps the clock and scores by quality and skill', () => {
@@ -63,8 +89,8 @@ test('completing a task jumps the clock and scores by quality and skill', () => 
 });
 
 test('a task past its deadline is missed and cannot be done', () => {
-  const g = createGame(sampleJob());
-  g.clock = parseHM('09:31');
+  const g = createGame(sampleJob()); completeTask(g, 't1');
+  g.clock = parseHM('09:41');
   tick(g, 0);
   assert.ok(!availableTasks(g).some(t => t.id === 't2'));
   assert.deepEqual(summarize(g).missed.map(t => t.id), ['t2']);
