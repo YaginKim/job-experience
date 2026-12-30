@@ -119,6 +119,34 @@ void main() {
 }
 `;
 
+/** Things on the legs and the head: they never hang like a skirt. */
+const LIMB = ['head', 'hands', 'legs', 'hair', 'eyes', 'brows', 'lashes', 'pants', 'tights', 'shoe', 'sole', 'lace', 'sock', 'boot'];
+/** A skirt or a long coat of somebody who sits: from the hips down it goes with the thighs, below the knee with the calves, so the legs stay inside. */
+function drape(root, bones, own, soften) {
+  const list = []; root.traverse((o) => { if (o.isSkinnedMesh && o.visible && !LIMB.includes(o.name.replace(/^p_/, ''))) list.push(o); }); if (!list.length) return;
+  const at = n => root.worldToLocal(bones.get(n).o.getWorldPosition(new THREE.Vector3())); const hip = at('thigh_l').y; const knee = at('calf_l').y; const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const free = list.map((o) => { const { position: p, skinIndex: i, skinWeight: w } = o.geometry.attributes; const arm = o.skeleton.bones.map(b => /arm|hand|clavicle|thumb|index|middle|ring|pinky/.test(b.name)); const ok = new Uint8Array(p.count); let low = 9; for (let v = 0; v < p.count; v++) { let a = 0; for (let k = 0; k < 4; k++) if (arm[i.getComponent(v, k)]) a += w.getComponent(v, k); if (a > 0.2) continue; ok[v] = 1; low = Math.min(low, p.getY(v)); } return { o, ok, low }; });
+  if (Math.min(...free.map(f => f.low)) > knee + 0.24) return; // nothing longer than a jacket
+  // how far the legs reach at every height, so that the cloth can lie down on them; what the cloth covers is left out
+  const H = 0.04; const reach = new Map(); const bare = []; root.traverse((o) => { if (o.isSkinnedMesh && ['legs', 'tights'].includes(o.name.slice(2))) bare.push(o); }); for (const o of bare) { const p = o.geometry.attributes.position; for (let v = 0; v < p.count; v++) { const b = Math.round(p.getY(v) / H); const r = reach.get(b) || [9, -9, 0]; r[0] = Math.min(r[0], p.getZ(v)); r[1] = Math.max(r[1], p.getZ(v)); r[2] = Math.max(r[2], Math.abs(p.getX(v))); reach.set(b, r); } }
+  const bins = [...reach.keys()].sort((a, b) => a - b); const legAt = (y) => { if (!bins.length) return null; const q = Math.min(bins.at(-1), Math.max(bins[0], y / H)); const a = Math.floor(q); const A = reach.get(a) || reach.get(bins[0]); const B = reach.get(a + 1) || A; return A.map((s, k) => s + (B[k] - s) * (q - a)); };
+  const low = (free.find(f => f.o.name === 'p_skirt') || free.reduce((a, b) => (b.low < a.low ? b : a))).low; const hem = low + (low < knee - 0.05 ? 0.05 : 0.12); for (const o of bare) { const g = o.geometry.clone(); own.add(g); const p = g.attributes.position; const t = []; const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) if (Math.min(p.getY(ix[k]), p.getY(ix[k + 1]), p.getY(ix[k + 2])) < hem) t.push(ix[k], ix[k + 1], ix[k + 2]); g.setIndex(t); o.geometry = g; }
+  for (const { o, ok } of free) {
+    const g = o.geometry.clone(); own.add(g); const p = g.attributes.position; const i = g.attributes.skinIndex; const w = g.attributes.skinWeight; const n = p.count; const I = new Uint16Array(n * 4); const S = new Float32Array(n * 4); const id = nm => o.skeleton.bones.findIndex(b => b.name === nm); const [tl, tr, cl, cr] = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r'].map(id);
+    for (let v = 0; v < n; v++) {
+      for (let k = 0; k < 4; k++) { I[v * 4 + k] = i.getComponent(v, k); S[v * 4 + k] = w.getComponent(v, k); } const y = p.getY(v); if (!ok[v] || y > hip + 0.07) continue;
+      const f = soften * (1 - soft(hip - 0.22, hip - 0.02, y)); const r = f > 0 && legAt(y); if (r) { const z = p.getZ(v); const x = p.getX(v); const m = 0.014; const lay = (q, to, k) => (q > to ? to + (q - to) * (1 - k * f) : q); p.setZ(v, z > 0.5 * (r[0] + r[1]) ? lay(z, r[1] + m, 0.8) : -lay(-z, -r[0] + m, 0.8)); p.setX(v, Math.sign(x) * lay(Math.abs(x), r[2] + m, 0.6)); }
+      const d = 1 - soft(hip - 0.07, hip + 0.07, y); const l = soft(-0.07, 0.07, p.getX(v)); const c = 1 - soft(knee - 0.07, knee + 0.05, y);
+      if (d < 1) { let m = 0; for (let k = 1; k < 4; k++) if (S[v * 4 + k] > S[v * 4 + m]) m = k; I[v * 4] = I[v * 4 + m]; I[v * 4 + 1] = tl; I[v * 4 + 2] = tr; I[v * 4 + 3] = 0; S[v * 4] = 1 - d; S[v * 4 + 1] = d * l; S[v * 4 + 2] = d * (1 - l); S[v * 4 + 3] = 0; } else { I.set([tl, tr, cl, cr], v * 4); S.set([(1 - c) * l, (1 - c) * (1 - l), c * l, c * (1 - l)], v * 4); }
+    }
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(S, 4)); o.geometry = g;
+  }
+}
+/** Somebody under a quilt: what lies below the hips is left out, but for the arms; the waist goes down into the bed, below the quilt's edge. */
+function tuck(root, bones, own) {
+  const low = root.worldToLocal(bones.get('thigh_l').o.getWorldPosition(new THREE.Vector3())).y - 0.07;
+  root.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || o.name === 'p_hair') return; const { position: p, skinIndex: i, skinWeight: w } = o.geometry.attributes; const arm = o.skeleton.bones.map(b => /arm|hand|clavicle|thumb|index|middle|ring|pinky/.test(b.name)); const free = v => ![0, 1, 2, 3].some(k => arm[i.getComponent(v, k)] && w.getComponent(v, k) > 0.2); const gone = v => p.getY(v) < low && free(v); const ix = o.geometry.index.array; const t = []; for (let k = 0; k < ix.length; k += 3) if (!gone(ix[k]) || !gone(ix[k + 1]) || !gone(ix[k + 2])) t.push(ix[k], ix[k + 1], ix[k + 2]); if (!t.length) { o.visible = false; return; } const g = o.geometry.clone(); own.add(g); g.setIndex(t); o.geometry = g; const q = g.attributes.position; for (let v = 0; v < q.count; v++) { const y = q.getY(v); if (y > low + 0.24 || !free(v)) continue; const s = Math.min(1, (low + 0.24 - y) / 0.24); const d = s * s * (3 - 2 * s); q.setZ(v, Math.max(-0.2, q.getZ(v) - 0.2 * d)); q.setX(v, q.getX(v) * (1 - 0.28 * d)); } });
+}
 const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 /** Clothes and skins the model for one room: solid / thin = the layers of things that throw shadows and of hair. */
 export function dress(data, { U, defs, own, solid, thin }) {
@@ -138,6 +166,10 @@ export function dress(data, { U, defs, own, solid, thin }) {
     node: root, bones, faces, cover,
     /** Turns a joint away from its rest, in degrees round the axes of the standing body: x to her left, y up, z the way she faces. */
     turn(name, ...deg) { const b = bones.get(name); if (!b) return; b.o.quaternion.copy(b.q0).premultiply(b.pq); deg.forEach((d, i) => { if (d) b.o.quaternion.premultiply(q.setFromAxisAngle(AXES[i], d * Math.PI / 180)); }); b.o.quaternion.premultiply(b.inv); },
+    /** To be called once for somebody who sits: skirts and coats go with the legs. */
+    drape(soften = 1) { drape(root, bones, own, soften); },
+    /** To be called once for somebody who lies under a quilt. */
+    tuck() { tuck(root, bones, own); },
     /** More light on this person alone, for rooms where faces would be too dark to read. */
     lamp(k) { lamp.value = k; },
     /** Raises or lowers the whole body. */

@@ -61,6 +61,7 @@ export function createTaskView({ THREE, SH, scene, renderer, U, defs, toGeometry
     /** Lets the camera draw only the enlarged part, so it is as sharp as the whole. */
     frame(cam, w, h) { if (part.s < 1.001) { if (cam.view?.enabled) cam.clearViewOffset(); return; } const k = Math.min(w / 1600, h / 900); const a = w / part.s; const b = h / part.s; cam.setViewOffset(w, h, w / 2 + (part.x - 800) * k - a / 2, h / 2 + (part.y - 450) * k - b / 2, a, b); },
     get closer() { return part.s; },
+    /** people of the room who are not in their beds during this task */ up: cfg.up || [],
     root, lens, eye, quat: pose.quaternion.clone(), dist: Math.hypot(...cfg.look.map((v, i) => v - cfg.eye[i])), mesh, group, person, sheet, glass, GLASS,
     zoomAt(x, y, half) { Object.assign(zoom, { x, y, half }); }, zoomOn(v) { zoom.on = v; zoom.mat.uniforms.uOn.value = v ? 1 : 0; },
     fovNow: () => Math.atan(camera.aspect >= 16 / 9 ? k : k * 16 / 9 / camera.aspect) * 360 / Math.PI, fit(cam) { cam.fov = view.fovNow(); },

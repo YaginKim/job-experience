@@ -31,6 +31,8 @@ import { loadLight } from './light-store.js';
 import { createSound } from './sound.js';
 import * as SH from './shaders.js';
 import { createTaskView } from './task-view.js';
+import { dress, loadPerson } from './people.js';
+import { BED_ARMS, PILLOW, bedPose, bedSpot } from './people-bed.js';
 
 const EYE = 1.6; const JUMP_V = 4.2; const GRAVITY = 12;
 const LEVELS = {
@@ -54,8 +56,8 @@ export function toGeometry(list, { lm = null, page = null, ao = null, hide = nul
   for (const { geo, x = 0, z = 0, ry = 0, occ } of list) {
     const co = Math.cos(ry); const si = Math.sin(ry);
     for (let i = 0; i < geo.count; i++) { const k = i * 3; const o = (v + i) * 3; p[o] = geo.p[k] * co + geo.p[k + 2] * si + x; p[o + 1] = geo.p[k + 1]; p[o + 2] = -geo.p[k] * si + geo.p[k + 2] * co + z; n[o] = geo.n[k] * co + geo.n[k + 2] * si; n[o + 1] = geo.n[k + 1]; n[o + 2] = -geo.n[k] * si + geo.n[k + 2] * co; if (l) { const t = chartUV(lm, page, p[o], p[o + 1], p[o + 2]); l[(v + i) * 2] = t[0]; l[(v + i) * 2 + 1] = t[1]; } }
-    c.set(geo.c, v * 3); m.set(geo.m, v * 3); uv.set(geo.uv, v * 2); const oc = (hide && ao?.[occ + '~']) || ao?.[occ]; if (oc) for (let i = 0; i < geo.count; i++) a[v + i] = aoMin + (1 - aoMin) * oc[i] / 255;
-    for (let i = 0; i < geo.idx.length; i++) idx[q + i] = geo.idx[i] + v; if (hide) for (const s of geo.parts || []) if (hide.includes(s.name)) idx.fill(v, q + s.from, q + s.to); v += geo.count; q += geo.idx.length;
+    c.set(geo.c, v * 3); m.set(geo.m, v * 3); uv.set(geo.uv, v * 2); const oc = (hide?.includes('work') && ao?.[occ + '~']) || ao?.[occ]; if (oc) for (let i = 0; i < geo.count; i++) a[v + i] = aoMin + (1 - aoMin) * oc[i] / 255;
+    for (let i = 0; i < geo.idx.length; i++) idx[q + i] = geo.idx[i] + v; if (hide) for (const s of geo.parts || []) { if (hide.includes(s.name)) idx.fill(v, q + s.from, q + s.to); else if (s.name === 'cover' && hide.includes('folk')) for (let i = s.from; i < s.to; i++) { const k = geo.idx[i] + v; a[k] = Math.max(a[k], 0.8); } /* no shade of the figure that is gone */ } v += geo.count; q += geo.idx.length;
   }
   const g = new THREE.BufferGeometry(); const set = (k, arr, s) => g.setAttribute(k, new THREE.BufferAttribute(arr, s));
   set('position', p, 3); set('normal', n, 3); set('aCol', c, 3); set('aMat', m, 3); set('uv', uv, 2); set('aAo', a, 1); if (l) set('aLm', l, 2); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return g;
@@ -96,8 +98,8 @@ export function createRealWorld(container, job) {
   const FLOOR = 1; const MARKS = 2; // layers: the mirror pass leaves both out
   const shellMeshes = room.shell.map(s => { const c = room.charts[s.chart]; return add(toGeometry([{ geo: s.geo }], { lm: c, page }), mk({ defines: { LIGHTMAP: 1 }, uniforms: { uFlatN: { value: new THREE.Vector3(...c.n) } } }), c.id === 'floor' ? FLOOR : 0); });
   const propMat = mk({}); const propList = [{ geo: room.statics, occ: '$statics' }, ...room.props.map(p => ({ geo: p.geo, x: p.x, z: p.z, ry: p.ry, occ: p.type }))];
-  let aoNow = null; const hidden = new Map(); const propMeshes = propList.map(e => add(toGeometry([e]), propMat)); // one mesh a prop, so a close-up can clear its table
-  const remesh = (i) => { const old = propMeshes[i].geometry; propMeshes[i].geometry = toGeometry([propList[i]], { ao: aoNow, hide: hidden.get(i), aoMin: room.aoMin }); old.dispose(); };
+  let aoNow = null; const hidden = new Map(); const bare = new Set(); /* places whose simple figures gave way to lifelike people */ const propMeshes = propList.map(e => add(toGeometry([e]), propMat)); // one mesh a prop, so a close-up can clear its table
+  const remesh = (i) => { const old = propMeshes[i].geometry; propMeshes[i].geometry = toGeometry([propList[i]], { ao: aoNow, hide: bare.has(i) ? [...(hidden.get(i) || []), 'folk'] : hidden.get(i), aoMin: room.aoMin }); old.dispose(); };
   const sky = add(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({ vertexShader: SH.SKY_VERT, fragmentShader: SH.SKY_FRAG, defines: defs, uniforms: U, side: THREE.BackSide, depthWrite: false })); sky.renderOrder = 5;
   const outside = add(toGeometry([{ geo: look.outside(W, D) }]), new THREE.ShaderMaterial({ vertexShader: SH.VERT, fragmentShader: SH.OUT_FRAG, defines: defs, uniforms: U, side: THREE.DoubleSide }));
   // Seen only by the mirror: below the floor there is nothing, so rays that miss the room get the light at the foot of the wall.
@@ -181,11 +183,23 @@ export function createRealWorld(container, job) {
     setDust(q.dust); if (!shadowRT || shadowRT.width !== q.shadow) drawShadow(q.shadow); resize(); envDirty = Math.max(envDirty, 1);
   }
 
+  // ---------------------------------------------------------------- lifelike people who lie in the room's beds
+  const folk = []; const folkOwn = new Set();
+  function lodge(f) {
+    loadPerson(f.who).then((d) => {
+      if (dead) return; const p = dress(d, { U, defs, own: folkOwn, solid: MARKS, thin: MARKS }); const at = f.prop ? room.props.find(q => q.id === f.prop) : f; const i = f.prop ? room.props.indexOf(at) + 1 : 0;
+      const bed = new THREE.Group(); bed.position.set(at.x, 0, at.z); bed.rotation.y = at.ry; const hinge = new THREE.Group(); hinge.position.set(...f.hinge); hinge.rotation.x = (f.back - 90) * Math.PI / 180; bed.add(hinge); p.tuck(); const hip = p.node.worldToLocal(p.bones.get('pelvis').o.getWorldPosition(new THREE.Vector3())).y; p.node.position.set(...bedSpot(hip)); hinge.add(p.node); scene.add(bed); bed.updateMatrixWorld(true); p.cover.value = main?.samples ? 1 : 0;
+      bedPose(p, f); for (const [e, m] of [['_l', 1], ['_r', -1]]) for (const [j, a] of [['upperarm', BED_ARMS.up], ['lowerarm', BED_ARMS.low], ['hand', BED_ARMS.hand]]) p.turn(j + e, a[0], a[1] * m, a[2] * m); folk.push({ who: f.who, p, bed, i, blink: 2 + Math.random() * 3, mid: new THREE.Vector3(at.x, 0.8, at.z) }); bare.add(i); remesh(i); envDirty = Math.max(envDirty, 1);
+    }).catch(() => { /* the simple figure stays */ });
+  }
+  const ahead = new THREE.Vector3();
+  function liveFolk(dt) { for (const f of folk) { f.bed.visible = propMeshes[f.i].visible && !hidden.get(f.i)?.includes('work') && !(focus?.view && focus.view.up.includes(f.who)) && ahead.copy(f.mid).applyMatrix4(camera.matrixWorldInverse).z < 1.6; if (!f.bed.visible) continue; const a = Math.sin(t * 0.33 + f.i); f.p.turn('spine_03', -Math.sin(t * 1.4 + f.i) * 0.6, 0, 0); f.p.turn('neck_01', PILLOW[0], 0, 0); f.p.turn('head', PILLOW[1] + Math.sin(t * 0.5 + f.i), a * 7, 0); f.blink -= dt; if (f.blink < -0.16) f.blink = 2 + Math.random() * 4; f.p.face('blink', f.blink < 0 ? Math.sin(-f.blink / 0.16 * Math.PI) : 0); f.p.face('smile', 0.25); } }
+
   let puffAt = 0;
   function draw(dt) {
     if (skin) { if (!skin.prepare(focus?.view ? 14 : 5)) { /* still measuring the car */ } if (skin.dirty) { skin.dirty = false; U.uCarTex.value.needsUpdate = true; } }
     if (room.steam?.length && !focus?.view && q.dust && t > puffAt) { puffAt = t + 0.16; for (const s of room.steam) steam.puff(s, [(Math.random() - 0.5) * 0.05, 0.42, (Math.random() - 0.5) * 0.05], { size: 0.07, grow: 0.34, life: 2.6, alpha: 0.13 }); } steam.tick(dt, camera);
-    renderer.info.reset(); camera.updateMatrixWorld(); if (tinted.children.length) for (const m of tinted.children) { const p = m.userData.mid; m.renderOrder = 9 - Math.min(0.9, Math.hypot(p[0] - camera.position.x, p[1] - camera.position.y, p[2] - camera.position.z) * 0.05); }
+    renderer.info.reset(); camera.updateMatrixWorld(); if (folk.length) liveFolk(dt); if (tinted.children.length) for (const m of tinted.children) { const p = m.userData.mid; m.renderOrder = 9 - Math.min(0.9, Math.hypot(p[0] - camera.position.x, p[1] - camera.position.y, p[2] - camera.position.z) * 0.05); }
     U.uEye.value.setFromMatrixPosition(camera.matrixWorld); if (envDirty > 0) { drawEnv(); if (glassCam && envDirty === 0) drawGlass(); } focus?.view?.before();
     if (refl) {
       const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); mirror.position.set(camera.position.x, -camera.position.y, camera.position.z); mirror.rotation.set(-e.x, e.y, -e.z, 'YXZ'); mirror.projectionMatrix.copy(camera.projectionMatrix); mirror.projectionMatrixInverse.copy(camera.projectionMatrixInverse); mirror.updateMatrixWorld();
@@ -300,10 +314,11 @@ export function createRealWorld(container, job) {
       set(k, v) { pref[k] = v; try { localStorage.setItem(PREF, JSON.stringify({ quality: pref.quality, sway: pref.sway })); } catch { /* private mode */ } if (k === 'quality') { setLevel(v === 'auto' ? startLevel() : v); perf.skip = 30; perf.n = perf.sum = 0; } else mFinal.uniforms.uLens.value = lensNow(); },
     },
     debug: { renderer, camera, head, player, U, room, get size() { return size; }, get fps() { return perf; }, drawEnv: () => { envDirty = 2; } },
-    dispose() { dead = true; stop.now = true; focus?.view?.dispose(); ro.disconnect(); controls.dispose(); sound.dispose(); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); for (const x of [main, refl, beam, ...down, ...up, ...adapt, shadowRT, cubeRT, glassRT, blank, atlas, noise, markTex, U.uCarTex.value, U.uLM.value, U.uPR.value, U.uPG.value, U.uPB.value]) { x?.depthTexture?.dispose(); x?.dispose?.(); } renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); },
+    dispose() { dead = true; stop.now = true; focus?.view?.dispose(); ro.disconnect(); controls.dispose(); sound.dispose(); for (const o of folkOwn) o.dispose(); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); for (const x of [main, refl, beam, ...down, ...up, ...adapt, shadowRT, cubeRT, glassRT, blank, atlas, noise, markTex, U.uCarTex.value, U.uLM.value, U.uPR.value, U.uPG.value, U.uPB.value]) { x?.depthTexture?.dispose(); x?.dispose?.(); } renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); },
   };
   const startLevel = () => (isTouch() ? 'mid' : 'high'); const stop = { now: false };
   applyMix(); setLevel(pref.quality === 'auto' ? startLevel() : pref.quality); const ro = new ResizeObserver(() => { if (!dead) resize(); }); ro.observe(container); poseCamera(0);
+  (room.folk || []).forEach(lodge);
   loadLight(job.place, (b, stage) => { if (!dead) { useLight(b); api.lightStage = stage; } }, stop).catch(e => console.error('빛 계산 실패', e));
   return api;
 }
