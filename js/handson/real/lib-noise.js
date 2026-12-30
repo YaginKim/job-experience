@@ -10,7 +10,7 @@ import { somebody } from './lib/meal.js';
 import { board, fit, book, DARK, GREEN, SPINE_COLORS } from './lib/lib.js';
 import { livePerson, plain } from './lib/people.js';
 
-const T = 0.73; const KIDS = [{ x: -0.9, c: '#e0a030', who: 'stripe' }, { x: -0.38, c: '#4f9a5a', long: true, who: 'pink' }, { x: 0.14, c: '#2f6aa5', who: 'red' }]; const USERS = [{ x: 0.42, c: '#b8457a', long: true, who: 'photo' }, { x: 0.96, c: '#5f7080', who: 'coat' }];
+const T = 0.73; const KIDS = [{ x: -0.9, c: '#e0a030', who: 'stripe' }, { x: -0.38, c: '#4f9a5a', long: true, who: 'pink' }, { x: 0.14, c: '#2f6aa5', who: 'red' }]; const USERS = [{ x: 0.42, c: '#b8457a', long: true, who: 'photo' }, { x: 0.96, c: '#5f7080', who: 'leather' }];
 const AB = [1.55, 0, 0.55]; const ABR = -0.55; const METER = [-0.15, T, 0.2]; const CHATTER = ['와하하!', '진짜?!', '대박!', '하하하', '그래서?!'];
 const SEAT = 0.45; const FAB = c => surf(c, 0.95, 0, MAT.FABRIC);
 export const setup = { icon: '🤫', sheet: '열람실 안내 순서', steps: STEPS, view: { eye: [0.0, 1.7, 2.35], look: [0.2, 0.9, -0.1], fov: 62, clear: true, room: [-1.6, -1.6, 2.2, 2.8], center: [0, 0.9, 0], ext: 1.8 } };
